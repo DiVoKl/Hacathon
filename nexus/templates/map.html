@@ -1,6 +1,11 @@
 {% extends "base.html" %}
-{% from "parts.html" import mapsvg, sev with context %}
+{% from "parts.html" import mapsvg, livemap, sev with context %}
 {% block title %}{{ t('map.title') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
 {% block content %}
 <div class="heading"><div><h1>{{ t('map.title') }}</h1><p>{{ t('map.subtitle') }}</p></div>
   <span class="chip">{{ m.incidents|length }} {{ t('map.active_markers') }}</span></div>
@@ -30,7 +35,7 @@
     <p class="muted small">{{ t('map.legend_hint') }} · {{ t('map.attribution') }}</p>
   </form>
 
-  <div class="card body">{{ mapsvg(m, True) }}</div>
+  <div class="card body">{{ livemap(m, live, True) }}</div>
 
   <div class="card body list">
     <h2>{{ t('map.incidents') }}</h2>

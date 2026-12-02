@@ -172,29 +172,25 @@ def assessment(p):
 
 
 def suited(incident, resources, limit=3):
+    """Available teams that cover at least one of the incident's open headers."""
     if not incident:
         return []
-    need = incident.required_capabilities or []
-    free = [r for r in resources if r.status == "available"]
-    if not need:
-        return free[:limit]
-    return [r for r in free if any(c in need for c in (r.capabilities or []))][:limit]
+    from . import headers
+
+    return [r for r in resources if r.status == "available" and headers.matches(r, incident)][:limit]
 
 
 def shortages(p):
-    """Capabilities that unassigned active incidents need but too few free units carry."""
+    """Headers that unassigned active incidents need but too few free teams cover."""
+    from . import headers
+
     live = active(p.incidents)
-    caps = []
-    for i in live:
-        for c in i.required_capabilities or []:
-            if c not in caps:
-                caps.append(c)
     out = []
-    for cap in caps:
-        need = len([i for i in live if cap in (i.required_capabilities or []) and not i.assigned_team])
-        free = len([r for r in p.resources if r.status == "available" and cap in (r.capabilities or [])])
+    for h in headers.ORDER:
+        need = len([i for i in live if h in headers.open_(i) and not i.assigned_team])
+        free = len([r for r in p.resources if r.status == "available" and h in headers.team(r)])
         if need > 0 and free < need:
-            out.append({"cap": cap, "need": need, "free": free})
+            out.append({"cap": h, "need": need, "free": free})
     return out
 
 
@@ -206,7 +202,7 @@ def recommendations(p, lang="en"):
 
     loose = next((i for i in order if not i.assigned_team), None)
     if loose:
-        free = [r for r in p.resources if r.status == "available" and any(c in (loose.required_capabilities or []) for c in (r.capabilities or []))]
+        free = suited(loose, p.resources, 6)
         names = ", ".join(r.name for r in free)
         out.append({
             "title": L["assign_title"].format(code=loose.incident_code),

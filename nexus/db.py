@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, Float, Integer, String, Text, create_engine, event, select
+from sqlalchemy import JSON, Boolean, Float, Integer, String, Text, create_engine, event, inspect, select, text as sql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, scoped_session, sessionmaker
 
 session = scoped_session(sessionmaker(expire_on_commit=False))
@@ -23,7 +23,22 @@ def connect(url):
             cur.close()
     session.configure(bind=engine)
     Base.metadata.create_all(engine)
+    upgrade(engine)
     return engine
+
+
+def upgrade(engine):
+    """Adds columns introduced after a database was created (existing data is kept)."""
+    names = inspect(engine).get_table_names()
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if table.name not in names:
+                continue
+            have = {c["name"] for c in inspect(conn).get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in have:
+                    kind = column.type.compile(engine.dialect)
+                    conn.execute(sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {kind}'))
 
 
 def text(size=200, default=""):
@@ -192,6 +207,12 @@ class Incident(Model):
     priority_override: Mapped[float] = num()
     override_reason: Mapped[str] = text(500)
     closure_exception: Mapped[str] = text(500)
+    headers: Mapped[list] = mapped_column(JSON, nullable=True)  # open themes (electricity, cyber…); None = derive
+    cleared: Mapped[list] = items()  # [{"header", "team", "at", "by"}] themes closed by the team that finished them
+    resolved_at: Mapped[str] = text(32)  # set automatically when the incident is closed
+    work_started_at: Mapped[str] = text(32)  # start of the current handling period ("" while nobody works on it)
+    work_ms: Mapped[float] = num(0)  # handling time accumulated in earlier periods
+    work_first_at: Mapped[str] = text(32)  # first moment anyone started handling it
     recovery_status: Mapped[str] = text(30, "idle")
     recovery_started_at: Mapped[str] = text(32)
     recovery_paused_at: Mapped[str] = text(32)

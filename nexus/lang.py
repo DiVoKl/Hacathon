@@ -43,6 +43,27 @@ EXTRA = {
         "set.ingest": "External source intake", "set.showtoken": "Show intake token",
         "set.ingesthint": "SOC, municipal, infrastructure and telecom systems post pre-detected events here. Keep the token secret.",
         "set.reloadconfirm": "Delete all operational records and reload the demonstration scenario? Accounts are kept.",
+        "nav.national": "National map", "rg.title": "National situation map", "rg.subtitle": "Israel divided into regions — main cities and the towns around them. Click a region to open its command center.",
+        "rg.incidents": "incidents", "rg.tasks": "open tasks", "rg.teams": "teams", "rg.open": "Open command center",
+        "rg.regions": "Regions", "rg.region": "Region", "rg.national": "National view", "rg.back": "← National map", "rg.quiet": "quiet",
+        "rg.reports": "reports", "rg.whole": "Whole country",
+        "hdr.pick": "Choose a problem to see its headers and the teams that fit.", "hdr.fits": "teams fit",
+        "hdr.title": "Headers", "hdr.cyber": "Cyber", "hdr.network": "Network", "hdr.communications": "Communications",
+        "hdr.electricity": "Electricity", "hdr.water": "Water", "hdr.infrastructure": "Infrastructure", "hdr.medical": "Medical",
+        "hdr.security": "Security", "hdr.emergency": "Emergency", "hdr.municipal": "Municipal", "hdr.logistics": "Logistics",
+        "hdr.noteam": "no team on it yet", "hdr.finished": "finished — remove its headers", "hdr.covers0": "covers no open header",
+        "hdr.allclear": "All headers cleared.", "hdr.hint": "Each header is removed by the team that finishes it; the problem closes when none is left.",
+        "hdr.autoclose": "Closes automatically when every header is cleared.", "hdr.eligible": "only teams with matching headers",
+        "hdr.noeligible": "No team covers the open headers.", "hdr.eligiblehint": "teams must share a header",
+        "hdr.formhint": "leave empty to derive from the required skills",
+        "hdr.nomatch": "That team has none of this problem's open headers, so it cannot be assigned.",
+        "hdr.open": "Headers are still open — the problem closes when the teams finish them.",
+        "hdr.nothing": "This team covers none of the open headers.", "hdr.removed": "Headers removed", "hdr.closed": "All headers cleared — problem resolved",
+        "tm.life": "Lifecycle", "tm.work": "Handling time", "tm.lifehint": "since detection", "tm.closed": "closed",
+        "tm.running": "someone is working on it", "tm.paused": "paused — nobody is handling it", "tm.never": "not picked up yet",
+        "tm.first": "first response after", "inc.closed": "Closed at", "inc.closedafter": "time to close", "inc.openfor": "Open for", "task.completedat": "Completed at",
+        "res.confirmdelete": "Delete {name}? This cannot be undone.", "res.deleted": "Resource deleted",
+        "res.inuse": "This unit is deployed or still has open tasks — release it and reassign its tasks first.",
     },
     "he": {
         "auth.signin": "כניסה", "auth.register": "יצירת חשבון", "auth.identity": "שם משתמש או אימייל", "auth.password": "סיסמה",
@@ -72,6 +93,27 @@ EXTRA = {
         "set.ingest": "קליטת דיווחים ממערכות חיצוניות", "set.showtoken": "הצגת מפתח הקליטה",
         "set.ingesthint": "מערכות SOC, רשויות, תשתיות ותקשורת שולחות לכאן אירועים שזוהו. יש לשמור את המפתח בסוד.",
         "set.reloadconfirm": "למחוק את כל הרשומות המבצעיות ולטעון מחדש את תרחיש ההדגמה? החשבונות יישמרו.",
+        "nav.national": "מפה ארצית", "rg.title": "תמונת מצב ארצית", "rg.subtitle": "ישראל מחולקת לאזורים — ערים מרכזיות והיישובים סביבן. לחצו על אזור כדי לפתוח את מרכז השליטה שלו.",
+        "rg.incidents": "אירועים", "rg.tasks": "משימות פתוחות", "rg.teams": "צוותים", "rg.open": "פתיחת מרכז השליטה",
+        "rg.regions": "אזורים", "rg.region": "אזור", "rg.national": "תצוגה ארצית", "rg.back": "← מפה ארצית", "rg.quiet": "שקט",
+        "rg.reports": "דיווחים", "rg.whole": "כל הארץ",
+        "hdr.pick": "בחרו אירוע כדי לראות את הכותרות שלו ואת הצוותים המתאימים.", "hdr.fits": "צוותים מתאימים",
+        "hdr.title": "כותרות", "hdr.cyber": "סייבר", "hdr.network": "רשת", "hdr.communications": "תקשורת", "hdr.electricity": "חשמל",
+        "hdr.water": "מים", "hdr.infrastructure": "תשתיות", "hdr.medical": "רפואה", "hdr.security": "ביטחון", "hdr.emergency": "חירום",
+        "hdr.municipal": "עירוני", "hdr.logistics": "לוגיסטיקה", "hdr.noteam": "אין עדיין צוות", "hdr.finished": "סיים — הסר את הכותרות שלו",
+        "hdr.covers0": "לא מכסה כותרת פתוחה", "hdr.allclear": "כל הכותרות הוסרו.",
+        "hdr.hint": "כל כותרת מוסרת על ידי הצוות שמסיים אותה; האירוע נסגר כשלא נשארו כותרות.",
+        "hdr.autoclose": "נסגר אוטומטית כשכל הכותרות הוסרו.", "hdr.eligible": "רק צוותים עם כותרות תואמות",
+        "hdr.noeligible": "אין צוות שמכסה את הכותרות הפתוחות.", "hdr.eligiblehint": "הצוות חייב לחלוק כותרת",
+        "hdr.formhint": "השאירו ריק כדי לגזור מהכישורים הנדרשים",
+        "hdr.nomatch": "לצוות אין אף כותרת פתוחה של האירוע, ולכן לא ניתן לשייך אותו.",
+        "hdr.open": "יש עדיין כותרות פתוחות — האירוע ייסגר כשהצוותים יסיימו אותן.",
+        "hdr.nothing": "הצוות אינו מכסה אף כותרת פתוחה.", "hdr.removed": "הכותרות הוסרו", "hdr.closed": "כל הכותרות הוסרו — האירוע נסגר",
+        "tm.life": "משך חיים", "tm.work": "זמן טיפול", "tm.lifehint": "מאז הזיהוי", "tm.closed": "נסגר",
+        "tm.running": "מישהו מטפל באירוע", "tm.paused": "מושהה — אין גורם מטפל", "tm.never": "טרם נלקח לטיפול",
+        "tm.first": "תגובה ראשונה אחרי", "inc.closed": "נסגר ב", "inc.closedafter": "זמן עד סגירה", "inc.openfor": "פתוח כבר", "task.completedat": "הושלם ב",
+        "res.confirmdelete": "למחוק את {name}? לא ניתן לבטל פעולה זו.", "res.deleted": "המשאב נמחק",
+        "res.inuse": "היחידה פרוסה או שיש לה משימות פתוחות — יש לשחרר אותה ולהעביר את משימותיה קודם.",
     },
 }
 for code in EXTRA:
@@ -108,6 +150,27 @@ def clock(value):
 def stamp(value):
     s = _parse(value)
     return s.astimezone().strftime("%d/%m %H:%M") if s else "—"
+
+
+def span(start, end=None):
+    """Length of time between two moments (end defaults to now), e.g. '2h 15m'."""
+    a, b = _parse(start), _parse(end) if end else datetime.now(timezone.utc)
+    if not a or not b:
+        return "—"
+    minutes = max(0, int((b - a).total_seconds() // 60))
+    days, rest = divmod(minutes, 1440)
+    hours, mins = divmod(rest, 60)
+    he = current() == "he"
+    if days:
+        return f"{days} ימים {hours} שע׳" if he else f"{days}d {hours}h"
+    if hours:
+        return f"{hours} שע׳ {mins} דק׳" if he else f"{hours}h {mins}m"
+    return f"{mins} דק׳" if he else f"{mins}m"
+
+
+def hms(ms):
+    total = max(0, int((ms or 0) // 1000))
+    return f"{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
 
 
 def ago(value):

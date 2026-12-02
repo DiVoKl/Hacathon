@@ -25,6 +25,7 @@
       <a href="/tasks/{{ x.id }}"><b>{{ x.title }}</b></a>
       <small class="mono">{{ x.task_code }}{% if x.incident_code %} · <a href="/incidents/{{ x.incident_code }}">{{ x.incident_code }}</a>{% endif %}</small>
       <small>{{ sev(x.priority) }} {{ x.assigned_team or t('task.unassigned_alert') }}</small>
+      {% if x.status == 'completed' and x.completed_at %}<small class="okay">✓ {{ stamp(x.completed_at) }}</small>{% endif %}
       {% if late(x) %}<small class="alert">⏰ {{ t('task.overdue') }} · {{ stamp(x.due_at) }}</small>{% elif x.due_at and x.status not in ('completed', 'canceled') %}<small>{{ t('common.due') }} {{ stamp(x.due_at) }}</small>{% endif %}
       {% if x.blocker and x.status == 'blocked' %}<small class="warn">⚠ {{ x.blocker }}</small>{% endif %}
       {{ bar(x.completion) }}

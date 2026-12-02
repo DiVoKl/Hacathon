@@ -5,10 +5,12 @@ the present, so a freshly loaded scenario always looks current.
 """
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import db, risk
+from types import SimpleNamespace
+
+from . import db, headers, risk
 from .ops import criticality
 
 FILE = Path(__file__).parent / "data" / "seed.json"
@@ -66,10 +68,26 @@ def load(force=False):
     for r in d["resources"]:
         db.Resource.add(name=r["name"], type=r["type"], organization=r["organization"], capabilities=r["capabilities"],
                         location_name=r["location_name"], lat=r["lat"], lng=r["lng"], status=r["status"],
-                        assigned_incident_code=r.get("assigned_incident_id") or "", deployment_minutes=r.get("deployment_minutes"))
+                        assigned_incident_code=r.get("assigned_incident_id") or "", deployment_minutes=r.get("deployment_minutes"),
+                        capacity=r.get("capacity"))
     for i in d["incidents"]:
         row = criticality(shift(i))
+        if row.get("status") == "resolved" and not row.get("resolved_at"):
+            row["resolved_at"] = row.get("latest_update_at") or db.now()
+        if row.get("assigned_team") and row.get("detected_at"):
+            # demo history: the team picked the incident up a few minutes after it was detected
+            picked = datetime.fromisoformat(row["detected_at"].replace("Z", "+00:00")) + timedelta(minutes=4 + len(row["assigned_team"]) % 7)
+            row["work_first_at"] = picked.isoformat(timespec="seconds").replace("+00:00", "Z")
+            if row.get("status") == "resolved":
+                row["work_ms"] = max(0, (datetime.fromisoformat(row["resolved_at"].replace("Z", "+00:00")) - picked).total_seconds() * 1000)
+            else:
+                row["work_started_at"] = row["work_first_at"]
         score = risk.compute(row)
+        if row.get("status") == "resolved":
+            # closed in the demo history: every header was cleared by the team that worked it
+            row["cleared"] = [{"header": h, "team": row.get("assigned_team") or "—", "at": row["resolved_at"], "by": "demo"}
+                              for h in headers.needed(SimpleNamespace(**{"required_capabilities": row.get("required_capabilities"), "category": row.get("category")}))]
+            row["headers"] = []
         db.Incident.add(**row, risk_score=score["score"], risk_level=score["level"],
                         risk_model_version=score["model_version"], calculated_risk_score=score["score"])
     for r in d["relationships"]:

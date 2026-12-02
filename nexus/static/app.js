@@ -43,7 +43,9 @@
     );
     $$("[data-print]").forEach((btn) => btn.addEventListener("click", () => window.print()));
 
+    taskform();
     countdowns();
+    timers();
     pulse();
   });
 
@@ -66,6 +68,64 @@
         if (p) p.textContent = pct + "%";
         const l = el.querySelector(".left");
         if (l) l.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      });
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // Task form: show the chosen problem's open headers and offer only teams that share one.
+  function taskform() {
+    const pick = document.getElementById("taskincident");
+    const teams = document.getElementById("taskteam");
+    const box = document.getElementById("taskheads");
+    const src = document.getElementById("taskmap");
+    if (!pick || !teams || !box || !src) return;
+    const map = JSON.parse(src.textContent);
+    const fits = document.getElementById("taskfits");
+    const chip = (text, cls) => {
+      const el = document.createElement("span");
+      el.className = cls;
+      el.textContent = text;
+      return el;
+    };
+    const update = () => {
+      const code = pick.value;
+      const need = code ? map.incidents[code] || [] : null;
+      box.replaceChildren();
+      if (need === null) box.appendChild(chip(map.text.pick, "muted small"));
+      else if (!need.length) box.appendChild(chip(map.text.closed, "okay small"));
+      else need.forEach((h) => box.appendChild(chip(map.labels[h] || h, "hchip")));
+      let count = 0;
+      Array.from(teams.options).forEach((opt) => {
+        if (!opt.value) return;
+        const mine = (opt.dataset.heads || "").split(" ").filter(Boolean);
+        const ok = need === null || mine.some((h) => need.includes(h));
+        opt.hidden = !ok;
+        opt.disabled = !ok;
+        if (ok) count += 1;
+      });
+      const current = teams.options[teams.selectedIndex];
+      if (current && current.disabled) teams.value = "";
+      if (fits) fits.textContent = need === null ? "" : count ? `(${count} ${map.text.fits})` : `(${map.text.none})`;
+    };
+    pick.addEventListener("change", update);
+    update();
+  }
+
+  // Lifecycle / handling timers: elapsed = accumulated + (now - start) while running.
+  function timers() {
+    const items = $$(".timer[data-running='1']");
+    if (!items.length) return;
+    const fmt = (ms) => {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+    };
+    const tick = () => {
+      const now = Date.now();
+      items.forEach((el) => {
+        const start = Date.parse(el.dataset.from || "") || now;
+        el.textContent = fmt((Number(el.dataset.acc) || 0) + Math.max(0, now - start));
       });
     };
     tick();

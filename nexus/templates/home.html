@@ -1,9 +1,19 @@
 {% extends "base.html" %}
-{% from "parts.html" import sev, stat, bar, riskvalue, panel, mapsvg with context %}
+{% from "parts.html" import sev, stat, bar, riskvalue, panel, mapsvg, livemap with context %}
 {% block title %}{{ t('nav.command') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
 {% block content %}
 <div class="heading">
-  <div><h1>{{ t('dash.cop') }}</h1><p>{{ t('dash.subtitle') }}</p></div>
+  {% if region %}
+  <div><p><a href="/">{{ t('rg.back') }}</a></p><h1>{{ t('dash.cop') }} — {{ rname(region, lang) }}</h1>
+    <p>{{ t('rg.region') }}: {{ rname(region, lang) }} · {{ rplaces(region, lang)|join(' · ') }}</p></div>
+  {% else %}
+  <div><p><a href="/">{{ t('rg.back') }}</a></p><h1>{{ t('dash.cop') }}</h1><p>{{ t('dash.subtitle') }}</p></div>
+  {% endif %}
   <div class="chips">
     {% if opened %}<span class="chip">◷ {{ t('dash.since') }} <b>{{ clock(opened) }}</b></span>{% endif %}
     <span class="chip">⌖ {{ k.services }}/{{ p.services|length }} {{ t('dash.kpi_services')|lower }}</span>
@@ -11,7 +21,7 @@
   </div>
 </div>
 
-{% if not p.incidents %}
+{% if empty %}
 <div class="empty">{{ t('set.empty') }} {% if can('admin') %}<a href="/settings">{{ t('set.seed') }}</a>{% endif %}</div>
 {% endif %}
 
@@ -31,7 +41,7 @@
 </div>
 
 <div class="grid g3">
-  {% call panel(t('dash.map'), '⌖', ('/map', t('map.title')), 'span2') %}{{ mapsvg(mapdata) }}{% endcall %}
+  {% call panel(t('dash.map'), '⌖', ('/map', t('map.title')), 'span2') %}{{ livemap(mapdata, live) }}{% endcall %}
   {% call panel(t('dash.ai'), '✦', ('/assistant', t('dash.ai_ask'))) %}
     <ul class="notes">{% for key, vars, kind in notes %}<li class="{{ kind }}">{{ t(key, **vars) }}</li>{% endfor %}</ul>
     <p class="muted small">{{ t('dash.ai_rule_based') }}</p>

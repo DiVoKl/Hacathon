@@ -14,15 +14,24 @@
   {{ token() }}
   <label class="wide">{{ t('common.name') }} *<input name="title" value="{{ task.title if task }}" required maxlength="300"></label>
   <label class="wide">{{ t('common.description') }}<textarea name="description" rows="3">{{ task.description if task }}</textarea></label>
-  <label>{{ t('nav.incidents') }}<select name="incident_code"><option value="">—</option>
-    {% for i in p.incidents %}<option value="{{ i.incident_code }}" {{ 'selected' if (task.incident_code if task else preset) == i.incident_code }}>{{ i.incident_code }} · {{ i.title|truncate(40) }}</option>{% endfor %}</select></label>
+  {% set chosen = task.incident_code if task else preset %}
+  {% set need = tmap.incidents.get(chosen, []) if chosen else None %}
+  <label>{{ t('inc.code') }}<select name="incident_code" id="taskincident"><option value="">—</option>
+    {% for i in p.incidents %}<option value="{{ i.incident_code }}" {{ 'selected' if chosen == i.incident_code }}>{{ i.incident_code }} · {{ i.title|truncate(40) }}</option>{% endfor %}</select></label>
+  <div class="wide taskheads" id="taskheads">
+    {% if need is none %}<span class="muted small">{{ t('hdr.pick') }}</span>
+    {% elif not need %}<span class="okay small">{{ t('hdr.allclear') }}</span>
+    {% else %}<b class="small">{{ t('hdr.title') }}:</b> {% for hd in need %}<span class="hchip">{{ tmap.labels[hd] }}</span>{% endfor %}{% endif %}
+  </div>
+  <script type="application/json" id="taskmap">{{ tmap|tojson }}</script>
   <label>{{ t('common.priority') }}<select name="priority">{% for s in SEVERITIES %}<option value="{{ s }}" {{ 'selected' if (task.priority if task else 'high') == s }}>{{ t('sev.' ~ s) }}</option>{% endfor %}</select></label>
   <label>{{ t('common.status') }}<select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ t('taskstat.' ~ s) }}</option>{% endfor %}</select></label>
   <label>{{ t('common.due') }}<input type="datetime-local" name="due_at" value="{{ task.due_at[:16] if task and task.due_at }}"></label>
   <label>{{ t('common.organization') }}<input name="assigned_org" value="{{ task.assigned_org if task }}" list="orgs"></label>
   <datalist id="orgs">{% for o in p.organizations %}<option value="{{ o.name }}">{% endfor %}</datalist>
-  <label>{{ t('task.assignee') }}<select name="assigned_team" {{ 'disabled' if not can('assign') }}><option value="">{{ t('common.unassigned') }}</option>
-    {% for u in p.resources %}<option value="{{ u.name }}" {{ 'selected' if task and task.assigned_team == u.name }}>{{ u.name }} · {{ t('resstat.' ~ u.status) }}</option>{% endfor %}</select>
+  <label>{{ t('task.assignee') }} <small id="taskfits"></small><select name="assigned_team" id="taskteam" {{ 'disabled' if not can('assign') }}><option value="">{{ t('common.unassigned') }}</option>
+    {% for u in p.resources %}{% set th = theads(u) %}{% set ok = need is none or (th|select('in', need)|list) %}
+    <option value="{{ u.name }}" data-heads="{{ th|join(' ') }}" {{ 'selected' if task and task.assigned_team == u.name }} {{ 'hidden disabled' if not ok and not (task and task.assigned_team == u.name) }}>{{ u.name }} · {% for hd in th %}{{ tmap.labels[hd].split(' ')[0] }}{% endfor %} · {{ t('resstat.' ~ u.status) }}</option>{% endfor %}</select>
     {% if not can('assign') %}<input type="hidden" name="assigned_team" value="{{ task.assigned_team if task }}">{% endif %}</label>
   {% if cap %}<p class="small muted">{{ t('task.workload') }} {{ load }} / {{ t('task.capacity') }} {{ cap|int }}</p>{% endif %}
   <label>{{ t('common.progress') }} %<input type="number" min="0" max="100" name="completion" value="{{ task.completion|int if task else 0 }}"></label>
@@ -36,6 +45,7 @@
 {% if task %}
 <section class="card"><header><h2>{{ t('inc.activity') }}</h2></header><div class="body">
   {{ bar(task.completion) }}
+  {% if task.status == 'completed' and task.completed_at %}<p class="okay">✓ {{ t('task.completedat') }} {{ stamp(task.completed_at) }}</p>{% endif %}
   {% if task.outcome and task.status == 'completed' %}<p class="okay">{{ task.outcome }}</p>{% endif %}
   <ul class="small">{% for h in (task.status_history or [])|reverse %}<li>{{ h }}</li>{% endfor %}</ul>
 </div></section>

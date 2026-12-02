@@ -186,7 +186,26 @@ def scenario():
     return db.Scenario.one(name=NAME)
 
 
+def reinforce():
+    """Each run brings 2 extra response units of every type, flagged as simulated (removed on reset)."""
+    from .seed import data
+
+    have = {r.name for r in db.Resource.all()}
+    made = 0
+    for u in data().get("simunits", []):
+        if u["name"] in have:
+            continue
+        db.Resource.add(**u, status="available", assigned_incident_code="", is_simulated=True)
+        made += 1
+    if made:
+        ops.event(event_type="resource_deployed", title=f"{made} simulated response units joined the exercise",
+                  description="Two additional units of every type are available for the scenario.",
+                  severity="low", actor="Simulation", is_simulated=True)
+    return made
+
+
 def start():
+    reinforce()
     current = scenario() or db.Scenario.add(
         name=NAME, description="A fictional multi-domain emergency used to demonstrate the NEXUS decision workflow.", speed=1, tick=0)
     current.update(status="running", started_at=now())
@@ -229,7 +248,9 @@ def reset():
     for model in db.SIMULATED:
         db.session.execute(delete(model).where(model.is_simulated.is_(True)) if hasattr(model, "is_simulated") else delete(model))
     for unit in db.Resource.all():
-        if (unit.assigned_incident_code or "").startswith("SIM-"):
+        if unit.is_simulated:
+            db.session.delete(unit)
+        elif (unit.assigned_incident_code or "").startswith("SIM-"):
             ops.release(unit)
     current = scenario()
     if current:

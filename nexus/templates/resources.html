@@ -28,7 +28,8 @@
 {% for r in p.resources %}
   <article class="card body unit st-{{ r.status }}">
     <div class="row"><b>{{ r.name }}</b><span class="grow"></span><span class="badge plain">{{ t('resstat.' ~ r.status) }}</span></div>
-    <small>{{ r.organization }} · {{ r.type }} · {{ r.location_name }}</small>
+    <small>{{ r.organization }} · {{ r.type }} · {{ r.location_name }}{% if r.is_simulated %} · <span class="tag">{{ t('sim.label') }}</span>{% endif %}</small>
+    <p class="small">{% for hd in theads(r) %}<span class="hchip">{{ hicon[hd] }} {{ t('hdr.' ~ hd) }}</span> {% endfor %}</p>
     <p class="small">{% for c in r.capabilities or [] %}<span class="tag">{{ c }}</span> {% endfor %}</p>
     <small>{{ t('res.deployment_time') }}: {{ r.deployment_minutes|int if r.deployment_minutes is not none else '—' }} {{ t('common.minutes') }}
       {% if r.capacity %} · {{ t('task.capacity') }} {{ r.capacity|int }}{% endif %}</small>
@@ -38,13 +39,17 @@
         {% if r.status == 'available' %}
         <form method="post" action="/resources/{{ r.id }}/deploy" class="row">{{ token() }}
           <select name="incident_code" required><option value="">{{ t('res.deploy') }} →</option>
-            {% for i in live %}<option value="{{ i.incident_code }}">{{ i.incident_code }} · {{ i.title|truncate(32) }}</option>{% endfor %}</select>
+            {% for i in live if fits(r, i) %}<option value="{{ i.incident_code }}">{{ i.incident_code }} · {{ i.title|truncate(32) }}</option>{% endfor %}</select>
           <button class="btn primary">{{ t('res.deploy') }}</button></form>
         {% elif r.assigned_incident_code %}
         <form method="post" action="/resources/{{ r.id }}/release">{{ token() }}<button class="btn">{{ t('res.release') }}</button></form>
         {% endif %}
       {% endif %}
       {% if can('edit') %}<button class="btn" data-open="unit{{ r.id }}">{{ t('common.edit') }}</button>{% endif %}
+      {% if can('approve') %}
+      <form method="post" action="/resources/{{ r.id }}/delete" data-confirm="{{ t('res.confirmdelete', name=r.name) }}">{{ token() }}
+        <button class="btn danger" {% if r.assigned_incident_code %}disabled title="{{ t('res.inuse') }}"{% endif %}>🗑 {{ t('common.delete') }}</button></form>
+      {% endif %}
     </div>
     {% if can('edit') %}
     <dialog id="unit{{ r.id }}"><form method="post" action="/resources/{{ r.id }}" class="form cols"><h2 class="wide">{{ r.name }}</h2>{{ unitform(r) }}

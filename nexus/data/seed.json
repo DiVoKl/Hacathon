@@ -282,7 +282,8 @@
    "assigned_team": "MDA Medical Response 3",
    "required_capabilities": [
     "network_engineering",
-    "telecom_field"
+    "telecom_field",
+    "medical"
    ],
    "estimated_resolution": "1-2 hours",
    "is_simulated": false
@@ -1968,6 +1969,285 @@
    "occurred_at_unknown": true,
    "conflicts_with": "",
    "clarification_needed": true
+  }
+ ],
+ "simunits": [
+  {
+   "name": "Cyber IR Team Charlie",
+   "type": "cyber",
+   "organization": "CERT-IL",
+   "capabilities": [
+    "cyber_response",
+    "forensics"
+   ],
+   "location_name": "Jerusalem",
+   "lat": 31.7583,
+   "lng": 35.2237,
+   "deployment_minutes": 25,
+   "capacity": 2
+  },
+  {
+   "name": "Healthcare CERT Response Cell",
+   "type": "cyber",
+   "organization": "Healthcare CERT",
+   "capabilities": [
+    "cyber_response",
+    "network_engineering"
+   ],
+   "location_name": "Rehovot",
+   "lat": 31.8928,
+   "lng": 34.8113,
+   "deployment_minutes": 30,
+   "capacity": 1
+  },
+  {
+   "name": "Network Engineering Unit 2",
+   "type": "network",
+   "organization": "Bezeq",
+   "capabilities": [
+    "network_engineering",
+    "telecom_field"
+   ],
+   "location_name": "Haifa",
+   "lat": 32.804,
+   "lng": 34.9796,
+   "deployment_minutes": 35,
+   "capacity": 2
+  },
+  {
+   "name": "Backbone NOC Rapid Team",
+   "type": "network",
+   "organization": "Fiber backbone NOC",
+   "capabilities": [
+    "network_engineering"
+   ],
+   "location_name": "Petah Tikva",
+   "lat": 32.074,
+   "lng": 34.8978,
+   "deployment_minutes": 20,
+   "capacity": 1
+  },
+  {
+   "name": "Telecom Field Technicians — South",
+   "type": "communications",
+   "organization": "Bezeq",
+   "capabilities": [
+    "telecom_field",
+    "infrastructure_repair"
+   ],
+   "location_name": "Beer Sheva",
+   "lat": 31.253,
+   "lng": 34.7915,
+   "deployment_minutes": 40,
+   "capacity": 2
+  },
+  {
+   "name": "Cellular Restoration Crew — Jerusalem",
+   "type": "communications",
+   "organization": "Cellular operator NOC",
+   "capabilities": [
+    "telecom_field",
+    "satcom"
+   ],
+   "location_name": "Jerusalem",
+   "lat": 31.7783,
+   "lng": 35.2037,
+   "deployment_minutes": 30,
+   "capacity": 2
+  },
+  {
+   "name": "MDA Medical Response 8",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Haifa",
+   "lat": 32.784,
+   "lng": 34.9996,
+   "deployment_minutes": 15,
+   "capacity": 1
+  },
+  {
+   "name": "Hospital Surge Team — Ichilov",
+   "type": "medical",
+   "organization": "Ichilov Medical Center",
+   "capabilities": [
+    "medical"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.0853,
+   "lng": 34.7818,
+   "deployment_minutes": 20,
+   "capacity": 2
+  },
+  {
+   "name": "Fire and Rescue Squad — Central",
+   "type": "emergency",
+   "organization": "Fire and Rescue — Central",
+   "capabilities": [
+    "emergency",
+    "vehicles",
+    "infrastructure_repair"
+   ],
+   "location_name": "Rishon LeZion",
+   "lat": 31.983,
+   "lng": 34.7825,
+   "deployment_minutes": 15,
+   "capacity": 1
+  },
+  {
+   "name": "Municipal Emergency Team Haifa",
+   "type": "emergency",
+   "organization": "Haifa Municipality",
+   "capabilities": [
+    "municipal",
+    "infrastructure_repair"
+   ],
+   "location_name": "Haifa",
+   "lat": 32.784,
+   "lng": 34.9996,
+   "deployment_minutes": 25,
+   "capacity": 2
+  },
+  {
+   "name": "Infrastructure Repair Unit 5",
+   "type": "infrastructure",
+   "organization": "IEC",
+   "capabilities": [
+    "infrastructure_repair",
+    "power"
+   ],
+   "location_name": "Ashkelon",
+   "lat": 31.6688,
+   "lng": 34.5742,
+   "deployment_minutes": 45,
+   "capacity": 2
+  },
+  {
+   "name": "Water Network Repair Crew — Sharon",
+   "type": "infrastructure",
+   "organization": "Water utility — Sharon",
+   "capabilities": [
+    "infrastructure_repair",
+    "water"
+   ],
+   "location_name": "Netanya",
+   "lat": 32.3315,
+   "lng": 34.8432,
+   "deployment_minutes": 35,
+   "capacity": 2
+  },
+  {
+   "name": "Field Security Squad 11",
+   "type": "security",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "security",
+    "vehicles"
+   ],
+   "location_name": "Jerusalem",
+   "lat": 31.7583,
+   "lng": 35.2237,
+   "deployment_minutes": 20,
+   "capacity": 1
+  },
+  {
+   "name": "Police Rapid Response — Dan",
+   "type": "security",
+   "organization": "Israel Police — Dan district",
+   "capabilities": [
+    "security"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.0853,
+   "lng": 34.7818,
+   "deployment_minutes": 10,
+   "capacity": 1
+  },
+  {
+   "name": "Mobile Command Vehicle 2",
+   "type": "vehicle",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "vehicles",
+    "satcom"
+   ],
+   "location_name": "Beer Sheva",
+   "lat": 31.263,
+   "lng": 34.7815,
+   "deployment_minutes": 50,
+   "capacity": 1
+  },
+  {
+   "name": "Heavy Rescue Truck — North",
+   "type": "vehicle",
+   "organization": "Fire and Rescue — Central",
+   "capabilities": [
+    "vehicles",
+    "infrastructure_repair"
+   ],
+   "location_name": "Tiberias",
+   "lat": 32.784,
+   "lng": 35.54,
+   "deployment_minutes": 40,
+   "capacity": 1
+  },
+  {
+   "name": "Portable Cell Tower (COW) 1",
+   "type": "equipment",
+   "organization": "Cellular operator NOC",
+   "capabilities": [
+    "telecom_field",
+    "satcom"
+   ],
+   "location_name": "Rehovot",
+   "lat": 31.8928,
+   "lng": 34.8113,
+   "deployment_minutes": 60,
+   "capacity": 1
+  },
+  {
+   "name": "Drone Survey Kit — North",
+   "type": "equipment",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "survey",
+    "security"
+   ],
+   "location_name": "Kiryat Shmona",
+   "lat": 33.2174,
+   "lng": 35.5602,
+   "deployment_minutes": 30,
+   "capacity": 1
+  },
+  {
+   "name": "Mobile Generator Unit 6",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power"
+   ],
+   "location_name": "Jerusalem",
+   "lat": 31.7583,
+   "lng": 35.2237,
+   "deployment_minutes": 40,
+   "capacity": 2
+  },
+  {
+   "name": "Backup Power Unit 9",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "location_name": "Haifa",
+   "lat": 32.794,
+   "lng": 34.9896,
+   "deployment_minutes": 45,
+   "capacity": 2
   }
  ]
 }

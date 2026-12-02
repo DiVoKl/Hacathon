@@ -8,7 +8,7 @@ import logging
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from . import db, links, risk, rules
+from . import db, headers, links, risk, rules
 from .db import now
 
 log = logging.getLogger("nexus.ops")
@@ -22,8 +22,40 @@ class Refused(ValueError):
     """A business rule refused the change; the message is a translation key."""
 
 
-def picture():
-    """Every collection the pages and engines read, loaded once per request."""
+def picture(region=None):
+    """Every collection the pages and engines read, loaded once per request.
+
+    With a region code, only what belongs to that region is kept: incidents, teams and
+    assets by location (nearest main city), and everything linked to those incidents.
+    """
+    full = _picture()
+    if not region:
+        return full
+    from . import regions
+
+    inside = lambda item: regions.of(item.lat, item.lng) == region
+    incidents = [i for i in full.incidents if inside(i)]
+    codes = {i.incident_code for i in incidents}
+    recs = [r for r in full.recommendations if codes.intersection(r.incident_codes or [])]
+    rec_ids = {str(r.id) for r in recs}
+    return SimpleNamespace(
+        incidents=incidents,
+        tasks=[t for t in full.tasks if t.incident_code in codes],
+        resources=[r for r in full.resources if inside(r)],
+        services=[s for s in full.services if any(s.code in (i.affected_services or []) for i in incidents)],
+        assets=[a for a in full.assets if inside(a)],
+        dependencies=full.dependencies,
+        recommendations=recs,
+        relationships=[r for r in full.relationships if r.source_incident_id in codes or r.target_incident_id in codes],
+        timeline=[e for e in full.timeline if e.incident_code in codes],
+        notices=[n for n in full.notices if n.incident_code in codes],
+        decisions=[d for d in full.decisions if d.recommendation_id in rec_ids],
+        organizations=full.organizations,
+        reports=[r for r in full.reports if r.incident_code in codes],
+    )
+
+
+def _picture():
     return SimpleNamespace(
         incidents=db.Incident.all("-detected_at"),
         tasks=db.Task.all("-created_at"),
@@ -82,24 +114,142 @@ def criticality(values):
 
 def save_incident(values, incident=None, actor=None):
     """Create or update an incident; the risk score is recalculated on every save."""
+    if values.get("headers") is None:
+        values = {k: v for k, v in values.items() if k != "headers"}  # "not chosen" keeps the stored headers
     base = incident.data() if incident else {}
     base.update(values)
     patch = risk.apply(criticality(base))
+    # close time is recorded by the system, never typed: set on closing, cleared on reopening
+    was = incident.status if incident else None
+    if "headers" in values and values["headers"] is not None:
+        done_ = {c["header"] for c in (incident.cleared or [])} if incident else set()
+        patch["headers"] = headers.sort(h for h in values["headers"] if h in headers.ORDER and h not in done_)
+    if patch.get("status") == "resolved" and was != "resolved":
+        # a problem closes only when every header has been cleared by the team that worked it
+        draft = SimpleNamespace(headers=patch.get("headers"), cleared=patch.get("cleared") or [],
+                                required_capabilities=patch.get("required_capabilities"), category=patch.get("category"))
+        if headers.open_(draft):
+            raise Refused("hdr.open")
+    if patch.get("status") == "resolved" and was != "resolved":
+        patch["resolved_at"] = now()
+    elif patch.get("status") != "resolved":
+        patch["resolved_at"] = ""
     if incident is None:
         if not patch.get("incident_code"):
             patch["incident_code"] = next_code("INC", [i.incident_code for i in db.Incident.all()], 150, 1)
         patch.setdefault("detected_at", now())
         patch["latest_update_at"] = now()
         patch.setdefault("is_simulated", False)
-        return db.Incident.add(**patch, created_by=getattr(actor, "id", None))
+        row = db.Incident.add(**patch, created_by=getattr(actor, "id", None))
+        headers.ensure(row)
+        track(row)
+        return row
     patch["latest_update_at"] = now()
-    return incident.update(**patch)
+    incident.update(**patch)
+    track(incident)
+    return incident
+
+
+def finish(incident, team_name, actor):
+    """A team finished its part: it removes its headers; with none left the incident resolves."""
+    gone = headers.finish(incident, team_name, actor)
+    if not gone:
+        return [], False
+    event(event_type="task_completed", title=f"{team_name} finished on {incident.incident_code}: {', '.join(gone)} cleared",
+          description=f"Open headers left: {', '.join(headers.open_(incident)) or 'none'}", incident_code=incident.incident_code,
+          severity="ok", actor=actor, is_simulated=incident.is_simulated)
+    closed = False
+    if not headers.open_(incident) and incident.status != "resolved":
+        save_incident({"status": "resolved"}, incident)
+        event(event_type="incident_resolved", title=f"Resolved: {incident.title}",
+              description="All headers were cleared by the teams that worked them.", severity="ok",
+              incident_code=incident.incident_code, actor=actor, is_simulated=incident.is_simulated)
+        closed = True
+    track(incident)
+    return gone, closed
+
+
+def workers(incident):
+    """Teams on a problem: assigned to it directly, or holding an open task on it."""
+    names = headers.names(incident.assigned_team)
+    for t in db.Task.all(incident_code=incident.incident_code):
+        if t.assigned_team and t.status in rules.ACTIVE_TASK and t.assigned_team not in names:
+            names.append(t.assigned_team)
+    return names
+
+
+def fits(team_name, incident_code):
+    """A team may work on an incident only if it covers one of the incident's open headers."""
+    if not team_name or not incident_code:
+        return True
+    incident = db.Incident.one(incident_code=incident_code)
+    unit = db.Resource.one(name=team_name)
+    return incident is None or (unit is not None and bool(headers.matches(unit, incident)))
 
 
 def resolve(incident, actor):
+    if headers.open_(incident):
+        raise Refused("hdr.open")
     save_incident({"status": "resolved"}, incident)
     event(event_type="incident_resolved", title=f"Resolved: {incident.title}", severity="ok",
           incident_code=incident.incident_code, actor=actor)
+
+
+def _ms_between(start, end):
+    a, b = _ms(start), _ms(end)
+    return max(0, b - a) if a and b else 0
+
+
+def handled(incident, tasks=None):
+    """Someone is working on it: a team is assigned or one of its tasks is in progress."""
+    if incident.status == "resolved":
+        return False
+    if (incident.assigned_team or "").strip():
+        return True
+    rows = tasks if tasks is not None else db.Task.all(incident_code=incident.incident_code)
+    return any(t.incident_code == incident.incident_code and t.status == "in_progress" for t in rows)
+
+
+def track(incident, tasks=None, at=None):
+    """Starts, pauses or resumes the handling timer to match reality. Returns True when it changed."""
+    stamp = at or now()
+    working = handled(incident, tasks)
+    if working and not incident.work_started_at:
+        incident.work_started_at = stamp
+        if not incident.work_first_at:
+            incident.work_first_at = stamp
+        return True
+    if not working and incident.work_started_at:
+        end = incident.resolved_at if incident.status == "resolved" and incident.resolved_at else stamp
+        incident.work_ms = (incident.work_ms or 0) + _ms_between(incident.work_started_at, end)
+        incident.work_started_at = ""
+        return True
+    return False
+
+
+def timers(incident):
+    """Both timers as numbers the page can keep ticking: lifecycle and handling (milliseconds)."""
+    end = incident.resolved_at if incident.status == "resolved" and incident.resolved_at else None
+    life = _ms_between(incident.detected_at, end or now())
+    return {
+        "life_from": incident.detected_at or "", "life_running": end is None, "life_ms": life,
+        "work_from": incident.work_started_at or "", "work_acc": incident.work_ms or 0,
+        "work_running": bool(incident.work_started_at),
+        "work_ms": (incident.work_ms or 0) + (_ms_between(incident.work_started_at, now()) if incident.work_started_at else 0),
+        "first": incident.work_first_at or "",
+        "wait_ms": _ms_between(incident.detected_at, incident.work_first_at) if incident.work_first_at else None,
+    }
+
+
+def track_all():
+    tasks = db.Task.all()
+    changed = 0
+    for i in db.Incident.all():
+        if i.headers is None:
+            headers.ensure(i)
+            changed += 1
+        changed += 1 if track(i, tasks) else 0
+    return changed
 
 
 # ---------------------------------------------------------------- source reports
@@ -202,6 +352,8 @@ def transition(task, nxt, patch):
             raise Refused("task.error.team")
         if nxt == "assigned" and unit and workload(team, task.id) >= capacity(unit) and not note:
             raise Refused("task.error.capacity")
+        if team != (task.assigned_team or "") and not fits(team, patch.get("incident_code", task.incident_code)):
+            raise Refused("hdr.nomatch")
     if nxt == "blocked" and not str(patch.get("blocker", task.blocker) or "").strip():
         raise Refused("task.error.blocker")
     if nxt == "completed" and not str(patch.get("outcome") or "").strip():
@@ -233,6 +385,10 @@ def move_task(task, nxt, patch, actor):
     changes = transition(task, nxt, patch)
     previous = task.status or "new"
     task.update(**changes)
+    if nxt == "completed" and previous != "completed" and task.incident_code and task.assigned_team:
+        incident = db.Incident.one(incident_code=task.incident_code)
+        if incident is not None:
+            finish(incident, task.assigned_team, actor)
     event(
         event_type="task_completed" if nxt == "completed" else "task_created",
         title=f"Task {task.title}: {previous} → {nxt}",
@@ -258,6 +414,8 @@ def add_task(values, actor, user=None):
         raise Refused("task.error.team")
     if unit and workload(team_name) >= capacity(unit) and not (values.get("assignment_note") or "").strip():
         raise Refused("task.error.capacity")
+    if team_name and not fits(team_name, values.get("incident_code")):
+        raise Refused("hdr.nomatch")
     extra = {"completed_at": now(), "completion": 100} if status == "completed" else {}
     task = db.Task.add(
         **values, **extra,
@@ -327,6 +485,8 @@ def store_advice(advice, question, actor=None):
 # ---------------------------------------------------------------- resources
 
 def deploy(unit, incident, actor):
+    if not headers.matches(unit, incident):
+        raise Refused("hdr.nomatch")
     unit.update(status="assigned", assigned_incident_code=incident.incident_code)
     patch = {"assigned_team": f"{incident.assigned_team}, {unit.name}" if incident.assigned_team else unit.name}
     if incident.is_simulated:
@@ -450,6 +610,7 @@ def _complete(incident, task, p, actor):
                     outcome=(task.outcome or "").strip() or "Simulated recovery completed and verified by the recovery engine.",
                     status_history=list(task.status_history or []) + [f"{stamp} · {task.status} → completed (auto recovery)"])
     if ok:
+        headers.clear_all(incident, "Recovery engine (simulated)")
         for asset in linked:
             asset.update(status="restored", last_updated_at=stamp,
                          incident_codes=sorted(set((asset.incident_codes or []) + [incident.incident_code])))
@@ -465,6 +626,7 @@ def _complete(incident, task, p, actor):
                           "operational_impact": 5 if ok else (incident.operational_impact or incident.impact_level or 40),
                           "immediate_danger": False if ok else incident.immediate_danger})
     incident.update(
+        resolved_at=stamp if ok else "",
         status="resolved" if ok else "awaiting_verification",
         recovery_status="resolved" if ok else "awaiting_verification",
         recovery_completed_at=stamp, recovery_started_at="",
@@ -474,6 +636,7 @@ def _complete(incident, task, p, actor):
         risk_model_version=score["model_version"],
         risk_history=list(incident.risk_history or []) + [f"{stamp} · {incident.risk_score} → {score['score']} (simulated recovery)"],
     )
+    track(incident, at=stamp)
     event(event_type="incident_resolved" if ok else "status_change",
           title=f"Simulated recovery verified — {incident.incident_code} resolved" if ok else f"Recovery awaiting verification — {incident.incident_code}",
           description=f"{incident.title} · task {task.task_code if task else '—'} completed · report {code}" if ok else f"Evidence incomplete: {len(problems)} issue(s)",

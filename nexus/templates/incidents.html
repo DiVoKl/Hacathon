@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "parts.html" import sev, stat, riskvalue, select with context %}
+{% from "parts.html" import sev, stat, riskvalue, select, timer with context %}
 {% block title %}{{ t('inc.title') }}{% endblock %}
 {% block content %}
 <div class="heading">
@@ -22,23 +22,26 @@
 <table class="table">
   <thead><tr>
     <th>{{ t('inc.code') }}</th><th>{{ t('common.name') }}</th><th>{{ t('common.category') }}</th><th>{{ t('common.severity') }}</th>
-    <th class="end">{{ t('common.risk_score') }}</th><th>{{ t('common.status') }}</th><th>{{ t('common.team') }}</th><th>{{ t('common.updated') }}</th>
+    <th class="end">{{ t('common.risk_score') }}</th><th>{{ t('common.status') }}</th><th>{{ t('common.team') }}</th><th>⏱ {{ t('tm.life') }}</th><th>🛠 {{ t('tm.work') }}</th>
   </tr></thead>
   <tbody>
   {% for i in rows %}
   <tr data-href="/incidents/{{ i.incident_code }}">
     <td class="mono">{{ i.incident_code }}</td>
     <td><a href="/incidents/{{ i.incident_code }}">{{ i.title_he if lang == 'he' and i.title_he else i.title }}</a>
-      <small>{{ i.reporting_org }} · {{ i.region }}{% if i.confidence == 'unverified' %} · {{ t('conf.unverified') }}{% endif %}{% if i.is_simulated %} · {{ t('sim.label') }}{% endif %}</small></td>
+      <small>{{ i.reporting_org }} · {{ i.region }}{% if i.confidence == 'unverified' %} · {{ t('conf.unverified') }}{% endif %}{% if i.is_simulated %} · {{ t('sim.label') }}{% endif %}</small>
+      <span class="chips">{% for hd in hopen(i) %}<span class="hchip">{{ hicon[hd] }} {{ t('hdr.' ~ hd) }}</span>{% endfor %}{% for c in i.cleared or [] %}<span class="hchip done">✓ {{ t('hdr.' ~ c.header) }}</span>{% endfor %}</span></td>
     <td class="muted">{{ t('cat.' ~ i.category) }}</td>
     <td>{{ sev(i.severity) }}</td>
     <td class="end">{{ riskvalue(i) }}</td>
     <td>{{ stat(i.status) }}</td>
     <td class="muted cut">{{ i.assigned_team or t('common.unassigned') }}</td>
-    <td class="muted nowrap">{{ ago(i.detected_at) }}</td>
+    {% set tm = timers(i) %}
+    <td class="nowrap">{% if tm.life_running %}{{ timer(tm.life_from, 0, True, tm.life_ms) }}{% else %}<b class="timer off">{{ hms(tm.life_ms) }}</b><small class="okay">✓ {{ stamp(i.resolved_at) }}</small>{% endif %}</td>
+    <td class="nowrap">{{ timer(tm.work_from, tm.work_acc, tm.work_running, tm.work_ms, 'work') }}</td>
   </tr>
   {% else %}
-  <tr><td colspan="8" class="muted center">{{ t('inc.no_incidents') }}</td></tr>
+  <tr><td colspan="9" class="muted center">{{ t('inc.no_incidents') }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

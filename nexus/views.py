@@ -4,10 +4,11 @@ import hmac
 import threading
 import time
 from collections import Counter
+from types import SimpleNamespace
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
-from . import brief, db, links, ops, risk, rules, seed, sim
+from . import brief, db, headers, links, ops, regions, risk, rules, seed, sim
 from .auth import ROLES, can, need
 from .guard import client, limiter
 from .lang import t
@@ -55,6 +56,8 @@ def engine(force=False):
             changed = True
         if ops.watch(scenario):
             changed = True
+        if ops.track_all():
+            changed = True
         if changed:
             db.session.commit()
             bump()
@@ -99,6 +102,7 @@ def actor():
 
 
 def done(message="common.saved", target=None, category="ok"):
+    ops.track_all()
     db.session.commit()
     bump()
     if message:
@@ -146,10 +150,64 @@ def notices_read():
 
 # ---------------------------------------------------------------- command center
 
+def regionstats(p, lang):
+    """Per region: active and critical incidents, worst severity, open tasks, teams, reports."""
+    rank = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+    out = {r["code"]: {"incidents": 0, "critical": 0, "worst": "", "tasks": 0, "teams": 0, "free": 0, "reports": 0} for r in regions.all_()}
+    where = {}
+    for i in p.incidents:
+        code = regions.of(i.lat, i.lng)
+        where[i.incident_code] = code
+        if code and i.status != "resolved":
+            s = out[code]
+            s["incidents"] += 1
+            s["critical"] += 1 if i.severity == "critical" else 0
+            if rank.get(i.severity, 0) > rank.get(s["worst"], 0):
+                s["worst"] = i.severity
+    for x in p.tasks:
+        if x.status in rules.ACTIVE_TASK and where.get(x.incident_code):
+            out[where[x.incident_code]]["tasks"] += 1
+    for r in p.resources:
+        code = regions.of(r.lat, r.lng)
+        if code:
+            out[code]["teams"] += 1
+            out[code]["free"] += 1 if r.status == "available" else 0
+    for r in p.reports:
+        if where.get(r.incident_code):
+            out[where[r.incident_code]]["reports"] += 1
+    return out
+
+
 @bp.route("/")
 def home():
+    """Landing page: the national map divided into regions."""
     engine()
     p = ops.picture()
+    lang = session.get("lang", "en")
+    stats = regionstats(p, lang)
+    m = mapdata(p, layers={"incidents", "teams", "infrastructure"})
+    live = geodata(m, True)
+    live["cities"] = []  # the region labels name the cities
+    live["regions"] = [{
+        "code": r["code"], "name": regions.name(r, lang), "places": ", ".join(regions.places(r, lang)),
+        "polygon": r["polygon"], "lat": regions.centre(r)[0], "lng": regions.centre(r)[1], "href": url_for("views.command", region=r["code"]),
+        **stats[r["code"]],
+    } for r in regions.all_()]
+    live["text"].update(incidents=t("rg.incidents"), critical=t("top.critical"), tasks=t("rg.tasks"),
+                        teams=t("rg.teams"), open=t("rg.open"))
+    order = sorted(regions.all_(), key=lambda r: (-stats[r["code"]]["critical"], -stats[r["code"]]["incidents"], r["en"]))
+    return render_template("national.html", p=p, m=m, live=live, stats=stats, order=order, rname=regions.name,
+                           rplaces=regions.places, k=rules.kpis(p), summary=brief.summary(p, lang))
+
+
+@bp.route("/command")
+def command():
+    engine()
+    code = request.args.get("region") or None
+    region = regions.get(code) if code else None
+    if code and region is None:
+        abort(404)
+    p = ops.picture(code)
     opened = min((i.detected_at for i in p.incidents if i.detected_at), default=None)
     lang = session.get("lang", "en")
     scenario = sim.scenario()
@@ -159,7 +217,8 @@ def home():
         soon=brief.next30(p, scenario, lang)[:6], expected={x["service"].code for x in brief.impacted(p, lang)},
         feed=rules.ranked(p.incidents)[:8], pending=[r for r in p.recommendations if r.status == "pending"][:4],
         urgent=[x for x in brief.task_order(p.tasks) if x.status in rules.ACTIVE_TASK and x.priority in ("critical", "high")][:6],
-        mapdata=mapdata(p, layers={"incidents", "infrastructure"}),
+        mapdata=(home_map := mapdata(p, layers={"incidents", "infrastructure"})), live=geodata(home_map, focus=region),
+        region=region, rname=regions.name, rplaces=regions.places, empty=db.Incident.one() is None,
     )
 
 
@@ -279,7 +338,7 @@ def incidents():
             and all(v == "all" or getattr(i, k) == v for k, v in filters.items())
             and (not q or q in f"{i.incident_code} {i.title} {i.reporting_org} {i.region} {i.location_name}".lower())]
     rows.sort(key=lambda i: -risk.score(i))
-    return render_template("incidents.html", rows=rows, q=q, f=filters, resolved=resolved)
+    return render_template("incidents.html", rows=rows, q=q, f=filters, resolved=resolved, timers=ops.timers)
 
 
 def _incident_values(existing=None):
@@ -295,6 +354,7 @@ def _incident_values(existing=None):
         "service_criticality": number("service_criticality"), "impact_level": number("impact_level"),
         "urgency": number("urgency"), "population_affected": number("population_affected", 0, 100_000_000),
         "immediate_danger": bool(request.form.get("immediate_danger")),
+        "headers": [h for h in request.form.getlist("headers") if h in headers.ORDER] or None,
     }
     if existing is not None and existing.operational_impact is not None:
         values["operational_impact"] = values["impact_level"]
@@ -309,7 +369,14 @@ def incident_new():
         values = _incident_values()
         if not values["title"]:
             return refuse("common.required")
-        row = ops.save_incident(values, actor=g.user)
+        try:
+            draft = SimpleNamespace(required_capabilities=values["required_capabilities"], category=values["category"],
+                                    headers=values["headers"], cleared=[])
+            if headers.check_team(values["assigned_team"], draft):
+                raise ops.Refused("hdr.nomatch")
+            row = ops.save_incident(values, actor=g.user)
+        except ops.Refused as error:
+            return refuse(error)
         score = risk.compute(row)
         ops.event(event_type="incident_reported", title=f"Incident reported: {row.title}",
                   description=f"{row.incident_code} · risk {score['score']} · {row.status}",
@@ -331,7 +398,9 @@ def incident(code):
         related=[r for r in p.relationships if code in (r.source_incident_id, r.target_incident_id) and r.verification != "rejected"],
         sources=[r for r in p.reports if r.incident_code == code], suited=rules.suited(i, p.resources, 6),
         history=[e for e in p.timeline if e.incident_code == code][:20],
-        recovery=ops.progress(i, scenario), reason=None if ok else reason, clockfmt=ops.clock,
+        recovery=ops.progress(i, scenario), reason=None if ok else reason, clockfmt=ops.clock, tm=ops.timers(i),
+        hopen=headers.open_(i), hdone=headers.cleared(i), teams=headers.names(i.assigned_team), workers=ops.workers(i),
+        eligible=[r for r in p.resources if headers.matches(r, i)], covers=lambda name: headers.matches(db.Resource.one(name=name), i) if db.Resource.one(name=name) else [],
     )
 
 
@@ -343,7 +412,12 @@ def incident_edit(code):
         values = _incident_values(i)
         if not values["title"]:
             return refuse("common.required")
-        ops.save_incident(values, i)
+        try:
+            if headers.check_team(values["assigned_team"], i, i.assigned_team):
+                raise ops.Refused("hdr.nomatch")
+            ops.save_incident(values, i)
+        except ops.Refused as error:
+            return refuse(error)
         ops.event(event_type="status_change", title=f"Incident updated: {i.title}",
                   description=f"{i.incident_code} · risk {i.risk_score} · {i.status}", incident_code=i.incident_code,
                   severity=i.severity, actor=actor())
@@ -356,9 +430,11 @@ def incident_edit(code):
 def incident_act(code):
     i = db.Incident.one(incident_code=code) or abort(404)
     status = choice("status", STATUSES, i.status)
-    team = field("assigned_team")
+    team = ", ".join(n for raw in request.form.getlist("assigned_team") for n in headers.names(raw))
     if team != (i.assigned_team or "") and not can("assign"):
         abort(403)
+    if headers.check_team(team, i, i.assigned_team):
+        return refuse("hdr.nomatch")
     patch = {"status": status, "assigned_team": team}
     value = number("priority_override")
     reason = field("override_reason", 500)
@@ -370,7 +446,10 @@ def incident_act(code):
         patch.update(risk.override(i, value, reason))
     elif value is None and i.priority_override is not None:
         patch.update(priority_override=None, override_reason="")
-    ops.save_incident(patch, i)
+    try:
+        ops.save_incident(patch, i)
+    except ops.Refused as error:
+        return refuse(error)
     ops.event(event_type="status_change", title=f"Status → {status}", description=i.title, incident_code=code,
               severity=i.severity, actor=actor())
     return done()
@@ -380,8 +459,25 @@ def incident_act(code):
 @need("edit")
 def incident_resolve(code):
     i = db.Incident.one(incident_code=code) or abort(404)
-    ops.resolve(i, actor())
+    try:
+        ops.resolve(i, actor())
+    except ops.Refused as error:
+        return refuse(error)
     return done()
+
+
+@bp.route("/incidents/<code>/finish", methods=["POST"])
+@need("edit")
+def incident_finish(code):
+    """A team reports it finished: the headers it covers are removed from the problem."""
+    i = db.Incident.one(incident_code=code) or abort(404)
+    team = field("team")
+    if team not in ops.workers(i):
+        abort(400)
+    gone, closed = ops.finish(i, team, actor())
+    if not gone:
+        return refuse("hdr.nothing")
+    return done("hdr.closed" if closed else "hdr.removed")
 
 
 @bp.route("/incidents/<code>/report", methods=["POST"])
@@ -422,6 +518,36 @@ def mapdata(p, layers, severity="all", status="all", category="all", q="", kinds
     return out
 
 
+def geodata(m, big=False, focus=None):
+    """Marker data for the live map (Leaflet). Text only — the browser builds the DOM with textContent."""
+    lang = session.get("lang", "en")
+    geo = seed.geo()
+    return {
+        "big": big, "lang": lang, "outline": [list(pt) for pt in links.OUTLINE],
+        "focus": {"bounds": regions.bounds(focus), "polygon": focus["polygon"]} if focus else None,
+        "cities": [{"name": c["he"] if lang == "he" else c["en"], "lat": c["lat"], "lng": c["lng"]} for c in geo["cities"]],
+        "incidents": [{
+            "code": x["i"].incident_code, "title": (x["i"].title_he if lang == "he" and x["i"].title_he else x["i"].title),
+            "severity": x["i"].severity, "sevlabel": t(f"sev.{x['i'].severity}"), "status": t(f"stat.{x['i'].status}"),
+            "score": x["score"], "place": x["i"].location_name or x["i"].region or "", "team": x["i"].assigned_team or t("common.unassigned"),
+            "lat": x["i"].lat, "lng": x["i"].lng, "sim": bool(x["i"].is_simulated),
+        } for x in m["incidents"]],
+        "assets": [{
+            "name": (x["a"].name_he if lang == "he" and x["a"].name_he else x["a"].name), "category": x["a"].category or "",
+            "catlabel": geo["category_label"].get(x["a"].category or "", {}).get(lang, x["a"].type or ""),
+            "status": geo["status_label"].get(x["a"].status, {}).get(lang, x["a"].status), "statuscode": x["a"].status,
+            "city": (x["a"].city_he if lang == "he" and x["a"].city_he else (x["a"].city or "").replace("_", " ")),
+            "lat": x["a"].lat, "lng": x["a"].lng, "sim": bool(x["a"].is_simulated),
+        } for x in m["assets"]],
+        "units": [{"name": x["r"].name, "status": x["r"].status, "statuslabel": t(f"resstat.{x['r'].status}"),
+                   "lat": x["r"].lat, "lng": x["r"].lng} for x in m["units"]],
+        "text": {"risk": t("common.risk_score"), "team": t("common.team"), "status": t("common.status"),
+                 "simulated": t("map.simulated_asset"), "active": t("map.active_markers"), "legend": t("map.legend"),
+                 "infra": t("map.infrastructure"), "teams": t("map.teams"),
+                 "sev": {s: t(f"sev.{s}") for s in SEVERITIES}},
+    }
+
+
 @bp.route("/map", endpoint="map")
 def atlas():
     p = ops.picture()
@@ -430,7 +556,7 @@ def atlas():
     geo = seed.geo()
     kinds = set(a.getlist("kind")) if "kind" in a else set(geo["asset_categories"])
     data = mapdata(p, layers, a.get("severity", "all"), a.get("status", "all"), a.get("category", "all"), a.get("q", "").lower(), kinds)
-    return render_template("map.html", p=p, m=data, layers=layers, kinds=kinds, geo=geo, a=a)
+    return render_template("map.html", p=p, m=data, layers=layers, kinds=kinds, geo=geo, a=a, live=geodata(data, True))
 
 
 # ---------------------------------------------------------------- correlation
@@ -521,6 +647,15 @@ def _task_values():
     }
 
 
+def taskmap(p):
+    """Open headers per problem and headers per team, so the task form can filter teams live."""
+    return {
+        "incidents": {i.incident_code: headers.open_(i) for i in p.incidents},
+        "labels": {h: f"{headers.ICON.get(h, '')} {t('hdr.' + h)}" for h in headers.ORDER},
+        "text": {"pick": t("hdr.pick"), "none": t("hdr.noeligible"), "fits": t("hdr.fits"), "closed": t("hdr.allclear")},
+    }
+
+
 @bp.route("/tasks")
 def tasks():
     p = ops.picture()
@@ -545,8 +680,9 @@ def task_new():
         except ops.Refused as error:
             return refuse(error)
         return done(target=url_for("views.task", tid=row.id))
-    return render_template("task.html", p=ops.picture(), task=None, statuses=TASK_STATUSES,
-                           preset=request.args.get("incident", ""))
+    p = ops.picture()
+    return render_template("task.html", p=p, task=None, statuses=TASK_STATUSES, preset=request.args.get("incident", ""),
+                           tmap=taskmap(p), theads=headers.team)
 
 
 @bp.route("/tasks/<int:tid>", methods=["GET", "POST"])
@@ -570,7 +706,7 @@ def task(tid):
     unit = next((r for r in p.resources if r.name == row.assigned_team), None)
     return render_template("task.html", p=p, task=row, statuses=TASK_STATUSES, preset="",
                            want=request.args.get("status"), load=ops.workload(row.assigned_team, row.id),
-                           cap=ops.capacity(unit) if unit else None)
+                           cap=ops.capacity(unit) if unit else None, tmap=taskmap(p), theads=headers.team)
 
 
 @bp.route("/tasks/<int:tid>/move", methods=["POST"])
@@ -592,7 +728,7 @@ def task_move(tid):
 @bp.route("/resources")
 def resources():
     p = ops.picture()
-    return render_template("resources.html", p=p, short=rules.shortages(p), live=rules.active(p.incidents),
+    return render_template("resources.html", p=p, short=rules.shortages(p), live=rules.active(p.incidents), fits=headers.matches, theads=headers.team,
                            types=RESOURCE_TYPES, statuses=RESOURCE_STATUSES, edit=request.args.get("edit", type=int))
 
 
@@ -624,12 +760,30 @@ def resource_edit(rid):
     return done(target=url_for("views.resources"))
 
 
+@bp.route("/resources/<int:rid>/delete", methods=["POST"])
+@need("approve")
+def resource_delete(rid):
+    """Removes a unit. Refused while it is deployed or still holds open tasks; history keeps its name."""
+    unit = db.session.get(db.Resource, rid) or abort(404)
+    busy = [x for x in db.Task.all() if x.assigned_team == unit.name and x.status in rules.ACTIVE_TASK]
+    if unit.assigned_incident_code or busy:
+        return refuse("res.inuse", url_for("views.resources"))
+    name = unit.name
+    db.session.delete(unit)
+    ops.event(event_type="resource_deployed", title=f"Resource removed: {name}",
+              description=f"{unit.type} · {unit.organization or '—'}", severity="low", actor=actor())
+    return done("res.deleted", url_for("views.resources"))
+
+
 @bp.route("/resources/<int:rid>/deploy", methods=["POST"])
 @need("assign")
 def resource_deploy(rid):
     unit = db.session.get(db.Resource, rid) or abort(404)
     target = db.Incident.one(incident_code=field("incident_code", 40)) or abort(400)
-    ops.deploy(unit, target, actor())
+    try:
+        ops.deploy(unit, target, actor())
+    except ops.Refused as error:
+        return refuse(error)
     return done()
 
 

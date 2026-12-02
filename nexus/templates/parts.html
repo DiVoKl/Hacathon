@@ -47,3 +47,12 @@
   {% endfor %}
 </svg>
 {%- endmacro %}
+
+{% macro livemap(m, live, big=False) -%}
+<div class="livemap {{ 'big' if big }}" data-source="geo{{ 'big' if big else 'mini' }}" dir="ltr">{{ mapsvg(m, big) }}</div>
+<script type="application/json" id="geo{{ 'big' if big else 'mini' }}">{{ live|tojson }}</script>
+{%- endmacro %}
+
+{% macro timer(start, acc, running, shown, kind='') -%}
+<b class="timer {{ kind }} {{ 'on' if running else 'off' }}" data-from="{{ start }}" data-acc="{{ acc|int }}" data-running="{{ 1 if running else 0 }}">{{ hms(shown) }}</b>
+{%- endmacro %}

@@ -22,13 +22,17 @@
   <label>{{ t('common.region') }}<input name="region" value="{{ i.region if i }}"></label>
   <label>Lat<input type="number" step="0.0001" name="lat" value="{{ i.lat if i else 32.08 }}"></label>
   <label>Lng<input type="number" step="0.0001" name="lng" value="{{ i.lng if i else 34.78 }}"></label>
-  <label>{{ t('inc.assigned') }}<input name="assigned_team" value="{{ i.assigned_team if i }}" list="units" {{ 'readonly' if not can('assign') }}></label>
+  <label>{{ t('inc.assigned') }} <small>({{ t('hdr.eligiblehint') }})</small><input name="assigned_team" value="{{ i.assigned_team if i }}" list="units" {{ 'readonly' if not can('assign') }}></label>
   <datalist id="units">{% for u in p.resources %}<option value="{{ u.name }}">{% endfor %}</datalist>
   <label>{{ t('inc.eta') }}<input name="estimated_resolution" value="{{ i.estimated_resolution if i }}"></label>
   <fieldset class="wide"><legend>{{ t('inc.services') }}</legend>
     {% for s in p.services %}<label class="check"><input type="checkbox" name="affected_services" value="{{ s.code }}" {{ 'checked' if i and s.code in (i.affected_services or []) }}> {{ s.name }}</label>{% endfor %}
   </fieldset>
   <label class="wide">{{ t('res.capabilities') }} (comma separated)<input name="required_capabilities" value="{{ (i.required_capabilities or [])|join(', ') if i }}"></label>
+  <fieldset class="wide"><legend>{{ t('hdr.title') }} — {{ t('hdr.formhint') }}</legend>
+    {% set current = hopen(i) if i else [] %}
+    {% for hd in HEADERS %}<label class="check"><input type="checkbox" name="headers" value="{{ hd }}" {{ 'checked' if hd in current }}> {{ hicon[hd] }} {{ t('hdr.' ~ hd) }}</label>{% endfor %}
+  </fieldset>
   <label>{{ t('inc.service_crit') }} (0-100)<input type="number" min="0" max="100" name="service_criticality" value="{{ i.service_criticality|int if i and i.service_criticality is not none else ('' if i else 70) }}"></label>
   <label>{{ t('inc.impact') }} (0-100)<input type="number" min="0" max="100" name="impact_level" value="{{ (i.operational_impact if i.operational_impact is not none else i.impact_level)|int if i and (i.operational_impact is not none or i.impact_level is not none) else ('' if i else 60) }}"></label>
   <label>{{ t('inc.urgency') }} (0-100)<input type="number" min="0" max="100" name="urgency" value="{{ i.urgency|int if i and i.urgency is not none else ('' if i else 60) }}"></label>

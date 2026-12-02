@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "parts.html" import sev, stat, bar, token, panel with context %}
+{% from "parts.html" import sev, stat, bar, token, panel, timer with context %}
 {% block title %}{{ i.incident_code }}{% endblock %}
 {% block content %}
 <div class="heading">
@@ -14,6 +14,42 @@
     {% if can('create') %}<a class="btn" href="/tasks/new?incident={{ i.incident_code }}">+ {{ t('task.new') }}</a>{% endif %}
   </div>
 </div>
+
+<div class="timers">
+  <div class="tcard life {{ 'done' if not tm.life_running }}">
+    <small>⏱ {{ t('tm.life') }}</small>
+    {% if tm.life_running %}{{ timer(tm.life_from, 0, True, tm.life_ms) }}{% else %}<b class="timer off">{{ hms(tm.life_ms) }}</b>{% endif %}
+    <span>{{ t('tm.lifehint') }} {{ stamp(i.detected_at) }}{% if not tm.life_running %} · {{ t('tm.closed') }} {{ stamp(i.resolved_at) }}{% endif %}</span>
+  </div>
+  <div class="tcard work {{ 'on' if tm.work_running else 'off' }}">
+    <small>🛠 {{ t('tm.work') }}</small>
+    {{ timer(tm.work_from, tm.work_acc, tm.work_running, tm.work_ms, 'work') }}
+    <span>{% if tm.work_running %}{{ t('tm.running') }}{% elif not tm.first %}{{ t('tm.never') }}{% elif i.status == 'resolved' %}{{ t('tm.closed') }}{% else %}{{ t('tm.paused') }}{% endif %}
+      {% if tm.wait_ms is not none %} · {{ t('tm.first') }} {{ hms(tm.wait_ms) }}{% endif %}</span>
+  </div>
+</div>
+
+{% call panel(t('hdr.title'), '#') %}
+  <div class="heads">
+    {% for hd in hopen %}
+    <div class="head open"><b>{{ hicon[hd] }} {{ t('hdr.' ~ hd) }}</b>
+      <small>{% set on = [] %}{% for n in workers %}{% if hd in covers(n) %}{% set _ = on.append(n) %}{% endif %}{% endfor %}{{ on|join(', ') if on else t('hdr.noteam') }}</small></div>
+    {% endfor %}
+    {% for c in hdone %}
+    <div class="head done"><b>✓ {{ hicon[c.header] }} {{ t('hdr.' ~ c.header) }}</b><small>{{ c.team }} · {{ stamp(c.at) }}</small></div>
+    {% endfor %}
+  </div>
+  {% if not hopen %}<p class="okay small">{{ t('hdr.allclear') }}</p>{% else %}<p class="muted small">{{ t('hdr.hint') }}</p>{% endif %}
+  {% if can('edit') %}
+  {% for n in workers %}{% set mine = covers(n) %}
+  <form method="post" action="/incidents/{{ i.incident_code }}/finish" class="row teamrow">{{ token() }}<input type="hidden" name="team" value="{{ n }}">
+    <span><b>{{ n }}</b> · {% for hd in mine %}{{ hicon[hd] }} {{ t('hdr.' ~ hd) }}{{ ', ' if not loop.last }}{% else %}<span class="muted">{{ t('hdr.covers0') }}</span>{% endfor %}</span>
+    <span class="grow"></span>
+    {% if mine %}<button class="btn ok">✓ {{ t('hdr.finished') }}</button>{% endif %}
+  </form>
+  {% endfor %}
+  {% endif %}
+{% endcall %}
 
 <div class="grid g3">
   <div class="span2 stack">
@@ -46,6 +82,11 @@
         <dt>{{ t('inc.population') }}</dt><dd>{{ '{:,}'.format((i.population_affected or 0)|int) }}</dd>
         <dt>{{ t('inc.eta') }}</dt><dd>{{ i.estimated_resolution or '—' }}</dd>
         <dt>{{ t('common.detected') }}</dt><dd>{{ stamp(i.detected_at) }} ({{ ago(i.detected_at) }})</dd>
+        {% if i.status == 'resolved' and i.resolved_at %}
+        <dt>{{ t('inc.closed') }}</dt><dd class="okay">✓ {{ stamp(i.resolved_at) }} · {{ t('inc.closedafter') }} {{ span(i.detected_at, i.resolved_at) }}</dd>
+        {% else %}
+        <dt>{{ t('inc.openfor') }}</dt><dd>{{ span(i.detected_at) }}</dd>
+        {% endif %}
         <dt>{{ t('inc.assigned') }}</dt><dd>{{ i.assigned_team or t('common.unassigned') }}</dd>
       </dl>
     {% endcall %}
@@ -68,18 +109,24 @@
     {% call panel(t('common.actions'), '⚙') %}
       <form method="post" action="/incidents/{{ i.incident_code }}/act" class="form">
         {{ token() }}
-        <label>{{ t('common.status') }}<select name="status">{% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if s == i.status }}>{{ t('stat.' ~ s) }}</option>{% endfor %}</select></label>
-        <label>{{ t('inc.assigned') }}<input name="assigned_team" value="{{ i.assigned_team }}" list="units" {{ 'readonly' if not can('assign') }}></label>
-        <datalist id="units">{% for u in p.resources %}<option value="{{ u.name }}">{% endfor %}</datalist>
+        <label>{{ t('common.status') }}<select name="status">{% for s in STATUSES %}{% if s != 'resolved' or not hopen or i.status == 'resolved' %}<option value="{{ s }}" {{ 'selected' if s == i.status }}>{{ t('stat.' ~ s) }}</option>{% endif %}{% endfor %}</select></label>
+        <fieldset class="teams"><legend>{{ t('inc.assigned') }} · {{ t('hdr.eligible') }}</legend>
+          {% for n in teams %}{% if n not in eligible|map(attribute='name')|list %}<label class="check"><input type="checkbox" name="assigned_team" value="{{ n }}" checked {{ 'disabled' if not can('assign') }}> {{ n }}</label>{% endif %}{% endfor %}
+          {% for u in eligible %}
+          <label class="check"><input type="checkbox" name="assigned_team" value="{{ u.name }}" {{ 'checked' if u.name in teams }} {{ 'disabled' if not can('assign') }}>
+            {{ u.name }} <small>{% for hd in covers(u.name) %}{{ hicon[hd] }}{% endfor %} · {{ t('resstat.' ~ u.status) }}</small></label>
+          {% else %}<p class="muted small">{{ t('hdr.noeligible') }}</p>{% endfor %}
+          {% if not can('assign') %}{% for n in teams %}<input type="hidden" name="assigned_team" value="{{ n }}">{% endfor %}{% endif %}
+        </fieldset>
         {% if can('approve') %}
         <label>{{ t('inc.override') }} (0-100)<input type="number" name="priority_override" min="0" max="100" value="{{ i.priority_override|int if i.priority_override is not none }}"></label>
         <label>{{ t('inc.override_reason') }}<textarea name="override_reason" rows="2">{{ i.override_reason }}</textarea></label>
         {% else %}<input type="hidden" name="priority_override" value="{{ i.priority_override|int if i.priority_override is not none }}">{% endif %}
         <button class="btn primary">{{ t('common.save') }}</button>
       </form>
-      {% if i.status != 'resolved' %}
+      {% if i.status != 'resolved' and not hopen %}
       <form method="post" action="/incidents/{{ i.incident_code }}/resolve" data-confirm="{{ t('stat.resolved') }}?">{{ token() }}<button class="btn ok wide">✓ {{ t('stat.resolved') }}</button></form>
-      {% endif %}
+      {% elif i.status != 'resolved' %}<p class="muted small">{{ t('hdr.autoclose') }}</p>{% endif %}
       {% if suited %}<p class="small">{{ t('res.recommend') }}: {{ suited|map(attribute='name')|join(' · ') }}</p>{% endif %}
     {% endcall %}
     {% endif %}

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from flask import Flask, g, render_template, request, session
 
-from . import auth, db, guard, lang, risk, views
+from . import auth, db, guard, headers, lang, risk, views
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -91,7 +91,7 @@ def create(config=None):
         return {
             "t": lang.t, "lang": lang.current(), "dir": "rtl" if lang.current() == "he" else "ltr",
             "theme": session.get("theme", "dark"), "csrf": guard.token, "can": auth.can, "me": user,
-            "clock": lang.clock, "ago": lang.ago, "stamp": lang.stamp, "md": lang.markdown,
+            "clock": lang.clock, "ago": lang.ago, "span": lang.span, "hms": lang.hms, "hopen": headers.open_, "hicon": headers.ICON, "HEADERS": headers.ORDER, "stamp": lang.stamp, "md": lang.markdown,
             "score": risk.score, "effective": risk.effective, "tone": tone,
             "notices": unread[:8], "unread": len(unread), "livecount": len(live),
             "critcount": len([i for i in live if i.severity == "critical"]),
@@ -111,7 +111,7 @@ def tone(score):
 
 
 NAV = [
-    ("/", "nav.command", "◉"), ("/reports", "nav.reports", "✉"), ("/incidents", "nav.incidents", "⚠"),
+    ("/", "nav.national", "🗺"), ("/command", "nav.command", "◉"), ("/reports", "nav.reports", "✉"), ("/incidents", "nav.incidents", "⚠"),
     ("/map", "nav.map", "⌖"), ("/correlation", "nav.correlation", "⋈"), ("/assistant", "nav.assistant", "✦"),
     ("/tasks", "nav.tasks", "☑"), ("/resources", "nav.resources", "▦"), ("/timeline", "nav.timeline", "◷"),
     ("/sitreps", "nav.sitreps", "▤"), ("/simulation", "nav.simulation", "⚗"), ("/settings", "nav.settings", "⚙"),

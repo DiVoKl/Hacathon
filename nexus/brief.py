@@ -199,7 +199,7 @@ def summary(p, lang="en"):
     return [
         {"kind": "critical", "icon": "⚠", "href": "/incidents",
          "text": L["top3"].format(n=len(top), list=", ".join(f"{i.incident_code} ({risk.score(i)})" for i in top)) if top else L["top0"]},
-        {"kind": "high" if svc else "ok", "icon": "⌁", "href": "/#continuity",
+        {"kind": "high" if svc else "ok", "icon": "⌁", "href": "/command#continuity",
          "text": L["svc1" if len(svc) == 1 else "svc"].format(n=len(svc), list=", ".join(_name(x["service"], lang) for x in svc)) if svc else L["svc0"]},
         {"kind": "high" if loose else "ok", "icon": "☑", "href": "/tasks",
          "text": L["tasks"].format(n=len(loose), list=", ".join(x.task_code or x.title for x in loose[:4])) if loose else L["tasks0"]},
@@ -232,7 +232,7 @@ def questions(p, scenario=None, lang="en"):
     a7 = L["a7"].format(n=len(pending), title=pending[0].title) if pending else L["a7none"]
     if crit_loose:
         a7 += " " + L["a7loose"].format(n=len(crit_loose))
-    links = ["/correlation", "/incidents", "/#continuity", "/resources", "/tasks", "/#forecast", "/assistant"]
+    links = ["/correlation", "/incidents", "/command#continuity", "/resources", "/tasks", "/command#forecast", "/assistant"]
     answers = [a1, a2, a3, a4, a5, a6, a7]
     return [{"q": L[f"q{n + 1}"], "a": answers[n], "href": links[n]} for n in range(7)]
 
