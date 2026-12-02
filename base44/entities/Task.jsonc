@@ -1,0 +1,156 @@
+{
+  "name": "Task",
+  "type": "object",
+  "properties": {
+    "task_code": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "incident_code": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "orange",
+        "red"
+      ]
+    },
+    "assigned_org": {
+      "type": "string"
+    },
+    "assigned_team": {
+      "type": "string"
+    },
+    "due_at": {
+      "type": "string"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "assigned",
+        "in_progress",
+        "blocked",
+        "completed",
+        "canceled"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "red",
+        "green",
+        "gray"
+      ]
+    },
+    "completion": {
+      "type": "number"
+    },
+    "blocker": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "cancel_reason": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": "string"
+    },
+    "status_history": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assignment_note": {
+      "type": "string"
+    },
+    "activity": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_recommendation_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "priority"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

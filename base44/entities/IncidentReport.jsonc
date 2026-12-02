@@ -1,0 +1,160 @@
+{
+  "name": "IncidentReport",
+  "type": "object",
+  "properties": {
+    "report_code": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "source_category": {
+      "type": "string",
+      "enum": [
+        "communications",
+        "operations",
+        "soc",
+        "security_field",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red",
+        "purple",
+        "gray"
+      ]
+    },
+    "reporting_org": {
+      "type": "string"
+    },
+    "source_type": {
+      "type": "string"
+    },
+    "claim": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string"
+    },
+    "received_at": {
+      "type": "string"
+    },
+    "occurred_at_unknown": {
+      "type": "boolean"
+    },
+    "area": {
+      "type": "string"
+    },
+    "component": {
+      "type": "string"
+    },
+    "service_code": {
+      "type": "string"
+    },
+    "severity_reported": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow",
+        "orange",
+        "red"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "corroborated",
+        "confirmed"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ]
+    },
+    "incident_code": {
+      "type": "string"
+    },
+    "duplicate_of": {
+      "type": "string"
+    },
+    "clarification_needed": {
+      "type": "boolean"
+    },
+    "conflicts_with": {
+      "type": "string"
+    },
+    "reported_at": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "report_code",
+    "reporting_org",
+    "claim"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "name": "SimulationScenario",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "idle",
+        "running",
+        "paused",
+        "completed"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow",
+        "blue"
+      ]
+    },
+    "speed": {
+      "type": "number"
+    },
+    "tick": {
+      "type": "number"
+    },
+    "started_at": {
+      "type": "string"
+    },
+    "recovery_low": {
+      "type": "number"
+    },
+    "recovery_medium": {
+      "type": "number"
+    },
+    "recovery_high": {
+      "type": "number"
+    },
+    "recovery_critical": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

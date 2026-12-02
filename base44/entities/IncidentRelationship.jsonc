@@ -1,0 +1,116 @@
+{
+  "name": "IncidentRelationship",
+  "type": "object",
+  "properties": {
+    "source_incident_id": {
+      "type": "string"
+    },
+    "target_incident_id": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "relation_type": {
+      "type": "string",
+      "enum": [
+        "shared_service",
+        "shared_infrastructure",
+        "temporal",
+        "geographic",
+        "similar_characteristics",
+        "dependency"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "relation_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "consequences": {
+      "type": "string"
+    },
+    "verification": {
+      "type": "string",
+      "enum": [
+        "suggested",
+        "confirmed",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "verified_by": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "source_incident_id",
+    "target_incident_id",
+    "confidence",
+    "verification"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "name": "TimelineEvent",
+  "type": "object",
+  "properties": {
+    "occurred_at": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "incident_reported",
+        "severity_change",
+        "status_change",
+        "correlation",
+        "recommendation",
+        "decision",
+        "resource_deployed",
+        "task_created",
+        "task_completed",
+        "incident_resolved",
+        "service_change",
+        "simulation"
+      ],
+      "enumColors": [
+        "red",
+        "orange",
+        "blue",
+        "purple",
+        "pink",
+        "green",
+        "yellow",
+        "gray",
+        "green",
+        "green",
+        "blue",
+        "gray"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "incident_code": {
+      "type": "string"
+    },
+    "severity": {
+      "type": "string"
+    },
+    "actor": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "occurred_at",
+    "title",
+    "event_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

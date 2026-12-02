@@ -1,0 +1,136 @@
+{
+  "name": "Resource",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "cyber",
+        "network",
+        "communications",
+        "medical",
+        "emergency",
+        "infrastructure",
+        "security",
+        "vehicle",
+        "equipment",
+        "power"
+      ],
+      "enumColors": [
+        "red",
+        "blue",
+        "purple",
+        "pink",
+        "orange",
+        "yellow",
+        "gray",
+        "green",
+        "blue",
+        "yellow"
+      ]
+    },
+    "organization": {
+      "type": "string"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location_name": {
+      "type": "string"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lng": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "available",
+        "assigned",
+        "en_route",
+        "operational",
+        "unavailable"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "yellow",
+        "orange",
+        "red"
+      ]
+    },
+    "capacity": {
+      "type": "number"
+    },
+    "assigned_incident_code": {
+      "type": "string"
+    },
+    "deployment_minutes": {
+      "type": "number"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
