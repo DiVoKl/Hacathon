@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "parts.html" import sev with context %}
+{% block title %}{{ t('hist.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>📚 {{ t('hist.title') }}</h1><p>{{ t('hist.subtitle') }}</p></div>
+  <div class="chips"><a class="btn" href="/history.json">⬇ JSON</a></div>
+</div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="{{ t('common.search') }}">
+  <select name="kind" data-auto><option value="">{{ t('common.all') }} · {{ t('hist.kind') }}</option>
+    {% for k in kinds %}<option value="{{ k }}" {{ 'selected' if k == f.kind }}>{{ kindname(k, lang) }}</option>{% endfor %}</select>
+  <select name="city" data-auto><option value="">{{ t('common.all') }} · {{ t('hist.city') }}</option>
+    {% for c, name in cities %}<option value="{{ c }}" {{ 'selected' if c == f.city }}>{{ name }}</option>{% endfor %}</select>
+  <select name="severity" data-auto><option value="">{{ t('common.all') }} · {{ t('hist.severity') }}</option>
+    {% for s in levels %}<option value="{{ s }}" {{ 'selected' if s == f.severity }}>{{ t('sev.' ~ s) }}</option>{% endfor %}</select>
+  <select name="year" data-auto><option value="">{{ t('common.all') }} · {{ t('hist.year') }}</option>
+    {% for y in years %}<option value="{{ y }}" {{ 'selected' if y|string == f.year }}>{{ y }}</option>{% endfor %}</select>
+  <button class="btn">{{ t('common.filter') }}</button>
+  <span class="muted end">{{ rows|length }} {{ t('common.results') }}</span>
+</form>
+
+<div class="kpis four">
+  <div class="kpi"><small>{{ t('hist.events') }}</small><b>{{ st.all.count }}</b></div>
+  <div class="kpi"><small>{{ t('hist.median') }}</small><b>{{ mins(st.all.median) }}</b></div>
+  <div class="kpi"><small>{{ t('hist.p90') }}</small><b>{{ mins(st.all.p90) }}</b></div>
+  <div class="kpi"><small>{{ t('hist.arrive') }}</small><b>{{ mins(st.all.arrive) }}</b></div>
+</div>
+
+<div class="grid g3">
+  <section class="card span2"><header><h2>{{ t('hist.bykind') }}</h2></header><div class="body">
+    <table class="rows"><tr><th>{{ t('hist.kind') }}</th><th>{{ t('hist.events') }}</th><th>{{ t('hist.median') }}</th><th>{{ t('hist.p90') }}</th><th>{{ t('hist.arrive') }}</th></tr>
+    {% for k in st.kinds %}<tr><td><a href="?kind={{ k.kind }}">{{ kindname(k.kind, lang) }}</a></td><td>{{ k.count }}</td><td>{{ mins(k.median) }}</td><td>{{ mins(k.p90) }}</td><td>{{ mins(k.arrive) }}</td></tr>{% endfor %}
+    </table>
+  </div></section>
+  <section class="card"><header><h2>{{ t('hist.bysev') }}</h2></header><div class="body">
+    <table class="rows"><tr><th>{{ t('hist.severity') }}</th><th>{{ t('hist.events') }}</th><th>{{ t('hist.median') }}</th></tr>
+    {% for s in st.severities %}<tr><td>{{ sev(s.severity) }}</td><td>{{ s.count }}</td><td>{{ mins(s.median) }}</td></tr>{% endfor %}
+    </table>
+    <p class="muted small">{{ t('hist.note') }}</p>
+  </div></section>
+</div>
+
+<section class="card"><header><h2>{{ t('hist.events') }}</h2></header><div class="body">
+  <table class="rows">
+    <tr><th>{{ t('hist.code') }}</th><th>{{ t('hist.when') }}</th><th>{{ t('hist.event') }}</th><th>{{ t('hist.severity') }}</th><th>{{ t('hist.priority') }}</th><th>{{ t('hist.resolve') }}</th><th>{{ t('hist.casualties') }}</th></tr>
+    {% for r in shown %}
+    <tr><td class="mono"><a href="/history/{{ r.code }}">{{ r.code }}</a></td><td class="mono">{{ r.occurred_at[:10] }}</td>
+      <td>{{ r.title_he if lang == 'he' and r.title_he else r.title }}<small class="muted"> · {{ r.cause }}</small></td>
+      <td>{{ sev(r.severity) }}</td><td class="mono">{{ r.priority }}</td><td>{{ mins(r.minutes_to_resolve) }}</td>
+      <td>{% if r.injured or r.killed %}{{ r.injured }}{% if r.killed %} / {{ r.killed }}†{% endif %}{% else %}—{% endif %}</td></tr>
+    {% else %}<tr><td class="muted">{{ t('common.no_data') }}</td></tr>{% endfor %}
+  </table>
+  {% if pages > 1 %}
+  {% set q = f|dictsort|selectattr(1)|map('join', '=')|join('&') %}
+  <div class="row wrap gap">
+    {% for n in range(1, pages + 1) %}<a class="pill {{ 'on' if n == page }}" href="?{{ q }}{{ '&' if q }}page={{ n }}">{{ n }}</a>{% endfor %}
+    <small class="muted">{{ t('hist.showing', a=(page - 1) * 100 + 1, b=[page * 100, rows|length]|min, n=rows|length) }}</small>
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

@@ -7,6 +7,7 @@
   <div class="chips">
     <a class="btn {{ 'primary' if view == 'board' }}" href="?view=board">{{ t('task.board') }}</a>
     <a class="btn {{ 'primary' if view == 'table' }}" href="?view=table">{{ t('task.table') }}</a>
+    <a class="btn" href="/dispatch">⚡ {{ t('dsp.title') }}</a>
     {% if can('create') %}<a class="btn primary" href="/tasks/new">+ {{ t('task.new') }}</a>{% endif %}
   </div>
 </div>

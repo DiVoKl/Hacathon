@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, sev, handled with context %}
+{% block title %}{{ t('dsp.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>⚡ {{ t('dsp.title') }}</h1><p>{{ t('dsp.subtitle') }}</p></div>
+  <div class="chips">
+    <span class="status {{ 'ok' if on else '' }}"><i></i>{{ t('dsp.auto') }}: {{ t('dsp.on') if on else t('dsp.off') }}</span>
+    <span class="chip">{{ free }} {{ t('dsp.free') }}</span>
+    {% if can('assign') %}
+    <form method="post">{{ token() }}<input type="hidden" name="mode" value="{{ 'off' if on else 'on' }}"><button class="btn">{{ t('dsp.turnoff') if on else t('dsp.turnon') }}</button></form>
+    {% if rows and not on %}<form method="post">{{ token() }}<button class="btn primary">⚡ {{ t('dsp.sendall') }} ({{ rows|length }})</button></form>{% endif %}
+    {% endif %}
+  </div>
+</div>
+<p class="box small">{{ t('dsp.rules') }}</p>
+
+<div class="grid g3">
+  <section class="card span2"><header><h2>{{ t('dsp.next') }} · {{ rows|length }}</h2></header><div class="body">
+    {% if rows %}
+    <table class="rows dsp">
+      <tr><th>{{ t('dsp.rank') }}</th><th>{{ t('dsp.event') }}</th><th>{{ t('dsp.need') }}</th><th>{{ t('dsp.team') }}</th><th></th></tr>
+      {% for r in rows %}
+      <tr>
+        <td class="mono">#{{ r.rank }}</td>
+        <td><a href="/incidents/{{ r.incident.incident_code }}"><b>{{ r.incident.incident_code }}</b></a> {{ sev(r.incident.severity) }}<small>{{ r.incident.title }}</small></td>
+        <td>{% for h in r.need %}{{ hicon.get(h, '') }} {{ h }}{{ ', ' if not loop.last }}{% endfor %}
+          <small>{% if r.task %}{{ t('dsp.fortask') }} <a href="/tasks/{{ r.task.id }}">{{ r.task.task_code }}</a>{% else %}{{ t('dsp.uncovered') }}{% endif %}</small></td>
+        <td><b>{{ r.team.name }}</b><small>{{ r.team.organization }} · {{ t('dsp.arrive', n=r.arrival) }} · {{ t('dsp.skills') }}: {{ r.fit|join(', ') }}</small></td>
+        <td>{% if can('assign') %}<form method="post">{{ token() }}<input type="hidden" name="row" value="{{ loop.index0 }}"><button class="pill">{{ t('dsp.send') }}</button></form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">{{ t('dsp.empty') }}</p>{% endif %}
+    {% if waiting %}
+    <h3 class="gap">{{ t('dsp.waiting') }} · {{ waiting|length }}</h3>
+    <p class="muted small">{{ t('dsp.waithint', n=REACH) }}</p>
+    <table class="rows">{% for w in waiting %}
+      <tr><td class="mono">#{{ w.rank }}</td><td><a href="/incidents/{{ w.incident.incident_code }}">{{ w.incident.incident_code }}</a> {{ sev(w.incident.severity) }}</td>
+        <td>{% for h in w.need %}{{ hicon.get(h, '') }} {{ h }}{{ ', ' if not loop.last }}{% endfor %}{% if w.task %} · <a href="/tasks/{{ w.task.id }}">{{ w.task.task_code }}</a>{% endif %}</td></tr>
+    {% endfor %}</table>
+    {% endif %}
+  </div></section>
+
+  <section class="card"><header><h2>{{ t('dsp.queue') }} · {{ queue|length }}</h2></header><div class="body">
+    <p class="muted small">{{ t('dsp.queuehint') }}</p>
+    {% for i in queue %}
+    <div class="line"><b>#{{ loop.index }} <a href="/incidents/{{ i.incident_code }}">{{ i.incident_code }}</a></b> {{ sev(i.severity) }} {{ handled(i) }}<small>{{ i.title }}</small></div>
+    {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+    {% if recent %}
+    <h3 class="gap">{{ t('dsp.recent') }}</h3>
+    {% for e in recent %}<div class="line"><small>{{ stamp(e.occurred_at) }}</small><span class="small">{{ e.description }}</span></div>{% endfor %}
+    {% endif %}
+  </div></section>
+</div>
+{% endblock %}

@@ -5,6 +5,11 @@
 <div class="heading">
   <div><h1>{{ t('done.page') }}</h1><p>{{ t('done.subtitle') }}</p></div>
 </div>
+{% if not teams %}
+<p class="box warn">⚠ {{ t('done.emptyteams') }} {% if can('admin') %}<a href="/settings">{{ t('done.loaddemo') }} →</a>{% endif %}</p>
+{% elif waiting and not rows and not free %}
+<p class="box warn">⚠ {{ t('done.nofree') }} <a href="/dispatch">{{ t('dsp.title') }} →</a></p>
+{% endif %}
 
 <div class="tiles4">
   {% for s in ['unhandled', 'handling', 'handled', 'false'] %}

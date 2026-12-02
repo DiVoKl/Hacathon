@@ -1,4 +1,4 @@
-"""City command teams (Hemel, חמ״ל): one per city, responsible for its events, its partners and its reports.
+"""City command bases (חמ״ל): one per city, responsible for its events, its partners and its reports.
 
     handling     — every open event in the city, the unhandled ones first
     coordination — the city's partner organisations (local first, then national) and the messages sent to them
@@ -22,17 +22,22 @@ PHONES = {"tel_aviv": "03-0000106", "jerusalem": "02-0000106", "haifa": "04-0000
 
 
 def ensure_all():
-    """One Hemel for every city; created with a default crew the city can edit."""
+    """One base for every city; created with a default crew the city can edit."""
     made = 0
+    org = db.Organization.one(name="Municipal emergency operations center (Hemel)")
+    if org is not None:
+        org.name = "Municipal emergency operations center (Base)"  # renamed: Hemel → Base
     for r in regions.all_():
         old = db.Hemel.one(region=r["code"])
         if old is not None and r["code"] in CREWS and old.commander == f"{r['en']} duty officer":
             old.update(**CREWS[r["code"]])  # still the generic crew: give it the configured one
+        if old is not None and (old.name or "").startswith("Hemel "):
+            old.name = "Base " + old.name[len("Hemel "):]  # renamed: Hemel → Base
         if old is None:
             crew = {"commander": f"{r['en']} duty officer", "deputy": f"{r['en']} deputy duty officer", "phone": PHONES.get(r["code"], "106"),
                     "shift": "24/7", "members": ["Operations officer", "Partner liaison", "Reporting officer"]}
             crew.update(CREWS.get(r["code"], {}))
-            db.Hemel.add(region=r["code"], name=f"Hemel {r['en']}", on_duty=True, last_report_at="", notes="", **crew)
+            db.Hemel.add(region=r["code"], name=f"Base {r['en']}", on_duty=True, last_report_at="", notes="", **crew)
             made += 1
     return made
 

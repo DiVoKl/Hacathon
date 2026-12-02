@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "parts.html" import livemap, mapsvg with context %}
+{% from "parts.html" import livemap, mapsvg, token with context %}
 {% block title %}{{ t('fld.title') }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
@@ -9,7 +9,11 @@
 {% block content %}
 <div class="heading">
   <div><h1>{{ t('fld.title') }}</h1><p>{{ t('fld.subtitle') }}</p></div>
-  <a class="btn" href="/resources">▦ {{ t('nav.resources') }}</a>
+  <div class="chips">
+    <span class="status {{ 'ok' if demo else '' }}"><i></i>{{ t('fld.demo') }}: {{ t('fld.demo_text', a=pace.travel, b=pace.work, c=pace.back) if demo else t('fld.real') }}</span>
+    {% if can('assign') %}<form method="post" action="/field/pace">{{ token() }}<input type="hidden" name="mode" value="{{ 'off' if demo else 'on' }}"><button class="btn">{{ t('fld.toreal') if demo else t('fld.todemo') }}</button></form>{% endif %}
+    <a class="btn" href="/resources">▦ {{ t('nav.resources') }}</a>
+  </div>
 </div>
 {% set cols = ['total', 'free', 'ready', 'en_route', 'on_site', 'returning', 'off'] %}
 <div class="grid g3">

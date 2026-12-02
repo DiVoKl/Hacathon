@@ -10,6 +10,7 @@
   </div>
   <div class="chips">
     <a class="btn" href="/incidents">← {{ t('nav.incidents') }}</a>
+    <a class="btn" href="/incidents/{{ i.incident_code }}/data">{{ t('db.button') }}</a>
     {% if can('edit') %}<a class="btn" href="/incidents/{{ i.incident_code }}/edit">{{ t('common.edit') }}</a>{% endif %}
     {% if can('create') %}<a class="btn" href="/tasks/new?incident={{ i.incident_code }}">+ {{ t('task.new') }}</a>{% endif %}
   </div>
@@ -237,6 +238,18 @@
         <button class="btn">{{ t('inc.add_report') }}</button>
       </form>
       {% endif %}
+    {% endcall %}
+
+    {% call panel(t('hist.similar'), '📚') %}
+      {% if past.expected %}
+      <p class="small">{{ t('hist.expected') }} <b>{{ mins(past.expected.median) }}</b> · {{ t('hist.p90') }} {{ mins(past.expected.p90) }} · {{ t('hist.arrive') }} {{ mins(past.expected.arrive) }}
+        <span class="muted">({{ t('hist.basedon', n=past.expected.count) }})</span></p>
+      {% endif %}
+      {% for m in past.matches %}{% set r = m.row %}
+      <div class="line"><a class="mono" href="/history/{{ r.code }}">{{ r.code }}</a> {{ sev(r.severity) }} {{ r.title_he if lang == 'he' and r.title_he else r.title }}
+        <small>{{ r.occurred_at[:10] }} · {{ t('hist.resolved') }} {{ mins(r.minutes_to_resolve) }}{% if m.km is not none %} · {{ m.km }} km{% endif %} · {{ r.cause }}</small></div>
+      {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+      <a class="small" href="/history">{{ t('hist.all') }} →</a>
     {% endcall %}
   </div>
 </div>

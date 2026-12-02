@@ -753,12 +753,21 @@ def verify(rel, verdict, actor):
 # ---------------------------------------------------------------- recovery (simulation only)
 
 def durations(scenario):
+    """Recovery windows per severity as configured (shown and saved on the simulation page)."""
     out = dict(DURATIONS)
     for sev in DURATIONS:
         column = {"severe": "critical", "moderate": "medium"}.get(sev, sev)  # the 6 levels share the 4 configurable windows
         value = getattr(scenario, f"recovery_{column}", None) if scenario else None
         if value and value > 0:
             out[sev] = value
+    return out
+
+
+def paced(scenario):
+    """The windows actually used: a running simulation shortens them by its speed (never under 5 s)."""
+    out = durations(scenario)
+    if scenario is not None and scenario.status == "running" and (scenario.speed or 1) > 1:
+        out = {k: max(5, v / scenario.speed) for k, v in out.items()}
     return out
 
 
@@ -774,7 +783,7 @@ def _ms(value):
 def progress(incident, scenario=None, at=None):
     """Recovery progress is derived from timestamps; nothing is written every second."""
     at = at if at is not None else datetime.now(timezone.utc).timestamp() * 1000
-    length = (incident.recovery_duration_seconds or durations(scenario).get(incident.severity, 60)) * 1000
+    length = (incident.recovery_duration_seconds or paced(scenario).get(incident.severity, 60)) * 1000
     length = max(1, length)
     started = _ms(incident.recovery_started_at)
     running = incident.recovery_status == "active" and started > 0
@@ -882,7 +891,7 @@ def recover(scenario=None, actor="Recovery engine"):
         state = incident.recovery_status or "idle"
         if state == "idle":
             if ok and not blocked:
-                length = incident.recovery_duration_seconds or durations(scenario).get(incident.severity, 60)
+                length = incident.recovery_duration_seconds or paced(scenario).get(incident.severity, 60)
                 incident.update(recovery_status="active", recovery_started_at=now(), recovery_paused_at="",
                                 recovery_accumulated_ms=0, recovery_completed_at="",
                                 recovery_task_code=task.task_code if task else "", recovery_duration_seconds=length,
@@ -893,7 +902,7 @@ def recover(scenario=None, actor="Recovery engine"):
                 done.append((incident.incident_code, "started"))
         elif state == "active" and (blocked or paused):
             pr = progress(incident, scenario)
-            length = (incident.recovery_duration_seconds or durations(scenario).get(incident.severity, 60)) * 1000
+            length = (incident.recovery_duration_seconds or paced(scenario).get(incident.severity, 60)) * 1000
             incident.update(recovery_status="paused", recovery_paused_at=now(),
                             recovery_accumulated_ms=length - pr["remaining"], recovery_started_at="")
             done.append((incident.incident_code, "paused"))

@@ -447,6 +447,7 @@ class Timing(Model):
     est_inner: Mapped[float] = num()
     act_arrival: Mapped[float] = num()  # deployed → on site (readiness + travel), minutes
     act_work: Mapped[float] = num()  # on site → finished, minutes
+    demo: Mapped[bool] = flag()  # run at demo pace (seconds, not minutes): not used for learning
     is_simulated: Mapped[bool] = flag()
 
 
@@ -507,6 +508,57 @@ class Lesson(Model):
     by: Mapped[str] = text()
     used: Mapped[float] = num(0)  # how many answers quoted it
     is_simulated: Mapped[bool] = flag()
+
+
+class PastEvent(Model):
+    """A closed event from the historical archive (Israel, 2019-2026): used for analysis and to match new events."""
+    __tablename__ = "past_events"
+    code: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(40), index=True)  # rocket_impact, power_outage, flash_flood...
+    title: Mapped[str] = text(300)
+    title_he: Mapped[str] = text(300)
+    category: Mapped[str] = mapped_column(String(30), index=True)
+    headers: Mapped[list] = items()
+    city: Mapped[str] = mapped_column(String(40), index=True)
+    city_name: Mapped[str] = text(80)
+    city_he: Mapped[str] = text(80)
+    region: Mapped[str] = text(40)
+    lat: Mapped[float] = num()
+    lng: Mapped[float] = num()
+    occurred_at: Mapped[str] = text(32)
+    detected_at: Mapped[str] = text(32)
+    first_team_at: Mapped[str] = text(32)
+    resolved_at: Mapped[str] = text(32)
+    minutes_to_detect: Mapped[float] = num()
+    minutes_to_arrive: Mapped[float] = num()
+    minutes_to_resolve: Mapped[float] = num()  # from detection to closing
+    severity: Mapped[str] = mapped_column(String(20), index=True)
+    priority: Mapped[str] = text(4)  # P1 (most urgent) … P4
+    risk_score: Mapped[float] = num()
+    injured: Mapped[int] = mapped_column(Integer, default=0)
+    killed: Mapped[int] = mapped_column(Integer, default=0)
+    people_affected: Mapped[int] = mapped_column(Integer, default=0)
+    teams: Mapped[list] = items()
+    teams_count: Mapped[int] = mapped_column(Integer, default=0)
+    organizations: Mapped[list] = items()
+    cause: Mapped[str] = text(300)
+    escalated: Mapped[bool] = flag()
+    night: Mapped[bool] = flag()
+    weekday: Mapped[str] = text(12)
+    hour: Mapped[int] = mapped_column(Integer, default=0)
+    month: Mapped[int] = mapped_column(Integer, default=0)
+    year: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    season: Mapped[str] = text(10)
+    during_escalation: Mapped[bool] = flag()
+    lesson: Mapped[str] = text(500)
+    source: Mapped[str] = text(200)
+
+
+class Setting(Model):
+    """Small system switches kept in the database (e.g. auto_dispatch = on | off)."""
+    __tablename__ = "settings"
+    key: Mapped[str] = mapped_column(String(60), unique=True)
+    value: Mapped[str] = text(200)
 
 
 class Scenario(Model):

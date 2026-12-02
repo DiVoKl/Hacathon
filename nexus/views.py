@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
-from . import brief, db, expert, headers, hemel, links, ops, regions, risk, rules, seed, sim, timing, verify
+from . import archive, brief, db, dispatch, expert, headers, hemel, links, ops, regions, risk, rules, seed, sim, store, timing, verify
 from . import field as crews
 from .auth import ROLES, can, need
 from .guard import client, limiter
@@ -46,12 +46,15 @@ def engine(force=False):
     if not _engine["lock"].acquire(blocking=False):
         return
     try:
-        if not force and time.monotonic() - _engine["at"] < 3:
+        scenario = sim.scenario()
+        gap = 1 if sim.running(scenario) or (timing.demo() and crews.moving()) else 3  # driven every second while things move
+        if not force and time.monotonic() - _engine["at"] < gap:
             return
         _engine["at"] = time.monotonic()
-        scenario = sim.scenario()
         changed = False
-        if sim.due(scenario):
+        for _ in range(max(1, int(gap / sim.delay(scenario))) if scenario else 1):  # at 16x two steps per 1-second pass
+            if not sim.due(scenario):
+                break
             sim.advance(scenario)
             changed = True
         if ops.recover(scenario):
@@ -61,6 +64,10 @@ def engine(force=False):
         if ops.track_all():
             changed = True
         if ops.summarize_all():
+            changed = True
+        if dispatch.run():  # autonomous dispatch: free fitting teams to the most critical events first
+            changed = True
+        if timing.demo() and crews.advance():  # demo pace: teams arrive, work and leave in seconds
             changed = True
         if changed:
             db.session.commit()
@@ -692,6 +699,7 @@ def incident(code):
         plans=_plans(i, p), upper=timing.upper(i, [db.Resource.one(name=n) for n in ops.workers(i)]),
         helpx=crews.help_for(i) if i.status != "resolved" and i.lat is not None else None,
         rname=lambda c: regions.name(regions.get(c), session.get("lang", "en")) if regions.get(c) else (c or "—"),
+        past=archive.similar(i),
     )
 
 
@@ -707,6 +715,90 @@ def _plans(i, p):
         run = runs.get(unit.name)
         rows.append({"unit": unit, "e": e, "run": run, "on": unit.name in names})
     return [x for x in rows if x["on"]]  # free teams are offered by the "send a team" panel (own city first, then neighbours)
+
+
+@bp.route("/incidents/<code>/data")
+def incident_data(code):
+    """How this event is saved: its row in the incidents table and every row in other tables that points to it."""
+    i = db.Incident.one(incident_code=code) or abort(404)
+    return render_template("data.html", i=i, rec=store.record(i))
+
+
+@bp.route("/incidents/<code>/data.json")
+def incident_json(code):
+    i = db.Incident.one(incident_code=code) or abort(404)
+    out = jsonify(store.export(i))
+    out.headers["Content-Disposition"] = f'attachment; filename="{code}.json"'
+    return out
+
+
+@bp.route("/dispatch", methods=["GET", "POST"])
+def dispatchview():
+    """Autonomous dispatch: the queue (most critical event first), the team chosen for each need, and the on/off switch."""
+    if request.method == "POST":
+        if not can("assign"):
+            abort(403)
+        if request.form.get("mode") in ("on", "off"):
+            dispatch.switch(request.form["mode"] == "on")
+            if request.form["mode"] == "on":
+                dispatch.run()  # first pass right away
+            return done("dsp.auto_on" if request.form["mode"] == "on" else "dsp.auto_off", url_for("views.dispatchview"))
+        only = {int(x) for x in request.form.getlist("row") if x.isdigit()} or None
+        sent = dispatch.apply(dispatch.plan(), actor(), only)
+        if sent:
+            flash(t("dsp.sent", n=sent), "ok")
+            return done(None, url_for("views.dispatchview"))
+        return done("dsp.none", url_for("views.dispatchview"), "error")
+    engine()
+    result = dispatch.plan()
+    return render_template("dispatch.html", rows=result["rows"], waiting=result["waiting"], why=dispatch.why, on=dispatch.enabled(),
+                           queue=dispatch.queue(), free=len(dispatch.pool()), REACH=timing.REACH,
+                           recent=[e for e in db.Event.all("-occurred_at") if e.actor == dispatch.ACTOR][:8])
+
+
+@bp.route("/history")
+def history():
+    """Historical archive: past events in Israel with filters and time-to-resolve statistics."""
+    rows = db.PastEvent.all("-occurred_at")
+    f = {k: request.args.get(k, "") for k in ("kind", "city", "severity", "year", "q")}
+    if f["kind"]:
+        rows = [r for r in rows if r.kind == f["kind"]]
+    if f["city"]:
+        rows = [r for r in rows if r.city == f["city"]]
+    if f["severity"]:
+        rows = [r for r in rows if r.severity == f["severity"]]
+    if f["year"].isdigit():
+        rows = [r for r in rows if r.year == int(f["year"])]
+    if f["q"]:
+        q = f["q"].lower()
+        rows = [r for r in rows if q in f"{r.title} {r.title_he} {r.cause} {r.city_name} {r.code}".lower()]
+    every = db.PastEvent.all()
+    page = max(1, int(request.args.get("page", "1"))) if request.args.get("page", "1").isdigit() else 1
+    pages = max(1, -(-len(rows) // 100))
+    page = min(page, pages)
+    return render_template("history.html", rows=rows, shown=rows[(page - 1) * 100:page * 100], page=page, pages=pages, f=f, st=archive.stats(rows), kindname=archive.label,
+                           kinds=sorted({r.kind for r in every}), cities=sorted({(r.city, r.city_name) for r in every}, key=lambda x: x[1]),
+                           years=sorted({r.year for r in every}, reverse=True), levels=list(reversed(risk.LEVELS)))
+
+
+@bp.route("/history.json")
+def history_json():
+    out = jsonify([r.data() for r in db.PastEvent.all("occurred_at")])
+    out.headers["Content-Disposition"] = 'attachment; filename="archive.json"'
+    return out
+
+
+@bp.route("/history/<code>")
+def past_event(code):
+    r = db.PastEvent.one(code=code) or abort(404)
+    same = [x for x in db.PastEvent.all("-occurred_at") if x.kind == r.kind and x.id != r.id][:8]
+    return render_template("past.html", r=r, same=same, kindname=archive.label, st=archive.summary([r] + same))
+
+
+@bp.route("/data")
+def data_overview():
+    """The database at a glance: each table, its columns and how it links to an event."""
+    return render_template("tables.html", tables=store.overview(), events=db.Incident.all("-id"))
 
 
 @bp.route("/incidents/<code>/edit", methods=["GET", "POST"])
@@ -819,8 +911,15 @@ def fieldview():
     m = mapdata(p, layers={"incidents", "teams"})
     names = {r["code"]: regions.name(r, lang) for r in regions.all_()}
     places = {i.incident_code: i for i in p.incidents}
-    return render_template("field.html", m=m, rows=rows, kinds=kinds, cities=cities, spots=crews.spots(rows), names=names,
+    return render_template("field.html", m=m, rows=rows, kinds=kinds, cities=cities, spots=crews.spots(rows), names=names, demo=timing.demo(), pace=timing.DEMO,
                            places=places, live=geodata(m, True), neighbours={c: [names[r["code"]] for r in crews.neighbours(c)] for c in names})
+
+
+@bp.route("/field/pace", methods=["POST"])
+@need("assign")
+def field_pace():
+    on = timing.set_demo(request.form.get("mode") == "on")
+    return done("fld.demo_on" if on else "fld.demo_off", url_for("views.fieldview"))
 
 
 @bp.route("/incidents/<code>/send", methods=["POST"])
@@ -853,6 +952,7 @@ def completions():
             and (not q or q in f"{d.code} {d.incident_code} {d.incident_title} {d.team} {d.organization}".lower())]
     rows.sort(key=lambda d: d.finished_at or "", reverse=True)
     return render_template("done.html", counts=counts, waiting=waiting, states=states, rows=rows, kind=kind, q=q,
+                           teams=len(p.resources), free=len([u for u in p.resources if u.status == "available" and not u.assigned_incident_code]),
                            timers=ops.timers, total=len(p.incidents))
 
 
@@ -1317,6 +1417,7 @@ def simulation():
         recs=[r for r in p.recommendations if r.is_simulated and r.status == "pending"],
         recovering=[i for i in p.incidents if i.is_simulated and i.recovery_status not in (None, "", "idle")],
         progress=lambda i: ops.progress(i, scenario), clockfmt=ops.clock, durations=ops.durations(scenario),
+        speeds=sim.SPEEDS, delay=sim.delay(scenario) if scenario else sim.BASE,
     )
 
 
@@ -1340,7 +1441,7 @@ def simulation_act(action):
         sim.reset()
         return done("sim.reset", url_for("views.simulation"))
     if action == "speed":
-        current.speed = number("speed", 0.5, 8, 1)
+        current.speed = number("speed", 0.5, max(sim.SPEEDS), 1)
         return done(None, url_for("views.simulation"))
     if action == "durations":
         for sev in ops.DURATIONS:

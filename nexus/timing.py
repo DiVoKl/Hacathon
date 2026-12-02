@@ -133,6 +133,27 @@ def arrival(unit, lat, lng):
 
 # ---------------------------------------------------------------- deployments
 
+# ---------------------------------------------------------------- demo pace
+
+DEMO = {"travel": 5, "work": 5, "back": 5}  # seconds: drive to the event, do the work, drive back
+
+
+def demo():
+    """Demo pace on: teams drive, work and return in seconds so the whole cycle can be watched on the map."""
+    from flask import current_app
+
+    row = db.Setting.one(key="field_demo")
+    if row is None:
+        return bool(current_app.config.get("FIELDDEMO", True))
+    return row.value == "on"
+
+
+def set_demo(on):
+    row = db.Setting.one(key="field_demo") or db.Setting.add(key="field_demo")
+    row.value = "on" if on else "off"
+    return on
+
+
 def _active(team, code):
     return next((x for x in db.Timing.all(incident_code=code) if x.team == team and x.state in ("en_route", "on_site")), None)
 
@@ -148,7 +169,7 @@ def start(unit, incident, at=None):
         state="en_route", km=e["km"], traffic=e["jam"], deployed_at=at or now(), base_lat=unit.lat, base_lng=unit.lng,
         lat=incident.lat, lng=incident.lng, est_readiness=e["readiness"],
         est_travel=e["travel"] + e["traffic"], est_work=e["work"], est_return=e["return"], est_outer=e["outer"],
-        est_inner=e["inner"], is_simulated=incident.is_simulated)
+        est_inner=e["inner"], is_simulated=incident.is_simulated, demo=demo())
 
 
 def arrive(unit, incident, at=None):
@@ -199,7 +220,7 @@ def learn(comp):
     Execution time per task type: the baseline counts as one sample, so a single odd job cannot swing it.
     Arrival: the ratio of actual to estimated arrival, used to correct the next estimates.
     """
-    done = [x for x in db.Timing.all(company=comp.name) if x.state == "done"]
+    done = [x for x in db.Timing.all(company=comp.name) if x.state == "done" and not x.demo]  # demo-pace runs teach nothing
     learned = {}
     for h in set(h for x in done for h in x.headers or []):
         samples = [x.act_work / max(1, len(x.headers)) for x in done if h in (x.headers or []) and x.act_work is not None]

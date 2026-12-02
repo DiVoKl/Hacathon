@@ -8,7 +8,7 @@ from pathlib import Path
 
 from flask import Flask, g, render_template, request, session
 
-from . import auth, db, guard, headers, lang, ops, risk, views
+from . import archive, auth, db, field, guard, headers, lang, ops, risk, sim, timing, views
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -57,12 +57,19 @@ def create(config=None):
         SESSION_COOKIE_SECURE=os.environ.get("NEXUS_HTTPS") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
         MAX_CONTENT_LENGTH=256 * 1024,
+        AUTODISPATCH=os.environ.get("NEXUS_AUTODISPATCH", "1") == "1",  # default for the auto-dispatch switch
+        FIELDDEMO=os.environ.get("NEXUS_FIELDDEMO", "1") == "1",  # default for demo pace (teams in seconds)
     )
     if config:
         app.config.update(config)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     db.connect(app.config["DATABASE"])
+    try:  # the historical archive is loaded once into an empty table (new and existing databases)
+        if archive.ensure():
+            db.session.commit()
+    finally:
+        db.session.remove()
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(views.bp)
@@ -91,7 +98,7 @@ def create(config=None):
         return {
             "t": lang.t, "lang": lang.current(), "dir": "rtl" if lang.current() == "he" else "ltr",
             "theme": session.get("theme", "dark"), "csrf": guard.token, "can": auth.can, "me": user,
-            "clock": lang.clock, "ago": lang.ago, "span": lang.span, "mins": lang.mins, "hms": lang.hms, "hopen": headers.open_, "hstate": ops.state, "hicon": headers.ICON, "HEADERS": headers.ORDER, "stamp": lang.stamp, "md": lang.markdown,
+            "clock": lang.clock, "ago": lang.ago, "span": lang.span, "mins": lang.mins, "hms": lang.hms, "hopen": headers.open_, "hstate": ops.state, "simrun": user is not None and (sim.running() or (timing.demo() and field.moving())), "hicon": headers.ICON, "HEADERS": headers.ORDER, "stamp": lang.stamp, "md": lang.markdown,
             "score": risk.score, "effective": risk.effective, "tone": tone,
             "notices": unread[:8], "unread": len(unread), "livecount": len(live),
             "critcount": len([i for i in live if i.severity == "critical"]),
@@ -113,6 +120,6 @@ def tone(score):
 NAV = [
     ("/", "nav.national", "🗺"), ("/command", "nav.command", "◉"), ("/hemel", "nav.hemel", "🏛"), ("/reports", "nav.reports", "✉"), ("/incidents", "nav.incidents", "⚠"),
     ("/map", "nav.map", "⌖"), ("/correlation", "nav.correlation", "⋈"), ("/assistant", "nav.assistant", "✦"),
-    ("/tasks", "nav.tasks", "☑"), ("/done", "nav.done", "✔"), ("/resources", "nav.resources", "▦"), ("/field", "nav.field", "🚑"), ("/timeline", "nav.timeline", "◷"),
-    ("/sitreps", "nav.sitreps", "▤"), ("/simulation", "nav.simulation", "⚗"), ("/settings", "nav.settings", "⚙"),
+    ("/tasks", "nav.tasks", "☑"), ("/dispatch", "nav.dispatch", "⚡"), ("/done", "nav.done", "✔"), ("/resources", "nav.resources", "▦"), ("/field", "nav.field", "🚑"), ("/timeline", "nav.timeline", "◷"), ("/history", "nav.history", "📚"),
+    ("/sitreps", "nav.sitreps", "▤"), ("/simulation", "nav.simulation", "⚗"), ("/data", "nav.data", "🗄"), ("/settings", "nav.settings", "⚙"),
 ]

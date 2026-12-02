@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "parts.html" import token, bar, sev, stat with context %}
 {% block title %}{{ t('sim.title') }}{% endblock %}
-{% block pulse %}2000{% endblock %}
+{% block pulse %}{{ 1500 if simrun else 4000 }}{% endblock %}
 {% block content %}
 {% set status = s.status if s else 'idle' %}
 <div class="heading">
@@ -28,7 +28,8 @@
     {% if s %}
     <form method="post" action="/simulation/speed" class="row">{{ token() }}
       <span>{{ t('sim.speed') }}</span>
-      {% for v in [1, 2, 4] %}<button class="pill {{ 'on' if (s.speed or 1) == v }}" name="speed" value="{{ v }}">{{ v }}×</button>{% endfor %}
+      {% for v in speeds %}<button class="pill {{ 'on' if (s.speed or 1) == v }}" name="speed" value="{{ v }}">{{ v }}×</button>{% endfor %}
+      <small class="muted">{{ t('sim.every', n='%g' % delay) }}</small>
     </form>
     {% endif %}
     {% endif %}

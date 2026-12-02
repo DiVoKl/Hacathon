@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "parts.html" import sev with context %}
+{% block title %}{{ r.code }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div>
+    <p class="mono">{{ r.code }} · {{ kindname(r.kind, lang) }}{% if r.during_escalation %} · <span class="tag">{{ t('hist.escalation') }}</span>{% endif %}</p>
+    <h1>{{ r.title_he if lang == 'he' and r.title_he else r.title }}</h1>
+    <p>{{ sev(r.severity) }} <span class="badge plain">{{ r.priority }}</span> <span class="badge plain">{{ t('hist.risk') }} {{ r.risk_score|int }}</span></p>
+  </div>
+  <div class="chips"><a class="btn" href="/history">← {{ t('hist.title') }}</a></div>
+</div>
+
+<div class="kpis four">
+  <div class="kpi"><small>{{ t('hist.detect') }}</small><b>{{ mins(r.minutes_to_detect) }}</b></div>
+  <div class="kpi"><small>{{ t('hist.arrive') }}</small><b>{{ mins(r.minutes_to_arrive) }}</b></div>
+  <div class="kpi"><small>{{ t('hist.resolve') }}</small><b>{{ mins(r.minutes_to_resolve) }}</b></div>
+  <div class="kpi"><small>{{ t('hist.affected') }}</small><b>{{ '{:,}'.format(r.people_affected or 0) }}</b></div>
+</div>
+
+<div class="grid g3">
+  <section class="card span2"><header><h2>{{ t('hist.details') }}</h2></header><div class="body">
+    <table class="rows">
+      <tr><td>{{ t('hist.city') }}</td><td>{{ r.city_he if lang == 'he' else r.city_name }} · {{ r.region }} <span class="mono muted">({{ r.lat }}, {{ r.lng }})</span></td></tr>
+      <tr><td>{{ t('hist.when') }}</td><td>{{ stamp(r.occurred_at) }} · {{ r.weekday }} · {{ r.season }}{% if r.night %} · {{ t('hist.night') }}{% endif %}</td></tr>
+      <tr><td>{{ t('hist.timeline') }}</td><td><span class="mono">{{ stamp(r.detected_at) }} → {{ stamp(r.first_team_at) }} → {{ stamp(r.resolved_at) }}</span></td></tr>
+      <tr><td>{{ t('hist.cause') }}</td><td>{{ r.cause }}</td></tr>
+      <tr><td>{{ t('hist.casualties') }}</td><td>{{ r.injured }} {{ t('hist.injured') }}{% if r.killed %} · {{ r.killed }} {{ t('hist.killed') }}{% endif %}</td></tr>
+      <tr><td>{{ t('hist.headers') }}</td><td>{% for h in r.headers or [] %}{{ hicon.get(h, '') }} {{ h }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>
+      <tr><td>{{ t('hist.teams') }}</td><td>{{ (r.teams or [])|join(', ') }} <span class="muted">({{ r.teams_count }})</span></td></tr>
+      <tr><td>{{ t('hist.orgs') }}</td><td>{{ (r.organizations or [])|join(', ') }}</td></tr>
+      <tr><td>{{ t('hist.escalated') }}</td><td>{{ t('common.yes') if r.escalated else t('common.no') }}</td></tr>
+      <tr><td>{{ t('hist.lesson') }}</td><td>{{ r.lesson }}</td></tr>
+    </table>
+    <p class="muted small">{{ r.source }}</p>
+  </div></section>
+  <section class="card"><header><h2>{{ t('hist.sametype') }}</h2></header><div class="body">
+    <p class="small">{{ t('hist.median') }} <b>{{ mins(st.median) }}</b> · {{ t('hist.p90') }} {{ mins(st.p90) }}</p>
+    {% for x in same %}<div class="line"><a class="mono" href="/history/{{ x.code }}">{{ x.code }}</a> {{ sev(x.severity) }}<small>{{ x.city_name }} · {{ mins(x.minutes_to_resolve) }}</small></div>
+    {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+  </div></section>
+</div>
+{% endblock %}

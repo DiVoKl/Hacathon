@@ -40,7 +40,7 @@ TOPIC = {
     "teams": ("team", "teams", "unit", "units", "crew", "צוות", "צוותים", "יחידות", "יחידה"),
     "events": ("event", "events", "incident", "incidents", "problem", "אירוע", "אירועים", "תקלה", "תקלות"),
     "services": ("service", "services", "שירות", "שירותים"),
-    "hemel": ("hemel", "command team", "duty officer", "commander", 'חמ"ל', "חמל", "מפקד"),
+    "hemel": ("hemel", "bases", "city base", "command base", "command team", "duty officer", "commander", 'חמ"ל', "חמל", "מפקד"),
     "sim": ("simulation", "scenario running", "exercise", "סימולציה", "תרגיל"),
     "learn": ("learn", "lesson", "experience", "past ", "before", "למדנו", "לקח", "ניסיון"),
     "timeline": ("last hour", "what happened", "recent", "latest", "timeline", "so far", "lately", "updates", "בשעה האחרונה", "מה קרה", "לאחרונה", "עדכונים", "ציר הזמן"),
@@ -543,7 +543,7 @@ def topics(text, wants, lang, p, city):
                      _l(lang, f"{len(rules_active(sub))} open events · last report {hhmm(h.last_report_at) if h.last_report_at else 'never'}" + (" · REPORT DUE" if due else ""),
                         f"{len(rules_active(sub))} אירועים פתוחים · דיווח אחרון {hhmm(h.last_report_at) if h.last_report_at else 'אף פעם'}" + (" · נדרש דיווח" if due else ""))])
         rows = [h for h in db.Hemel.all() if hemel.overdue(h, ops.picture(h.region))]
-        return ([_l(lang, f"{len(db.Hemel.all())} city Hemels; {len(rows)} owe a report.", f"{len(db.Hemel.all())} חמ״לים עירוניים; {len(rows)} צריכים לדווח.")],
+        return ([_l(lang, f"{len(db.Hemel.all())} city bases; {len(rows)} owe a report.", f"{len(db.Hemel.all())} חמ״לים עירוניים; {len(rows)} צריכים לדווח.")],
                 [f"{h.name} — {h.commander} · ☎ {h.phone}" for h in rows])
     if t0 == "sim":
         cur = sim.scenario()
@@ -640,7 +640,7 @@ def unknown(question, lang, why=None):
         "question": question, "kind": "unknown", "intent": "unknown", "missing": [], "recommendations": [], "lessons": [], "sources": [],
         "assessment": (why + " " if why else "") + _l(lang, "There is not enough information in the system about this topic, so I can't answer it reliably.",
                                                        "אין במערכת מספיק מידע על הנושא הזה, ולכן אין לי תשובה אמינה."),
-        "priorities": [_l(lang, "I can answer about: events and their status, severity and timing; teams (where, free, who to send); tasks; source reports; services; city Hemels; the last hour; the simulation; and how to handle 16 kinds of emergency.",
+        "priorities": [_l(lang, "I can answer about: events and their status, severity and timing; teams (where, free, who to send); tasks; source reports; services; city bases; the last hour; the simulation; and how to handle 16 kinds of emergency.",
                           "אפשר לשאול על: אירועים ומצבם, חומרה וזמנים; צוותים (איפה, פנויים, את מי לשלוח); משימות; דיווחי מקור; שירותים; חמ״לים עירוניים; השעה האחרונה; הסימולציה; ואיך מטפלים ב-16 סוגי אירועי חירום.")],
     }
 

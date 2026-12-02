@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t('db.tables') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>🗄 {{ t('db.tables') }}</h1><p>{{ t('db.tableshint') }}</p></div>
+  <span class="chip mono">instance/nexus.db · SQLite</span>
+</div>
+
+<div class="grid g3">
+  <section class="card span2"><header><h2>{{ t('db.tables') }} · {{ tables|length }}</h2></header><div class="body">
+    <table class="rows">
+      <tr><th>{{ t('db.table') }}</th><th>{{ t('db.rows') }}</th><th>{{ t('db.link') }}</th><th>{{ t('db.cols') }}</th></tr>
+      {% for x in tables %}
+      <tr class="{{ 'key' if x.link }}"><td class="mono"><b>{{ x.table }}</b></td><td>{{ x.rows }}</td><td class="mono">{{ x.link or '—' }}</td>
+        <td><details class="dbitem"><summary>{{ x.columns|length }}</summary>
+          <table class="rows dbrow">{% for name, kind in x.columns %}<tr><td class="mono">{{ name }}</td><td class="mono muted">{{ kind }}</td></tr>{% endfor %}</table>
+        </details></td></tr>
+      {% endfor %}
+    </table>
+  </div></section>
+
+  <section class="card"><header><h2>{{ t('db.events') }}</h2></header><div class="body">
+    <p class="muted small">{{ t('db.pick') }}</p>
+    {% for i in events %}
+    <div class="line"><a href="/incidents/{{ i.incident_code }}/data"><b class="mono">{{ i.incident_code }}</b></a><small>{{ i.title }}</small></div>
+    {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+  </div></section>
+</div>
+{% endblock %}

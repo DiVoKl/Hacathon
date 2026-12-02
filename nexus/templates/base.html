@@ -9,7 +9,7 @@
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body class="{% block bodyclass %}{% endblock %}" data-pulse="{% block pulse %}6000{% endblock %}">
+<body class="{% block bodyclass %}{% endblock %}" data-pulse="{% block pulse %}{{ 1500 if simrun else 6000 }}{% endblock %}">
 {% block shell %}
 <div class="shell">
   <aside class="side" id="side">

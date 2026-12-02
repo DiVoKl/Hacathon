@@ -231,9 +231,18 @@ def advance(current):
     return False
 
 
+SPEEDS = (1, 2, 4, 8, 16)
+BASE = 5  # seconds between steps at 1x (was 9)
+
+
 def delay(current):
-    """Seconds between automatic steps, as in the original pacing (9s at 1x, never under 1.5s)."""
-    return max(1.5, 9 / (current.speed or 1))
+    """Seconds between automatic steps: 5 s at 1x, down to 0.5 s at 16x."""
+    return max(0.5, BASE / (current.speed or 1))
+
+
+def running(current=None):
+    current = current if current is not None else scenario()
+    return bool(current and current.status == "running")
 
 
 def due(current):

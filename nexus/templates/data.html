@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ i.incident_code }} · {{ t('db.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div>
+    <p class="mono">{{ i.incident_code }}</p>
+    <h1>🗄 {{ t('db.title') }}</h1>
+    <p>{{ t('db.sub') }}</p>
+  </div>
+  <div class="chips">
+    <a class="btn" href="/incidents/{{ i.incident_code }}">← {{ t('db.back') }}</a>
+    <a class="btn" href="/incidents/{{ i.incident_code }}/data.json">{{ t('db.json') }}</a>
+    <a class="btn" href="/data">{{ t('db.tables') }}</a>
+  </div>
+</div>
+
+<section class="card"><header><h2>{{ t('db.diagram') }}</h2></header><div class="body dbmap">
+  <div class="dbhub">
+    <small>{{ t('db.file') }}: <span class="mono">{{ rec.file }}</span></small>
+    <b>incidents</b>
+    <span class="mono">incident_code = '{{ i.incident_code }}'</span>
+    <small>{{ i.title }}</small>
+  </div>
+  <div class="dblinks">
+    {% for x in rec.linked %}
+    <a class="dblink {{ 'none' if not x.rows }}" href="#t-{{ x.table }}">
+      <b>{{ x.table }}</b> <span class="count">{{ x.rows|length }}</span>
+      <small>{{ t(x.label) }}</small>
+      <small class="mono">{{ t('db.by') }} {{ x.link }}</small>
+    </a>
+    {% endfor %}
+  </div>
+</div></section>
+
+<section class="card"><header><h2>{{ t('db.main') }} · <span class="mono">incidents #{{ i.id }}</span></h2></header><div class="body">
+  <p class="muted small">{{ t('db.mainhint', n=rec.filled, m=rec.fields|length) }}</p>
+  <pre class="code">{{ rec.sql }}</pre>
+  <input type="checkbox" id="showempty" class="showempty"><label for="showempty" class="small"> {{ t('db.showempty') }}</label>
+  <table class="rows dbrow">
+    <tr><th>{{ t('db.column') }}</th><th>{{ t('db.type') }}</th><th>{{ t('db.value') }}</th></tr>
+    {% for f in rec.fields %}
+    <tr class="{{ 'empty' if f.empty }} {{ 'key' if f.key }}"><td class="mono">{{ f.name }}</td><td class="mono muted">{{ f.type }}</td>
+      <td>{% if '\n' in f.value %}<pre class="code" dir="auto">{{ f.value }}</pre>{% else %}<span class="mono" dir="auto">{{ f.value }}</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div></section>
+
+<section class="card"><header><h2>{{ t('db.linked') }}</h2></header><div class="body">
+  <p class="muted small">{{ t('db.linkhint', n=rec.total) }}</p>
+  {% for x in rec.linked %}
+  <div class="dbtable" id="t-{{ x.table }}">
+    <h3><span class="mono">{{ x.table }}</span> · {{ t(x.label) }} <span class="count">{{ x.rows|length }}</span></h3>
+    <p class="small muted">{{ t('db.by') }} <span class="mono">{{ x.link }}</span> — {{ t('db.how.' ~ x.how) }}</p>
+    <pre class="code">{{ x.sql }}</pre>
+    {% for r in x.rows %}
+    <details class="dbitem">
+      <summary><span class="mono">#{{ r.id }}</span> {{ r.title }}</summary>
+      <table class="rows dbrow">
+        {% for f in r.fields %}{% if not f.empty %}
+        <tr><td class="mono">{{ f.name }}</td><td class="mono muted">{{ f.type }}</td>
+          <td>{% if '\n' in f.value %}<pre class="code" dir="auto">{{ f.value }}</pre>{% else %}<span class="mono" dir="auto">{{ f.value }}</span>{% endif %}</td></tr>
+        {% endif %}{% endfor %}
+      </table>
+    </details>
+    {% else %}<p class="muted small">{{ t('db.none') }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

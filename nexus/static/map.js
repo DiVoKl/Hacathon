@@ -158,7 +158,7 @@
         dot.setLatLng([leg.from[0] + (leg.to[0] - leg.from[0]) * f, leg.from[1] + (leg.to[1] - leg.from[1]) * f]);
       });
     };
-    if (moving.length) setInterval(step, 2000);
+    if (moving.length) setInterval(step, 100); // smooth: the dot glides along its route
 
     // incidents on top, critical ones pulsing
     data.incidents.sort((a, b) => a.score - b.score).forEach((i) => {
@@ -321,7 +321,7 @@
         const f = Math.max(0, Math.min(1, (t - leg.start) / leg.ms));
         dot.setLatLng([leg.from[0] + (leg.to[0] - leg.from[0]) * f, leg.from[1] + (leg.to[1] - leg.from[1]) * f]);
       });
-    }, 2000);
+    }, 100);
     [infra, events, teams, reports].forEach((g) => g.addTo(map));
     const overlays = {};
     overlays[data.text.infra] = infra; overlays[data.text.incidents] = events; overlays[data.text.reports] = reports; overlays[data.text.teams] = teams;

@@ -429,3 +429,36 @@ tr.sum td { border-top: 2px solid var(--line); }
 .vd-pending { color: var(--medium); }
 .leaflet-control-layers { background: #111924 !important; color: #dbe4ef !important; border: 1px solid #263243 !important; }
 @media (max-width: 900px) { .cmstats { grid-template-columns: repeat(2, 1fr); } }
+
+/* database view: how an event is saved */
+.dbmap { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 14px; align-items: center; }
+.dbhub { display: grid; gap: 4px; padding: 12px; border: 2px solid var(--accent, #3b82f6); border-radius: 10px; text-align: center; }
+.dbhub b { font: 600 16px var(--mono); }
+.dblinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.dblink { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: inherit; position: relative; }
+.dblink b { font-family: var(--mono); font-size: 12px; }
+.dblink.none { opacity: .45; }
+.dblink:hover { border-color: var(--accent, #3b82f6); }
+.count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--line); font-size: 11px; text-align: center; }
+.dblink .count { position: absolute; top: 6px; inset-inline-end: 8px; }
+.dbrow td, .dbrow th { vertical-align: top; padding: 3px 8px; text-align: start; }
+.dbrow td:first-child { width: 220px; }
+.dbrow td:nth-child(2) { width: 120px; }
+.dbrow pre.code { margin: 0; max-height: 220px; overflow: auto; }
+.dbrow tr.key td:first-child { font-weight: 700; }
+.dbrow tr.empty { opacity: .4; }
+.showempty:not(:checked) ~ .dbrow tr.empty { display: none; }
+.dbtable { padding: 10px 0; border-top: 1px solid var(--line); }
+.dbtable h3 { margin: 0 0 4px; font-size: 14px; }
+.dbitem { margin: 4px 0; }
+.dbitem summary { cursor: pointer; }
+@media (max-width: 760px) { .dbmap { grid-template-columns: 1fr; } .dbrow td:first-child { width: auto; } }
+
+/* auto-dispatch */
+.gap { margin-top: 16px; }
+.dsp td small { display: block; color: var(--muted); }
+.dsp td { vertical-align: top; }
+
+/* historical events */
+.kpis.four { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+@media (max-width: 760px) { .kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
