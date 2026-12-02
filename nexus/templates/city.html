@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "parts.html" import handled with context %}
+{% block title %}{{ rname }} — {{ t('cm.title') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><p><a href="/">{{ t('rg.back') }}</a></p><h1>🏙 {{ rname }} — {{ t('cm.title') }}</h1>
+    <p>{{ t('cm.subtitle') }}</p></div>
+  <div class="chips">
+    <a class="btn" href="/hemel/{{ region.code }}">🏛 {{ h.name }}</a>
+    <a class="btn" href="/command?region={{ region.code }}">◉ {{ t('nav.command') }}</a>
+    <a class="btn" href="/reports">✉ {{ t('nav.reports') }}</a>
+  </div>
+</div>
+
+<div class="cmstats">
+  <a href="#events" class="card body"><b>{{ incs|length }}</b><small>{{ t('cm.openevents') }}</small></a>
+  <a href="#events" class="card body {{ 'alert' if incs|selectattr('severity', 'in', ['critical', 'severe'])|list }}"><b>{{ incs|selectattr('severity', 'in', ['critical', 'severe'])|list|length }}</b><small>{{ t('sev.critical') }} / {{ t('sev.severe') }}</small></a>
+  <a href="#infra" class="card body {{ 'alert' if down }}"><b>{{ down|length }}/{{ data.assets|length }}</b><small>{{ t('cm.sitesdown') }}</small></a>
+  <a href="#reports" class="card body"><b>{{ reps|length }}</b><small>{{ t('cm.reports') }} · {{ reps|selectattr('verdict', 'equalto', 'pending')|list|length }} {{ t('rep.pending')|lower }}</small></a>
+  <a href="/hemel/{{ region.code }}" class="card body {{ 'warn' if hdue }}"><b>🏛</b><small>{{ h.commander }}{% if hdue %} · ⚠ {{ t('hm.due') }}{% endif %}</small></a>
+</div>
+
+<div class="grid g3">
+  <section class="card span2"><div class="body">
+    <div class="citymap" data-source="citydata" dir="ltr"></div>
+    <script type="application/json" id="citydata">{{ data|tojson }}</script>
+    <p class="muted small">{{ t('cm.maphint') }}</p>
+  </div></section>
+
+  <div class="stack">
+    <section class="card" id="events"><header><h2>⚠ {{ t('cm.events') }} · {{ incs|length }}</h2></header><div class="body">
+      {% for i in incs %}
+      <a class="cmrow" href="/incidents/{{ i.incident_code }}"><span class="badge plain {{ i.severity }}">{{ t('sev.' ~ i.severity) }}</span>
+        <span><b>{{ title(i) }}</b><small>{{ i.incident_code }} · {{ i.location_name }}</small></span>{{ handled(i) }}</a>
+      {% else %}<p class="muted">{{ t('done.allhandled') }}</p>{% endfor %}
+      {% for i in closed %}<a class="cmrow muted" href="/incidents/{{ i.incident_code }}"><span class="badge plain {{ 'hs-false' if i.verdict == 'false' else 'hs-handled' }}">{{ t('hs.' ~ ('false' if i.verdict == 'false' else 'handled')) }}</span><span><b>{{ title(i) }}</b><small>{{ i.incident_code }}</small></span></a>{% endfor %}
+    </div></section>
+  </div>
+</div>
+
+<div class="grid g3">
+  <section class="card span2" id="infra"><header><h2>🏗 {{ t('cm.infra') }} · {{ data.assets|length }}</h2></header><div class="body cminfra">
+    {% for c, items in groups|dictsort %}
+    <div><h3>{{ cat(c) }}</h3>
+      {% for a in items %}<div class="cmasset"><span class="dot {{ tone.get(a.status, 'info') }}"></span>
+        <span><b>{{ a.name_he if lang == 'he' and a.name_he else a.name }}</b><small>{{ a.owner_org }}{% if a.incident_codes %} · {% for x in a.incident_codes %}<a href="/incidents/{{ x }}">{{ x }}</a> {% endfor %}{% endif %}</small></span>
+        <span class="badge plain st-{{ tone.get(a.status, 'info') }}">{{ stat(a.status) }}</span></div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div></section>
+  <section class="card" id="reports"><header><h2>✉ {{ t('cm.reports') }} · {{ reps|length }}</h2></header><div class="body">
+    {% for r in reps %}
+    <a class="cmrow" href="/reports/{{ r.id }}"><span class="badge plain vd-{{ r.verdict or 'pending' }}">{{ t('rep.' ~ (r.verdict or 'pending')) }}</span>
+      <span><b>{{ r.claim|truncate(70) }}</b><small>{{ r.report_code }} · {{ r.reporting_org }} · {{ clock(r.received_at) }}{% if r.merged %} · ⧉ {{ t('rep.reportedtimes', n=r.merged|length + 1) }}{% endif %}{% if r.incident_code %} · {{ r.incident_code }}{% endif %}</small></span></a>
+    {% endfor %}
+  </div></section>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "parts.html" import mapsvg, livemap with context %}
+{% block title %}{{ t('nav.national') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('rg.title') }}</h1><p>{{ t('rg.subtitle') }}</p></div>
+  <div class="chips">
+    <span class="chip">⚠ {{ k.active }} {{ t('rg.incidents') }}</span>
+    <span class="chip">● {{ k.critical }} {{ t('top.critical')|lower }}</span>
+    <span class="chip">☑ {{ k.tasks }} {{ t('rg.tasks') }}</span>
+    <span class="chip">▦ {{ k.teams }}/{{ p.resources|length }} {{ t('rg.teams') }}</span>
+    <a class="chip accent" href="/command">◉ {{ t('nav.command') }} · {{ t('rg.whole') }}</a>
+  </div>
+</div>
+
+<section class="brief">
+  {% for s in summary %}<a class="briefline {{ s.kind }}" href="{{ s.href }}"><i>{{ s.icon }}</i><span>{{ s.text }}</span></a>{% endfor %}
+</section>
+
+<div class="grid nationalgrid">
+  <div class="card body">{{ livemap(m, live, True) }}</div>
+  <section class="card regionlist">
+    <header><h2>{{ t('rg.regions') }}</h2></header>
+    <div class="body">
+      {% for r in order %}{% set s = stats[r.code] %}
+      <a class="region {{ s.worst or 'quiet' }}" href="/command?region={{ r.code }}">
+        <div class="row"><b>{{ rname(r, lang) }}</b><span class="grow"></span>
+          {% if s.critical %}<span class="badge critical">{{ s.critical }} {{ t('top.critical')|lower }}</span>{% endif %}</div>
+        <small>{{ rplaces(r, lang)|join(' · ') }}</small>
+        <small class="counts">⚠ {{ s.incidents }} {{ t('rg.incidents') }} · ☑ {{ s.tasks }} {{ t('rg.tasks') }} · ▦ {{ s.free }}/{{ s.teams }} {{ t('rg.teams') }}{% if s.reports %} · ✉ {{ s.reports }}{% endif %}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

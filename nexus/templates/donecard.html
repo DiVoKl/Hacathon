@@ -1,0 +1,25 @@
+<div class="done {{ d.kind }} {{ d.outcome }}">
+  <div class="row"><b class="mono">{{ d.code }}</b>
+    {% if d.kind == 'event' %}<span class="badge plain hs-{{ d.outcome }}">{{ '✗' if d.outcome == 'false' else '✓' }} {{ t('done.event') }} · {{ t('hs.' ~ d.outcome) }}</span>
+    {% else %}<span class="badge plain">🛠 {{ t('done.team') }}</span> <b>{{ d.team }}</b>{% if d.organization %} <small class="muted">{{ d.organization }}</small>{% endif %}{% endif %}
+    <span class="grow"></span><small>{{ stamp(d.finished_at) }}</small></div>
+  <small><a href="/incidents/{{ d.incident_code }}" class="mono">{{ d.incident_code }}</a> · {{ d.incident_title }}</small>
+  <dl>
+    {% if d.kind == 'team' %}
+    <dt>{{ t('done.cleared') }}</dt><dd>{% for h in d.headers %}<span class="hchip done">✓ {{ hicon[h] }} {{ t('hdr.' ~ h) }}</span> {% endfor %}</dd>
+    <dt>{{ t('done.started') }}</dt><dd>{{ stamp(d.started_at) }} → {{ stamp(d.finished_at) }} · <b>{{ hms(d.work_ms) }}</b></dd>
+    {% set tg = d.timing or {} %}{% if tg %}
+    <dt>⏲ {{ t('tm.arrivalrow') }}</dt><dd>{{ (tg.act_arrival ~ '′') if tg.act_arrival is not none else t('tm.noarrival') }} · {{ t('tm.est') }} {{ tg.est_arrival }}′{% if tg.km is not none %} · {{ tg.km }} km{% endif %}</dd>
+    <dt>⏲ {{ t('tm.exec') }}</dt><dd>{{ (tg.act_work ~ '′') if tg.act_work is not none else '—' }} · {{ t('tm.est') }} {{ tg.est_work|int if tg.est_work is not none else '—' }}′ · {{ t('tm.back') }} ≈ {{ tg.est_return|int if tg.est_return is not none else '—' }}′</dd>
+    {% endif %}
+    {% else %}
+    <dt>⏱ {{ t('tm.life') }}</dt><dd><b>{{ hms(d.life_ms) }}</b> · {{ stamp(d.started_at) }} → {{ stamp(d.finished_at) }}</dd>
+    <dt>🛠 {{ t('tm.work') }}</dt><dd>{{ hms(d.work_ms) }}{% if d.wait_ms is not none %} · {{ t('tm.first') }} {{ hms(d.wait_ms) }}{% endif %}</dd>
+    <dt>{{ t('done.teams') }}</dt><dd>{% for x in d.teams %}<span class="tag">{{ x.team }}{% if x.headers %} · {% for h in x.headers %}{{ hicon[h] }}{% endfor %}{% endif %}{% if x.code %} · {{ x.code }}{% endif %}</span> {% else %}<span class="muted">{{ t('done.noteams') }}</span>{% endfor %}</dd>
+    <dt>{{ t('done.reports') }}</dt><dd>{{ d.reports|int }}</dd>
+    {% endif %}
+    {% if d.tasks %}<dt>{{ t('nav.tasks') }}</dt><dd>{% for x in d.tasks %}<span class="tag">{{ x.code }} · {{ t('taskstat.' ~ x.status) if x.status else '' }}</span> {% endfor %}</dd>{% endif %}
+    {% if d.note %}<dt>{{ t('done.note') }}</dt><dd>{{ d.note }}</dd>{% endif %}
+    {% if d.by %}<dt>{{ t('done.by') }}</dt><dd>{{ d.by }}</dd>{% endif %}
+  </dl>
+</div>

@@ -1,0 +1,916 @@
+{
+ "version": 1,
+ "scenarios": [
+  {
+   "key": "flood",
+   "en": "Flood",
+   "he": "שיטפון",
+   "words": [
+    "flood",
+    "flooding",
+    "inundation",
+    "heavy rain",
+    "שיטפון",
+    "הצפה",
+    "שטפון",
+    "גשם"
+   ],
+   "categories": [
+    "flood"
+   ],
+   "headers": [
+    "emergency",
+    "infrastructure",
+    "municipal"
+   ],
+   "minutes": 240,
+   "first": {
+    "en": "Close flooded roads and underpasses; move people out of basements and low floors.",
+    "he": "לסגור כבישים ומעברים תחתיים מוצפים; להוציא אנשים ממרתפים וקומות נמוכות."
+   },
+   "steps": {
+    "en": [
+     "Map flooded streets and set a perimeter",
+     "Cut power to flooded buildings and substations (IEC)",
+     "Pump water and clear drains with the municipality",
+     "Check sewage overflow and water quality"
+    ],
+    "he": [
+     "למפות רחובות מוצפים ולקבוע מתחם",
+     "לנתק חשמל למבנים ותחנות מוצפים (חברת החשמל)",
+     "שאיבת מים ופתיחת ניקוזים עם הרשות",
+     "לבדוק גלישת ביוב ואיכות מים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Electrocution in standing water",
+     "Vehicles swept in underpasses"
+    ],
+    "he": [
+     "חשמול במים עומדים",
+     "רכבים נסחפים במעברים תחתיים"
+    ]
+   },
+   "partners": [
+    "Municipality",
+    "Fire and Rescue",
+    "IEC",
+    "Police"
+   ]
+  },
+  {
+   "key": "missile",
+   "en": "Missile impact",
+   "he": "פגיעת טיל",
+   "words": [
+    "missile",
+    "rocket",
+    "impact",
+    "explosion",
+    "siren",
+    "טיל",
+    "רקטה",
+    "פגיעה",
+    "נפילה",
+    "פיצוץ",
+    "אזעקה"
+   ],
+   "categories": [
+    "missile"
+   ],
+   "headers": [
+    "emergency",
+    "medical",
+    "security",
+    "infrastructure"
+   ],
+   "minutes": 180,
+   "first": {
+    "en": "Send Fire and Rescue + MDA, secure the site, keep the public away (possible second launch).",
+    "he": "לשלוח כב״א ומד״א, לאבטח את הזירה ולהרחיק את הציבור (ייתכן שיגור נוסף)."
+   },
+   "steps": {
+    "en": [
+     "Search and rescue in damaged buildings (Home Front Command)",
+     "Triage and evacuate the injured (MDA)",
+     "Check gas, power and water lines at the site",
+     "Structural check before people return; open a residents' centre"
+    ],
+    "he": [
+     "חיפוש וחילוץ במבנים שנפגעו (פיקוד העורף)",
+     "מיון ופינוי נפגעים (מד״א)",
+     "בדיקת קווי גז, חשמל ומים בזירה",
+     "בדיקה הנדסית לפני חזרת תושבים; פתיחת מרכז תושבים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Unexploded ordnance",
+     "Building collapse"
+    ],
+    "he": [
+     "נפל / חומר נפץ שלא התפוצץ",
+     "קריסת מבנה"
+    ]
+   },
+   "partners": [
+    "Home Front Command",
+    "MDA",
+    "Fire and Rescue",
+    "Police",
+    "Municipality"
+   ]
+  },
+  {
+   "key": "fire",
+   "en": "Fire",
+   "he": "שריפה",
+   "words": [
+    "fire",
+    "smoke",
+    "burning",
+    "blaze",
+    "שריפה",
+    "עשן",
+    "בוער",
+    "דליקה"
+   ],
+   "categories": [
+    "fire"
+   ],
+   "headers": [
+    "emergency",
+    "medical"
+   ],
+   "minutes": 120,
+   "first": {
+    "en": "Fire and Rescue first; evacuate the building and the smoke direction.",
+    "he": "כב״א קודם; פינוי המבנה ואזור כיוון העשן."
+   },
+   "steps": {
+    "en": [
+     "Cut power and gas to the building",
+     "MDA on standby for smoke inhalation",
+     "Traffic control around the scene (Police)",
+     "Check neighbouring infrastructure (telecom cabinets, substations)"
+    ],
+    "he": [
+     "ניתוק חשמל וגז למבנה",
+     "מד״א בכוננות לשאיפת עשן",
+     "הסדרת תנועה סביב הזירה (משטרה)",
+     "בדיקת תשתיות סמוכות (ארונות תקשורת, תחנות משנה)"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Toxic smoke",
+     "Spread to nearby buildings"
+    ],
+    "he": [
+     "עשן רעיל",
+     "התפשטות למבנים סמוכים"
+    ]
+   },
+   "partners": [
+    "Fire and Rescue",
+    "MDA",
+    "Police",
+    "IEC"
+   ]
+  },
+  {
+   "key": "collapse",
+   "en": "Building collapse",
+   "he": "קריסת מבנה",
+   "words": [
+    "collapse",
+    "collapsed",
+    "building fell",
+    "trapped",
+    "קריסה",
+    "קרס",
+    "לכודים",
+    "מבנה"
+   ],
+   "categories": [
+    "collapse"
+   ],
+   "headers": [
+    "emergency",
+    "medical",
+    "infrastructure"
+   ],
+   "minutes": 360,
+   "first": {
+    "en": "Search and rescue team + MDA; stop all traffic and vibration near the site.",
+    "he": "צוות חילוץ ומד״א; לעצור תנועה ורעידות ליד הזירה."
+   },
+   "steps": {
+    "en": [
+     "Locate trapped people (listening, dogs)",
+     "Shut gas, power and water to the building",
+     "Engineer checks the neighbouring buildings",
+     "Evacuate and house residents"
+    ],
+    "he": [
+     "איתור לכודים (האזנה, כלבים)",
+     "סגירת גז, חשמל ומים למבנה",
+     "מהנדס בודק מבנים סמוכים",
+     "פינוי ושיכון תושבים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Secondary collapse",
+     "Gas leak"
+    ],
+    "he": [
+     "קריסה משנית",
+     "דליפת גז"
+    ]
+   },
+   "partners": [
+    "Home Front Command",
+    "Fire and Rescue",
+    "MDA",
+    "Municipality engineer"
+   ]
+  },
+  {
+   "key": "earthquake",
+   "en": "Earthquake",
+   "he": "רעידת אדמה",
+   "words": [
+    "earthquake",
+    "quake",
+    "tremor",
+    "רעידת אדמה",
+    "רעידה"
+   ],
+   "categories": [],
+   "headers": [
+    "emergency",
+    "medical",
+    "infrastructure",
+    "communications"
+   ],
+   "minutes": 720,
+   "first": {
+    "en": "Gather damage reports from every city; prioritise collapsed buildings and hospitals.",
+    "he": "לאסוף דיווחי נזק מכל הערים; עדיפות למבנים שקרסו ולבתי חולים."
+   },
+   "steps": {
+    "en": [
+     "Activate national search and rescue",
+     "Check dams, bridges, gas and power lines",
+     "Restore communications for emergency services",
+     "Open shelters and water distribution"
+    ],
+    "he": [
+     "הפעלת חילוץ ארצי",
+     "בדיקת סכרים, גשרים, קווי גז וחשמל",
+     "שיקום תקשורת לגורמי החירום",
+     "פתיחת מרחבים מוגנים וחלוקת מים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Aftershocks",
+     "Fires from gas leaks"
+    ],
+    "he": [
+     "רעידות משנה",
+     "שריפות מדליפות גז"
+    ]
+   },
+   "partners": [
+    "Home Front Command",
+    "National Emergency Management Authority",
+    "MDA",
+    "IEC"
+   ]
+  },
+  {
+   "key": "power",
+   "en": "Power outage",
+   "he": "הפסקת חשמל",
+   "words": [
+    "power",
+    "electricity",
+    "blackout",
+    "outage",
+    "grid",
+    "substation",
+    "חשמל",
+    "הפסקת חשמל",
+    "תחנת משנה",
+    "חושך"
+   ],
+   "categories": [
+    "electricity",
+    "utilities"
+   ],
+   "headers": [
+    "electricity",
+    "infrastructure"
+   ],
+   "minutes": 150,
+   "first": {
+    "en": "Find who is on life-support at home and which hospitals/water pumps run on generators.",
+    "he": "לאתר מונשמים בבית ואילו בתי חולים ומשאבות מים עובדים על גנרטורים."
+   },
+   "steps": {
+    "en": [
+     "IEC crew to the fault; isolate it",
+     "Backup power units to critical sites (hospitals, dispatch, water)",
+     "Traffic police at dark junctions",
+     "Restore by priority: life-safety, water, comms, homes"
+    ],
+    "he": [
+     "צוות חברת החשמל לתקלה; בידוד",
+     "גנרטורים לאתרים קריטיים (בתי חולים, מוקדים, מים)",
+     "שוטרי תנועה בצמתים חשוכים",
+     "החזרה לפי סדר: הצלת חיים, מים, תקשורת, בתים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Generators running out of fuel",
+     "Traffic accidents at dark lights"
+    ],
+    "he": [
+     "גנרטורים שנגמר להם הדלק",
+     "תאונות ברמזורים כבויים"
+    ]
+   },
+   "partners": [
+    "IEC",
+    "Police",
+    "Municipality"
+   ]
+  },
+  {
+   "key": "water",
+   "en": "Water outage",
+   "he": "הפסקת מים",
+   "words": [
+    "water",
+    "pressure",
+    "pumping",
+    "pipe burst",
+    "מים",
+    "לחץ מים",
+    "שאיבה",
+    "פיצוץ צנרת"
+   ],
+   "categories": [
+    "water"
+   ],
+   "headers": [
+    "water",
+    "infrastructure"
+   ],
+   "minutes": 180,
+   "first": {
+    "en": "Check hospitals and dialysis centres; prepare bottled water distribution.",
+    "he": "לבדוק בתי חולים ומרכזי דיאליזה; להכין חלוקת מים בבקבוקים."
+   },
+   "steps": {
+    "en": [
+     "Water utility crew to the pump or pipe",
+     "Check whether a power fault caused it",
+     "Notify residents; boil-water notice if needed",
+     "Water tankers to critical sites"
+    ],
+    "he": [
+     "צוות תאגיד המים למשאבה או לצנרת",
+     "לבדוק אם תקלת חשמל גרמה לכך",
+     "הודעה לתושבים; הנחיית הרתחה אם צריך",
+     "מכליות מים לאתרים קריטיים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Contamination when pressure returns",
+     "Fire hydrants without pressure"
+    ],
+    "he": [
+     "זיהום כשהלחץ חוזר",
+     "ברזי כיבוי בלי לחץ"
+    ]
+   },
+   "partners": [
+    "Water utility",
+    "Mekorot",
+    "Municipality",
+    "Ministry of Health"
+   ]
+  },
+  {
+   "key": "sewage",
+   "en": "Sewage failure",
+   "he": "תקלת ביוב",
+   "words": [
+    "sewage",
+    "sewer",
+    "overflow",
+    "ביוב",
+    "גלישה",
+    "שפכים"
+   ],
+   "categories": [
+    "sewage"
+   ],
+   "headers": [
+    "water",
+    "municipal"
+   ],
+   "minutes": 200,
+   "first": {
+    "en": "Keep people away from the overflow; protect water sources and the beach.",
+    "he": "להרחיק אנשים מהגלישה; להגן על מקורות מים ועל החוף."
+   },
+   "steps": {
+    "en": [
+     "Municipal sewage crew to the pumping station",
+     "Divert or pump the overflow",
+     "Ministry of Health and environment notified",
+     "Disinfect the area after repair"
+    ],
+    "he": [
+     "צוות ביוב עירוני לתחנת השאיבה",
+     "הטיה או שאיבה של הגלישה",
+     "עדכון משרד הבריאות והגנת הסביבה",
+     "חיטוי האזור לאחר התיקון"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Disease spread",
+     "Pollution of water and sea"
+    ],
+    "he": [
+     "התפשטות מחלות",
+     "זיהום מים וים"
+    ]
+   },
+   "partners": [
+    "Municipality",
+    "Ministry of Health",
+    "Ministry of Environmental Protection"
+   ]
+  },
+  {
+   "key": "cyber",
+   "en": "Cyber attack",
+   "he": "מתקפת סייבר",
+   "words": [
+    "cyber",
+    "hack",
+    "ransomware",
+    "ddos",
+    "intrusion",
+    "malware",
+    "סייבר",
+    "פריצה",
+    "כופרה",
+    "מתקפה"
+   ],
+   "categories": [
+    "cyber"
+   ],
+   "headers": [
+    "cyber",
+    "network"
+   ],
+   "minutes": 240,
+   "first": {
+    "en": "Isolate the affected systems; keep logs; tell CERT-IL.",
+    "he": "לבודד את המערכות שנפגעו; לשמור לוגים; לדווח למערך הסייבר."
+   },
+   "steps": {
+    "en": [
+     "CERT team: scope the intrusion and the entry point",
+     "Switch critical services to manual / backup",
+     "Block indicators across other organisations",
+     "Restore from clean backups, then monitor"
+    ],
+    "he": [
+     "צוות סייבר: היקף החדירה ונקודת הכניסה",
+     "מעבר שירותים קריטיים לידני / גיבוי",
+     "חסימת סממנים בארגונים אחרים",
+     "שחזור מגיבויים נקיים ומעקב"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Attack spreading to connected systems",
+     "Destroying evidence"
+    ],
+    "he": [
+     "התפשטות למערכות מחוברות",
+     "השמדת ראיות"
+    ]
+   },
+   "partners": [
+    "CERT-IL",
+    "Sector CERT",
+    "Telecom NOC"
+   ]
+  },
+  {
+   "key": "comms",
+   "en": "Communications outage",
+   "he": "תקלת תקשורת",
+   "words": [
+    "communications",
+    "telecom",
+    "cellular",
+    "network down",
+    "fiber",
+    "phone",
+    "תקשורת",
+    "סלולר",
+    "אינטרנט",
+    "סיבים",
+    "טלפון"
+   ],
+   "categories": [
+    "communications"
+   ],
+   "headers": [
+    "communications",
+    "network"
+   ],
+   "minutes": 150,
+   "first": {
+    "en": "Make sure 100/101/102 dispatch can still be reached; use radio or satellite backup.",
+    "he": "לוודא שמוקדי 100/101/102 זמינים; גיבוי קשר או לוויין."
+   },
+   "steps": {
+    "en": [
+     "Telecom field technicians to the exchange / fibre cut",
+     "Backup satellite unit for emergency services",
+     "Check whether power or cyber caused it",
+     "Tell the public which channels still work"
+    ],
+    "he": [
+     "טכנאי תקשורת למרכזייה / לקטיעת הסיב",
+     "יחידת לוויין לגיבוי גורמי החירום",
+     "לבדוק אם חשמל או סייבר גרמו לכך",
+     "להודיע לציבור אילו ערוצים עובדים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Emergency calls not getting through"
+    ],
+    "he": [
+     "שיחות חירום לא עוברות"
+    ]
+   },
+   "partners": [
+    "Bezeq",
+    "Cellular operators",
+    "Home Front Command"
+   ]
+  },
+  {
+   "key": "hazmat",
+   "en": "Hazardous materials",
+   "he": "חומרים מסוכנים",
+   "words": [
+    "hazmat",
+    "chemical",
+    "gas leak",
+    "toxic",
+    "leak",
+    "חומ״ס",
+    "חומרים מסוכנים",
+    "דליפה",
+    "כימי",
+    "גז"
+   ],
+   "categories": [],
+   "headers": [
+    "emergency",
+    "medical"
+   ],
+   "minutes": 240,
+   "first": {
+    "en": "Keep upwind; set a hot zone; tell people nearby to stay indoors with windows shut.",
+    "he": "להישאר במעלה הרוח; לקבוע אזור חם; להורות לתושבים להישאר בבית בחלונות סגורים."
+   },
+   "steps": {
+    "en": [
+     "Fire and Rescue hazmat unit identifies the material",
+     "MDA decontamination for exposed people",
+     "Environment ministry measures the air",
+     "Evacuate if the cloud moves to homes"
+    ],
+    "he": [
+     "יחידת חומ״ס של כב״א מזהה את החומר",
+     "טיהור נחשפים על ידי מד״א",
+     "המשרד להגנת הסביבה מודד את האוויר",
+     "פינוי אם הענן נע לבתים"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Poisoning",
+     "Explosion"
+    ],
+    "he": [
+     "הרעלה",
+     "פיצוץ"
+    ]
+   },
+   "partners": [
+    "Fire and Rescue",
+    "MDA",
+    "Ministry of Environmental Protection"
+   ]
+  },
+  {
+   "key": "casualties",
+   "en": "Mass casualties",
+   "he": "אר״ן",
+   "words": [
+    "mass casualty",
+    "injured",
+    "casualties",
+    "wounded",
+    "אר\"ן",
+    "ארן",
+    "נפגעים",
+    "פצועים"
+   ],
+   "categories": [
+    "medical"
+   ],
+   "headers": [
+    "medical",
+    "emergency"
+   ],
+   "minutes": 120,
+   "first": {
+    "en": "MDA triage at the scene; tell the nearest hospitals how many patients are coming.",
+    "he": "מיון מד״א בזירה; לעדכן את בתי החולים הקרובים כמה נפגעים מגיעים."
+   },
+   "steps": {
+    "en": [
+     "Split patients across hospitals",
+     "Open a family information centre",
+     "Police clears evacuation routes",
+     "Blood bank and extra staff called"
+    ],
+    "he": [
+     "חלוקת נפגעים בין בתי חולים",
+     "פתיחת מרכז מידע למשפחות",
+     "משטרה פותחת צירי פינוי",
+     "בנק דם וצוות נוסף"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Hospitals overloaded"
+    ],
+    "he": [
+     "עומס על בתי החולים"
+    ]
+   },
+   "partners": [
+    "MDA",
+    "Hospitals",
+    "Police",
+    "Ministry of Health"
+   ]
+  },
+  {
+   "key": "hospital",
+   "en": "Hospital systems failure",
+   "he": "תקלה בבית חולים",
+   "words": [
+    "hospital",
+    "clinical systems",
+    "admissions",
+    "בית חולים",
+    "מערכות רפואיות"
+   ],
+   "categories": [
+    "medical"
+   ],
+   "headers": [
+    "medical",
+    "cyber",
+    "electricity"
+   ],
+   "minutes": 180,
+   "first": {
+    "en": "Hospital moves to downtime procedures; divert ambulances if it cannot admit.",
+    "he": "בית החולים עובר לנהלי השבתה; להפנות אמבולנסים אם אין קבלה."
+   },
+   "steps": {
+    "en": [
+     "Find the cause: power, network or cyber",
+     "Backup power / Healthcare CERT as needed",
+     "MDA reroutes patients to other hospitals",
+     "Restore clinical systems by priority (ER, ICU, labs)"
+    ],
+    "he": [
+     "לאתר את הסיבה: חשמל, רשת או סייבר",
+     "גיבוי חשמל / סייבר בריאות לפי הצורך",
+     "מד״א מפנה מטופלים לבתי חולים אחרים",
+     "שחזור מערכות לפי עדיפות (מיון, טיפול נמרץ, מעבדות)"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Patient safety during manual work"
+    ],
+    "he": [
+     "בטיחות מטופלים בעבודה ידנית"
+    ]
+   },
+   "partners": [
+    "Ministry of Health",
+    "Healthcare CERT",
+    "MDA"
+   ]
+  },
+  {
+   "key": "transport",
+   "en": "Transport failure",
+   "he": "תקלת תחבורה",
+   "words": [
+    "traffic",
+    "signal",
+    "railway",
+    "train",
+    "road",
+    "junction",
+    "traffic lights",
+    "תחבורה",
+    "רמזור",
+    "רכבת",
+    "כביש",
+    "צומת"
+   ],
+   "categories": [
+    "transport"
+   ],
+   "headers": [
+    "infrastructure",
+    "security"
+   ],
+   "minutes": 120,
+   "first": {
+    "en": "Traffic police at the affected junctions; warn drivers (radio, apps).",
+    "he": "שוטרי תנועה בצמתים; אזהרה לנהגים (רדיו, אפליקציות)."
+   },
+   "steps": {
+    "en": [
+     "Ayalon / Railways control finds the fault",
+     "Keep an emergency lane open",
+     "Check whether power or comms caused it",
+     "Restore signals and lift closures in order"
+    ],
+    "he": [
+     "בקרת איילון / רכבת מאתרת את התקלה",
+     "לשמור נתיב חירום פתוח",
+     "לבדוק אם חשמל או תקשורת גרמו לכך",
+     "החזרת רמזורים ופתיחת סגירות בהדרגה"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Accidents",
+     "Ambulances stuck"
+    ],
+    "he": [
+     "תאונות",
+     "אמבולנסים תקועים"
+    ]
+   },
+   "partners": [
+    "Police",
+    "Ayalon Highways",
+    "Israel Railways"
+   ]
+  },
+  {
+   "key": "tree",
+   "en": "Fallen tree",
+   "he": "נפילת עץ",
+   "words": [
+    "tree",
+    "fallen tree",
+    "branch",
+    "עץ",
+    "נפל עץ",
+    "ענף"
+   ],
+   "categories": [
+    "falling_tree"
+   ],
+   "headers": [
+    "municipal",
+    "electricity"
+   ],
+   "minutes": 60,
+   "first": {
+    "en": "Check for power lines under the tree before anyone touches it.",
+    "he": "לבדוק אם יש קווי חשמל מתחת לעץ לפני שנוגעים בו."
+   },
+   "steps": {
+    "en": [
+     "Municipality crew cuts and removes the tree",
+     "IEC if lines are down",
+     "Close the lane / sidewalk until cleared",
+     "Check nearby trees after storms"
+    ],
+    "he": [
+     "צוות העירייה חותך ומפנה",
+     "חברת החשמל אם נפלו קווים",
+     "סגירת נתיב / מדרכה עד הפינוי",
+     "בדיקת עצים סמוכים אחרי סערה"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Live power lines"
+    ],
+    "he": [
+     "קווי חשמל חיים"
+    ]
+   },
+   "partners": [
+    "Municipality",
+    "IEC"
+   ]
+  },
+  {
+   "key": "security",
+   "en": "Security incident",
+   "he": "אירוע ביטחוני",
+   "words": [
+    "security",
+    "intrusion",
+    "attack",
+    "terror",
+    "assault",
+    "suspicious",
+    "פח״ע",
+    "פחע",
+    "פיגוע",
+    "חדירה",
+    "תקיפה",
+    "חשוד"
+   ],
+   "categories": [
+    "security",
+    "paha",
+    "assault"
+   ],
+   "headers": [
+    "security",
+    "medical"
+   ],
+   "minutes": 120,
+   "first": {
+    "en": "Police first; keep responders out until the scene is safe.",
+    "he": "משטרה קודם; לא להכניס כוחות עד שהזירה בטוחה."
+   },
+   "steps": {
+    "en": [
+     "Seal the area and check for more attackers or devices",
+     "MDA staging point outside the danger zone",
+     "Protect nearby critical sites",
+     "Public instructions: stay away, stay indoors"
+    ],
+    "he": [
+     "סגירת האזור ובדיקת מחבלים או מטענים נוספים",
+     "נקודת היערכות מד״א מחוץ לאזור הסכנה",
+     "אבטחת אתרים קריטיים סמוכים",
+     "הנחיות לציבור: להתרחק ולהישאר בבית"
+    ]
+   },
+   "dangers": {
+    "en": [
+     "Second attack",
+     "Panic"
+    ],
+    "he": [
+     "פיגוע נוסף",
+     "פאניקה"
+    ]
+   },
+   "partners": [
+    "Police",
+    "MDA",
+    "Home Front Command"
+   ]
+  }
+ ]
+}

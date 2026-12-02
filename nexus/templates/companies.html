@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "parts.html" import token with context %}
+{% block title %}{{ t('co.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('co.title') }}</h1><p>{{ t('co.subtitle') }}</p></div>
+  <a class="btn" href="/resources">← {{ t('nav.resources') }}</a>
+</div>
+
+<section class="card"><div class="body">
+  <p class="small"><b>{{ t('tm.outer') }}</b> = {{ t('tm.ready') }} + {{ t('tm.travel') }} + {{ t('tm.traffic') }} + {{ t('tm.exec') }} + {{ t('tm.back') }} ·
+    <b>{{ t('tm.inner') }}</b> = {{ t('tm.exec') }}. {{ t('co.speed') }} · {{ t('co.trafficnow') }} <b class="{{ 'alert' if jam > 1 }}">×{{ jam }}</b></p>
+  <p class="muted small">{{ t('co.learnhint') }}</p>
+</div></section>
+
+<div class="cards wide">
+{% for c in rows %}{% set mine = units|selectattr('organization', 'equalto', c.name)|list %}
+  <article class="card body company">
+    <div class="row"><b>{{ c.name }}</b><span class="grow"></span><small>{{ mine|length }} {{ t('co.teams') }}</small></div>
+    <small>{{ t('tm.ready') }} {{ c.readiness_minutes|int }}′{% if c.contact %} · {{ c.contact }}{% endif %}
+      {% if c.arrival and c.arrival.n %} · {{ t('co.arrival') }}: {{ c.arrival.avg }}′ {{ t('co.avg') }}, ×{{ c.arrival.factor }} {{ t('co.vsest') }} ({{ c.arrival.n }}){% endif %}</small>
+    {% set hs = types(c, mine) %}
+    <table class="table mini"><thead><tr><th>{{ t('co.type') }}</th><th class="end">{{ t('co.base') }}</th><th class="end">{{ t('co.learned') }}</th><th class="end">{{ t('co.used') }}</th></tr></thead><tbody>
+    {% for h in hs %}{% set l = (c.learned or {}).get(h) %}
+      <tr><td>{{ hicon[h] }} {{ t('hdr.' ~ h) }}</td><td class="end">{{ baseline(c, h)|int }}′</td>
+        <td class="end">{% if l %}{{ l.avg }}′ <small>({{ l.n }})</small>{% else %}—{% endif %}</td><td class="end"><b>{{ routine(c, h)|round|int }}′</b></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">{{ t('co.defaults') }}</td></tr>{% endfor %}
+    </tbody></table>
+    <small class="muted">{% for u in mine %}{{ u.name }}{{ ', ' if not loop.last }}{% endfor %}</small>
+    {% if can('edit') %}
+    <button class="btn" data-open="co{{ c.id }}">{{ t('common.edit') }}</button>
+    <dialog id="co{{ c.id }}"><form method="post" action="/companies/{{ c.id }}" class="form cols">{{ token() }}<h2 class="wide">{{ c.name }}</h2>
+      <label>{{ t('tm.ready') }} ({{ t('common.minutes') }})<input type="number" min="0" name="readiness_minutes" value="{{ c.readiness_minutes|int }}"></label>
+      <label>{{ t('co.contact') }}<input name="contact" value="{{ c.contact }}"></label>
+      <p class="wide muted small">{{ t('co.routinehint') }}</p>
+      {% for h in HEADERS %}<label>{{ hicon[h] }} {{ t('hdr.' ~ h) }}<input type="number" min="1" name="r_{{ h }}" value="{{ (c.routine or {}).get(h, '')|int if (c.routine or {}).get(h) }}" placeholder="{{ ROUTINE[h] }}"></label>{% endfor %}
+      <div class="wide row"><button class="btn primary">{{ t('common.save') }}</button><button type="button" class="btn" data-close>{{ t('common.cancel') }}</button></div></form></dialog>
+    {% endif %}
+  </article>
+{% endfor %}
+</div>
+
+<section class="card"><header><h2>◷ {{ t('co.history') }} · {{ history|length }}</h2></header><div class="body scroll">
+  <table class="table">
+    <thead><tr><th>{{ t('common.team') }}</th><th>{{ t('co.event') }}</th><th>{{ t('common.status') }}</th><th>{{ t('co.sent') }}</th>
+      <th class="end">{{ t('co.arrest') }}</th><th class="end">{{ t('co.arract') }}</th><th class="end">{{ t('co.workest') }}</th><th class="end">{{ t('co.workact') }}</th><th class="end">{{ t('tm.outer') }}</th></tr></thead>
+    <tbody>
+    {% for x in history %}
+    <tr><td><b>{{ x.team }}</b><small>{{ x.company }}{% for h in x.headers %} {{ hicon[h] }}{% endfor %}</small></td>
+      <td>{% if x.incident_code %}<a href="/incidents/{{ x.incident_code }}" class="mono">{{ x.incident_code }}</a>{% else %}<small class="muted">{{ t('co.past') }}</small>{% endif %}</td>
+      <td><span class="badge plain tmst-{{ x.state }}">{{ t('co.st.' ~ x.state) }}</span></td>
+      <td class="nowrap">{{ stamp(x.deployed_at) }}</td>
+      <td class="end">{{ ((x.est_readiness or 0) + (x.est_travel or 0))|round|int }}′</td>
+      <td class="end">{{ (x.act_arrival|round|int ~ '′') if x.act_arrival is not none else '—' }}</td>
+      <td class="end">{{ x.est_work|round|int if x.est_work is not none else '—' }}′</td>
+      <td class="end">{{ (x.act_work|round|int ~ '′') if x.act_work is not none else '—' }}</td>
+      <td class="end">{{ mins(x.est_outer) if x.est_outer else '—' }}</td></tr>
+    {% else %}<tr><td colspan="9" class="muted">{{ t('common.no_data') }}</td></tr>{% endfor %}
+    </tbody></table>
+</div></section>
+{% endblock %}

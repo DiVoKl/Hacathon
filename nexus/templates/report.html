@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, sev with context %}
+{% block title %}{{ r.report_code }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
+{% block pulse %}0{% endblock %}
+{% macro verdictbadge(x) -%}
+{% if x.duplicate_of %}<span class="badge plain vd-dup">⧉ {{ t('rep.duplicate') }}</span>
+{% elif x.verdict == 'real' %}<span class="badge plain vd-real">✓ {{ t('rep.real') }}</span>
+{% elif x.verdict == 'false' %}<span class="badge plain vd-false">✗ {{ t('rep.false') }}</span>
+{% else %}<span class="badge plain vd-pending">? {{ t('rep.pending') }}</span>{% endif %}
+{%- endmacro %}
+{% block content %}
+<div class="heading">
+  <div>
+    <p class="mono">{{ r.report_code }} · {{ t('cat.' ~ r.kind) }}{% if r.is_simulated %} · <span class="tag">{{ t('sim.label') }}</span>{% endif %}</p>
+    <h1>{{ r.title or r.claim|truncate(80) }}</h1>
+    <p>{{ verdictbadge(r) }} <span class="badge plain">{{ t('conf.' ~ r.confidence) }}</span>
+      {% if r.incident_code %}<a class="tag" href="/incidents/{{ r.incident_code }}">{{ r.incident_code }}</a>{% else %}<span class="tag">{{ t('report.unlinked') }}</span>{% endif %}</p>
+  </div>
+  <a class="btn" href="/reports">← {{ t('report.title') }}</a>
+</div>
+
+<div class="grid g3">
+  <div class="span2 stack">
+    <section class="card"><header><h2>{{ t('report.claim') }}</h2></header><div class="body">
+      <p class="lead">{{ r.claim }}</p>
+      {% if r.description %}<p class="muted">{{ r.description }}</p>{% endif %}
+      <dl class="facts">
+        <dt>{{ t('report.org') }}</dt><dd>{{ r.reporting_org }} <small>{{ t('repcat.' ~ r.source_category) }}</small></dd>
+        <dt>{{ t('rep.kind') }}</dt><dd>{{ t('cat.' ~ r.kind) }}</dd>
+        <dt>{{ t('common.location') }}</dt><dd>{{ r.location_name or '—' }}{% if r.lat is not none %} <small class="mono">{{ '%.4f'|format(r.lat) }}, {{ '%.4f'|format(r.lng) }}</small>{% endif %}</dd>
+        <dt>{{ t('report.occurred') }}</dt><dd>{{ t('report.unknown_time') if r.occurred_at_unknown else stamp(r.occurred_at) }}</dd>
+        <dt>{{ t('report.received') }}</dt><dd>{{ stamp(r.received_at) }} ({{ ago(r.received_at) }})</dd>
+        <dt>{{ t('report.severity_reported') }}</dt><dd>{{ t('report.unknown') if r.severity_reported == 'unknown' else t('sev.' ~ r.severity_reported) }}</dd>
+        {% if r.conflicts_with %}<dt>{{ t('report.conflicts') }}</dt><dd class="warn">{{ r.conflicts_with }}</dd>{% endif %}
+        {% if r.verdict != 'pending' %}<dt>{{ t('rep.verdict') }}</dt><dd>{{ verdictbadge(r) }} {{ r.verdict_reason }} <small>{{ r.verdict_by }}</small></dd>{% endif %}
+      </dl>
+    </div></section>
+
+    {% if r.lat is not none %}
+    <section class="card"><header><h2>{{ t('rep.where') }}</h2></header><div class="body">
+      <div class="spotmap" data-source="spot" dir="ltr"></div>
+      <script type="application/json" id="spot">{{ spot|tojson }}</script>
+    </div></section>
+    {% endif %}
+
+    <section class="card"><header><h2>⧉ {{ t('rep.sameevent') }} · {{ t('rep.reportedtimes', n=(r.merged or [])|length + group|length) }}</h2></header><div class="body">
+      <p class="muted small">{{ t('rep.duphint', m=250, min=60) }} {{ t('rep.mergehint') }}</p>
+      {% for m in r.merged or [] %}
+      <div class="merged">
+        <div class="row"><b class="mono">{{ m.report_code }}</b> <span>{{ m.reporting_org }}</span><span class="grow"></span>
+          <small>{{ m.note }} · {{ stamp(m.received_at) }}</small>
+          {% if can('edit') %}<form method="post" action="/reports/{{ r.id }}/split" data-confirm="{{ t('rep.split') }}?">{{ token() }}<input type="hidden" name="code" value="{{ m.report_code }}"><button class="pill">{{ t('rep.split') }}</button></form>{% endif %}</div>
+        <p class="small">{{ m.claim }}{% if m.description %} <span class="muted">{{ m.description }}</span>{% endif %}</p>
+        <small>{{ t('rep.added') }}: {% for f in m.filled %}<span class="tag">{{ t('rep.f.' ~ f) }}</span> {% else %}{{ t('rep.nothingnew') }}{% endfor %}</small>
+      </div>
+      {% endfor %}
+      {% for x in group %}
+      <div class="line row">
+        <a href="/reports/{{ x.id }}" class="mono">{{ x.report_code }}</a>
+        <span>{{ x.reporting_org }} — {{ x.claim|truncate(70) }}</span>
+        <span class="grow"></span>
+        {% if x.duplicate_of %}<small>{{ x.match_note }}</small>
+          {% if can('edit') %}<form method="post" action="/reports/{{ x.id }}/separate">{{ token() }}<button class="pill">{{ t('rep.notdup') }}</button></form>{% endif %}
+        {% else %}<span class="tag">{{ t('rep.main') }}</span>{% endif %}
+      </div>
+      {% endfor %}
+      {% if r.match_note and not r.duplicate_of %}<p class="small muted">{{ r.match_note }}</p>{% endif %}
+    </div></section>
+  </div>
+
+  <div class="stack">
+    {% if can('edit') %}
+    <section class="card"><header><h2>{{ t('rep.verdict') }}</h2></header><div class="body stack">
+      <form method="post" action="/reports/{{ r.id }}/verdict" class="row">{{ token() }}<input type="hidden" name="verdict" value="real">
+        <button class="btn ok wide">✓ {{ t('rep.markreal') }}</button></form>
+      <form method="post" action="/reports/{{ r.id }}/verdict" class="form">{{ token() }}<input type="hidden" name="verdict" value="false">
+        <input name="reason" placeholder="{{ t('rep.reason') }}" required>
+        <button class="btn danger wide">✗ {{ t('rep.markfalse') }}</button></form>
+    </div></section>
+
+    <section class="card"><header><h2>🚓 {{ t('ver.nearest') }}</h2></header><div class="body">
+      <p class="muted small">{{ t('ver.nearesthint') }}</p>
+      {% for x in near %}
+      <form method="post" action="/reports/{{ r.id }}/verify" class="line row">{{ token() }}<input type="hidden" name="team" value="{{ x.unit.name }}">
+        <span><b>{{ x.unit.name }}</b><small>{{ x.km }} km · ETA {{ x.eta }} {{ t('common.minutes') }} · {{ t('resstat.' ~ x.unit.status) }}</small></span>
+        <span class="grow"></span><button class="btn {{ 'primary' if loop.first }}">{{ t('ver.ask') }}</button></form>
+      {% else %}<p class="muted">{{ t('ver.noteams') }}</p>{% endfor %}
+    </div></section>
+
+    <section class="card"><header><h2>☎ {{ t('ver.contact') }}</h2></header><div class="body">
+      <form method="post" action="/requests" class="form">{{ token() }}
+        <input type="hidden" name="report_code" value="{{ r.report_code }}"><input type="hidden" name="incident_code" value="{{ r.incident_code }}">
+        <label>{{ t('ver.to') }}<select name="target" required>
+          <optgroup label="{{ t('nav.resources') }}">{% for n in teams %}<option>{{ n }}</option>{% endfor %}</optgroup>
+          <optgroup label="{{ t('common.organization') }}">{% for n in parties %}<option>{{ n }}</option>{% endfor %}</optgroup></select></label>
+        <label>{{ t('ver.message') }}<textarea name="message" rows="2" required></textarea></label>
+        <button class="btn">{{ t('ver.send') }}</button>
+      </form>
+    </div></section>
+    {% endif %}
+
+    {% include "asks.html" %}
+  </div>
+</div>
+{% endblock %}

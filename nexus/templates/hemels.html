@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('hm.title') }}{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>🏛 {{ t('hm.title') }}</h1><p>{{ t('hm.subtitle') }}</p></div></div>
+<div class="cards wide">
+{% for h in rows %}{% set s = stats.get(h.region, {}) %}
+  <a class="card body hemelcard {{ s.worst }}" href="/hemel/{{ h.region }}">
+    <div class="row"><b>{{ h.name if lang != 'he' else 'חמ״ל ' ~ rname(h.region) }}</b><span class="grow"></span>
+      <span class="badge plain {{ 'hs-handled' if h.on_duty else 'hs-false' }}">{{ t('hm.onduty') if h.on_duty else t('hm.offduty') }}</span></div>
+    <small>{{ t('hm.commander') }}: {{ h.commander }} · ☎ {{ h.phone }} · {{ h.shift }}</small>
+    <div class="row hmstats">
+      <span><b>{{ s.open }}</b><small>{{ t('hm.open') }}</small></span>
+      <span class="{{ 'alert' if s.unhandled }}"><b>{{ s.unhandled }}</b><small>{{ t('hs.unhandled') }}</small></span>
+      <span><b>{{ s.free }}/{{ s.teams }}</b><small>{{ t('hm.freeteams') }}</small></span>
+    </div>
+    <small class="{{ 'warn' if due[h.region] else 'muted' }}">{{ t('hm.lastreport') }}: {{ ago(h.last_report_at) if h.last_report_at else t('hm.never') }}{% if due[h.region] %} · ⚠ {{ t('hm.due') }}{% endif %}</small>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

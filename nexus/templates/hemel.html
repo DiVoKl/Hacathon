@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, handled, riskvalue, timer with context %}
+{% block title %}{{ h.name }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><p><a href="/hemel">← {{ t('hm.title') }}</a></p>
+    <h1>🏛 {{ ('חמ״ל ' ~ rname) if lang == 'he' else h.name }}</h1>
+    <p>{{ places|join(' · ') }}</p></div>
+  <div class="chips">
+    <a class="btn" href="/command?region={{ h.region }}">◉ {{ t('nav.command') }} — {{ rname }}</a>
+    {% if can('edit') %}<button class="btn" data-open="crew">{{ t('common.edit') }}</button>{% endif %}
+  </div>
+</div>
+
+<section class="card"><div class="body crew">
+  <span class="badge plain {{ 'hs-handled' if h.on_duty else 'hs-false' }}">{{ t('hm.onduty') if h.on_duty else t('hm.offduty') }}</span>
+  <span><small>{{ t('hm.commander') }}</small><b>{{ h.commander }}</b></span>
+  <span><small>{{ t('hm.deputy') }}</small><b>{{ h.deputy or '—' }}</b></span>
+  <span><small>☎</small><b>{{ h.phone }}</b></span>
+  <span><small>{{ t('hm.shift') }}</small><b>{{ h.shift }}</b></span>
+  <span class="grow"><small>{{ t('hm.members') }}</small>{% for m in h.members or [] %}<span class="tag">{{ m }}</span> {% endfor %}</span>
+  {% if h.notes %}<p class="small muted wide">{{ h.notes }}</p>{% endif %}
+</div></section>
+
+<div class="grid g3">
+  <section class="card span2"><header><h2>① {{ t('hm.handling') }} · {{ live|length }}</h2></header><div class="body">
+    <p class="muted small">{{ t('hm.handlinghint') }}</p>
+    <table class="table"><tbody>
+    {% for i in live %}{% set tm = timers(i) %}
+      <tr data-href="/incidents/{{ i.incident_code }}"><td><a href="/incidents/{{ i.incident_code }}" class="mono">{{ i.incident_code }}</a><small>{{ i.title_he if lang == 'he' and i.title_he else i.title }}</small></td>
+        <td>{{ handled(i) }}</td><td><span class="badge plain {{ i.severity }}">{{ t('sev.' ~ i.severity) }}</span></td>
+        <td class="nowrap">{% if tm.work_running %}{{ timer(tm.work_from, tm.work_acc, True, tm.work_ms, 'work') }}{% else %}<small class="{{ 'alert' if state(i) == 'unhandled' }}">⏱ {{ hms(tm.life_ms) }}</small>{% endif %}</td>
+        <td class="muted small cut">{{ i.assigned_team or t('common.unassigned') }}</td></tr>
+    {% else %}<tr><td class="okay">{{ t('done.allhandled') }}</td></tr>{% endfor %}
+    </tbody></table>
+    <p class="small muted">{{ t('hm.freeteams') }}: {% for u in free %}<span class="tag">{{ u.name }}</span> {% else %}{{ t('fld.nofree') }}{% endfor %}</p>
+  </div></section>
+
+  <section class="card"><header><h2>③ {{ t('hm.reporting') }}</h2></header><div class="body">
+    <p class="{{ 'warn' if due else 'muted' }} small">{{ t('hm.lastreport') }}: {{ ago(h.last_report_at) if h.last_report_at else t('hm.never') }}{% if due %} · ⚠ {{ t('hm.duehint', n=every) }}{% endif %}</p>
+    {% if can('create') %}<form method="post" action="/hemel/{{ h.region }}/report">{{ token() }}<button class="btn primary">▤ {{ t('hm.makereport') }}</button></form>{% endif %}
+    <ul class="small">{% for s in reports %}<li><a href="/sitreps?id={{ s.id }}">{{ stamp(s.generated_at) }}</a> · {{ s.generated_by }} · {{ s.incident_count|int }} {{ t('hm.open') }}</li>{% else %}<li class="muted">{{ t('hm.noreports') }}</li>{% endfor %}</ul>
+  </div></section>
+</div>
+
+<section class="card" id="coord"><header><h2>② {{ t('hm.coordination') }}</h2></header><div class="body grid g3">
+  <div>
+    <h3>{{ t('hm.local') }} · {{ local|length }}</h3>
+    <ul class="small">{% for o in local %}<li><b>{{ o.name }}</b> <span class="muted">{{ o.type }}{% if o.contact %} · {{ o.contact }}{% endif %}</span></li>{% else %}<li class="muted">—</li>{% endfor %}</ul>
+    <h3>{{ t('hm.national') }} · {{ national|length }}</h3>
+    <ul class="small">{% for o in national %}<li>{{ o.name }} <span class="muted">{{ o.type }}</span></li>{% endfor %}</ul>
+  </div>
+  <div>
+    {% if can('create') %}
+    <form method="post" action="/hemel/{{ h.region }}/contact" class="form">{{ token() }}
+      <label>{{ t('hm.partner') }}<select name="target" required>
+        <optgroup label="{{ t('hm.local') }}">{% for o in local %}<option>{{ o.name }}</option>{% endfor %}</optgroup>
+        <optgroup label="{{ t('hm.national') }}">{% for o in national %}<option>{{ o.name }}</option>{% endfor %}</optgroup></select></label>
+      <label>{{ t('hm.about') }}<select name="incident_code"><option value="">—</option>{% for i in live %}<option value="{{ i.incident_code }}">{{ i.incident_code }} · {{ i.title|truncate(30) }}</option>{% endfor %}</select></label>
+      <label>{{ t('hm.message') }}<textarea name="message" rows="3" required maxlength="2000"></textarea></label>
+      <button class="btn primary">✉ {{ t('hm.send') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  <div>
+    <h3>{{ t('hm.sent') }} · {{ asks|length }}</h3>
+    <ul class="small">{% for x in asks %}<li><b>{{ x.target }}</b> · {{ stamp(x.sent_at) }}{% if x.incident_code %} · <a href="/incidents/{{ x.incident_code }}">{{ x.incident_code }}</a>{% endif %}<br>{{ x.message|truncate(90) }}
+      {% if x.status == 'answered' %}<br><span class="okay">↩ {{ x.answer|truncate(80) }}</span>{% else %}<br><span class="muted">{{ t('hm.waiting') }}</span>{% endif %}</li>{% else %}<li class="muted">{{ t('hm.nosent') }}</li>{% endfor %}</ul>
+  </div>
+</div></section>
+
+{% if can('edit') %}
+<dialog id="crew"><form method="post" class="form cols">{{ token() }}<h2 class="wide">{{ h.name }}</h2>
+  <label>{{ t('hm.commander') }}<input name="commander" value="{{ h.commander }}" required></label>
+  <label>{{ t('hm.deputy') }}<input name="deputy" value="{{ h.deputy }}"></label>
+  <label>☎<input name="phone" value="{{ h.phone }}"></label>
+  <label>{{ t('hm.shift') }}<input name="shift" value="{{ h.shift }}"></label>
+  <label class="wide">{{ t('hm.members') }} ({{ t('hm.oneperline') }})<textarea name="members" rows="4">{{ (h.members or [])|join('\n') }}</textarea></label>
+  <label class="wide">{{ t('common.description') }}<textarea name="notes" rows="2">{{ h.notes }}</textarea></label>
+  <label class="check wide"><input type="checkbox" name="on_duty" value="1" {{ 'checked' if h.on_duty }}> {{ t('hm.onduty') }}</label>
+  <div class="wide row"><button class="btn primary">{{ t('common.save') }}</button><button type="button" class="btn" data-close>{{ t('common.cancel') }}</button></div>
+</form></dialog>
+{% endif %}
+{% endblock %}

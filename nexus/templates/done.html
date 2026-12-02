@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "parts.html" import sev, stat, riskvalue, timer, handled with context %}
+{% block title %}{{ t('done.page') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('done.page') }}</h1><p>{{ t('done.subtitle') }}</p></div>
+</div>
+
+<div class="tiles4">
+  {% for s in ['unhandled', 'handling', 'handled', 'false'] %}
+  <a href="/incidents?state={{ s }}"><div class="card"><small class="badge plain hs-{{ s }}">{{ t('hs.' ~ s) }}</small><b>{{ counts[s] }}</b><small class="muted">{{ t('done.of', n=total) }}</small></div></a>
+  {% endfor %}
+</div>
+
+<div class="grid g3">
+  <div class="span2">
+    <section class="card"><header><h2>✔ {{ t('done.title') }} · {{ rows|length }}</h2></header><div class="body">
+      <form class="filters" method="get">
+        <input type="search" name="q" value="{{ q }}" placeholder="{{ t('common.search') }}">
+        <select name="kind" data-auto>{% for k in ['all', 'event', 'team'] %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ t('common.all') if k == 'all' else t('done.' ~ k) }}</option>{% endfor %}</select>
+        <button class="btn">{{ t('common.filter') }}</button>
+      </form>
+      <div class="donelist">{% for d in rows %}{% include "donecard.html" %}{% else %}<p class="muted">{{ t('done.none') }}</p>{% endfor %}</div>
+    </div></section>
+  </div>
+  <div>
+    <section class="card"><header><h2>○ {{ t('done.open') }} · {{ waiting|length }}</h2></header><div class="body">
+      <p class="muted small">{{ t('done.openhint') }}</p>
+      <table class="table"><tbody>
+      {% for i in waiting %}{% set tm = timers(i) %}
+        <tr data-href="/incidents/{{ i.incident_code }}"><td><a href="/incidents/{{ i.incident_code }}">{{ i.incident_code }}</a><small>{{ i.title_he if lang == 'he' and i.title_he else i.title }}</small>
+          {{ handled(i) }} {% if tm.work_running %}{{ timer(tm.work_from, tm.work_acc, True, tm.work_ms, 'work') }}{% else %}<small class="alert">⏱ {{ t('done.waiting') }} {{ hms(tm.life_ms) }}</small>{% endif %}</td>
+          <td class="end">{{ riskvalue(i) }}</td></tr>
+      {% else %}<tr><td class="okay">{{ t('done.allhandled') }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div></section>
+  </div>
+</div>
+{% endblock %}

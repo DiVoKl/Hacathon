@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "parts.html" import livemap, mapsvg with context %}
+{% block title %}{{ t('fld.title') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('fld.title') }}</h1><p>{{ t('fld.subtitle') }}</p></div>
+  <a class="btn" href="/resources">▦ {{ t('nav.resources') }}</a>
+</div>
+{% set cols = ['total', 'free', 'ready', 'en_route', 'on_site', 'returning', 'off'] %}
+<div class="grid g3">
+  <div class="span2 stack">
+    <section class="card"><header><h2>⌖ {{ t('fld.livemap') }}</h2></header><div class="body">{{ livemap(m, live, True) }}
+      <p class="muted small">{{ t('fld.maphint') }}</p></div></section>
+    <section class="card"><header><h2>▦ {{ t('fld.pertype') }}</h2></header><div class="body scroll">
+      <table class="table"><thead><tr><th>{{ t('common.type') }}</th>{% for c in cols %}<th class="end">{{ t('fld.' ~ ('base' if c == 'free' else c)) if c != 'total' else t('common.total') }}</th>{% endfor %}<th class="end">{{ t('fld.infield') }}</th></tr></thead><tbody>
+      {% for k, v in kinds|dictsort %}<tr><td><b>{{ k }}</b></td>{% for c in cols %}<td class="end {{ 'muted' if not v[c] }}">{{ v[c] }}</td>{% endfor %}<td class="end"><b>{{ v.field }}</b></td></tr>{% endfor %}
+      <tr class="sum"><td><b>{{ t('common.total') }}</b></td>{% for c in cols %}<td class="end"><b>{{ kinds.values()|sum(attribute=c) }}</b></td>{% endfor %}<td class="end"><b>{{ kinds.values()|sum(attribute='field') }}</b></td></tr>
+      </tbody></table></div></section>
+    <section class="card"><header><h2>🏙 {{ t('fld.percity') }}</h2></header><div class="body scroll">
+      <table class="table"><thead><tr><th>{{ t('fld.city') }}</th><th class="end">{{ t('common.total') }}</th><th class="end">{{ t('fld.base') }}</th><th class="end">{{ t('fld.infield') }}</th>
+        <th class="end">{{ t('fld.lentout') }}</th><th class="end">{{ t('fld.lentin') }}</th><th>{{ t('fld.near') }}</th></tr></thead><tbody>
+      {% for code, v in cities|dictsort %}<tr data-href="/command?region={{ code }}"><td><a href="/command?region={{ code }}">{{ names.get(code, code) }}</a></td>
+        <td class="end">{{ v.total }}</td><td class="end {{ 'alert' if not v.free }}">{{ v.free }}</td><td class="end">{{ v.field }}</td>
+        <td class="end">{{ v.lent_out or '' }}</td><td class="end">{{ v.lent_in or '' }}</td><td><small class="muted">{{ neighbours.get(code, [])|join(', ') }}</small></td></tr>{% endfor %}
+      </tbody></table></div></section>
+  </div>
+  <div class="stack">
+    <section class="card"><header><h2>📍 {{ t('fld.spots') }} · {{ spots|length }}</h2></header><div class="body">
+      {% for code, teams in spots|dictsort %}{% set i = places.get(code) %}
+      <div class="spot"><a href="/incidents/{{ code }}" class="mono">{{ code }}</a> <small>{{ i.title if i else '' }}{% if i and i.location_name %} · {{ i.location_name }}{% endif %}</small>
+        {% for x in teams %}<div class="row small"><span class="badge plain fs-{{ x.pos.state }}">{{ t('fld.' ~ x.pos.state) }}</span> {{ x.unit.name }}
+          {% if x.unit.lent_to %}<span class="tag">🤝 {{ names.get(x.home, x.home) }}</span>{% endif %}</div>{% endfor %}</div>
+      {% else %}<p class="muted">{{ t('fld.nospots') }}</p>{% endfor %}
+    </div></section>
+    <section class="card"><header><h2>🚑 {{ t('fld.teams') }} · {{ rows|length }}</h2></header><div class="body">
+      {% for x in rows|sort(attribute='pos.state') %}
+      <div class="row small fieldrow"><span class="badge plain fs-{{ x.pos.state }}">{{ t('fld.' ~ x.pos.state) }}</span><b>{{ x.unit.name }}</b><span class="grow"></span>
+        <small class="muted">{{ names.get(x.home, '') }}{% if x.pos.incident %} → <a href="/incidents/{{ x.pos.incident }}">{{ x.pos.incident }}</a>{% endif %}</small></div>
+      {% endfor %}
+    </div></section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{# requests (contacts and field checks) with their answers; expects `asks` #}
+{% from "parts.html" import token with context %}
+<section class="card"><header><h2>☎ {{ t('ver.requests') }} · {{ asks|length }}</h2></header><div class="body">
+  {% for q in asks %}
+  <div class="ask {{ q.status }}">
+    <div class="row"><b>{{ '🚓 ' ~ t('ver.check') if q.kind == 'verify' else '☎ ' ~ t('ver.contactone') }} → {{ q.target }}</b><span class="grow"></span>
+      <span class="badge plain">{{ t('ver.st.' ~ q.status) }}</span></div>
+    <small>{{ stamp(q.sent_at) }} · {{ q.sent_by }}{% if q.distance_km is not none %} · {{ q.distance_km }} km · ETA {{ q.eta_minutes|int }} {{ t('common.minutes') }}{% endif %}
+      {% if q.report_code %} · {{ q.report_code }}{% endif %}{% if q.incident_code %} · {{ q.incident_code }}{% endif %}</small>
+    <p class="small">{{ q.message }}</p>
+    {% if q.status == 'answered' %}
+      <p class="small {{ 'okay' if q.verdict == 'real' else 'alert' if q.verdict == 'false' else '' }}">↩ {{ q.answer }}{% if q.verdict %} — <b>{{ t('rep.' ~ q.verdict) }}</b>{% endif %} <small>{{ stamp(q.answered_at) }}</small></p>
+    {% elif q.status == 'sent' and can('edit') %}
+      <form method="post" action="/requests/{{ q.id }}/answer" class="form">{{ token() }}
+        <input name="answer" placeholder="{{ t('ver.answer') }}">
+        {% if q.kind == 'verify' %}
+        <div class="row"><button class="btn ok" name="verdict" value="real">✓ {{ t('ver.isreal') }}</button>
+          <button class="btn danger" name="verdict" value="false">✗ {{ t('ver.isfalse') }}</button></div>
+        {% else %}<button class="btn">{{ t('ver.record') }}</button>{% endif %}
+      </form>
+      <form method="post" action="/requests/{{ q.id }}/cancel">{{ token() }}<button class="link small">{{ t('common.cancel') }}</button></form>
+    {% endif %}
+  </div>
+  {% else %}<p class="muted">{{ t('ver.none') }}</p>{% endfor %}
+</div></section>
