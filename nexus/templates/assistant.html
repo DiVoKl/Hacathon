@@ -17,9 +17,10 @@
 
     {% if result %}
     <section class="card body">
-      <p><span class="tag">{{ t('ai.expert') if result.kind and result.kind != 'general' else t('ai.rule_based') }}</span> <small class="muted">{{ result.question }}</small></p>
-      <p>{{ result.assessment }}</p>
-      {% if result.priorities %}<h3>{{ t('dash.kpi_risk') }}</h3><ol>{% for x in result.priorities %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
+      <p><span class="tag">{{ t('ai.noinfo') if result.kind == 'unknown' else t('ai.expert') if result.kind and result.kind != 'general' else t('ai.rule_based') }}</span> <small class="muted">{{ result.question }}</small></p>
+      {% if result.kind == 'unknown' %}<div class="box warn"><p>⚠ {{ result.assessment }}</p></div>{% else %}<p>{{ result.assessment }}</p>{% endif %}
+      {% if result.kind == 'unknown' %}{% for x in result.priorities %}<p class="muted small">{{ x }}</p>{% endfor %}
+      {% elif result.priorities %}<h3>{{ t('ai.details') if result.kind and result.kind != 'general' else t('dash.kpi_risk') }}</h3><ol>{% for x in result.priorities %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
       {% if result.missing %}<div class="box warn"><h3>{{ t('sit.missing') }}</h3><ul>{% for x in result.missing %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
       {% if result.lessons %}<div class="box"><h3>📘 {{ t('ai.lessons') }}</h3><ul>{% for x in result.lessons %}<li><span class="tag">{{ t('ai.src.' ~ x.source) }}</span> {{ x.body }}{% if x.code %} <a href="/incidents/{{ x.code }}" class="mono">{{ x.code }}</a>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
       {% if result.sources %}<p class="muted small">{{ t('ai.sources') }}: {{ result.sources|join(' · ') }}</p>{% endif %}
