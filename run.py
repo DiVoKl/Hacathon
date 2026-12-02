@@ -11,3 +11,4 @@ if __name__ == "__main__":
     port = int(os.environ.get("NEXUS_PORT", "5000"))
     debug = os.environ.get("NEXUS_DEBUG") == "1"
     app.run(host=host, port=port, debug=debug, threaded=True)
+
