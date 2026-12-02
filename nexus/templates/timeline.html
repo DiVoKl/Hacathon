@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('tl.title') }}{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>{{ t('tl.title') }}</h1><p>{{ t('tl.subtitle') }}</p></div><span class="chip">🔒 {{ t('tl.immutable') }}</span></div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ t('common.search') }}">
+  <select name="type" data-auto><option value="all">{{ t('common.all') }} · {{ t('common.type') }}</option>
+    {% for x in types %}<option value="{{ x }}" {{ 'selected' if x == kind }}>{{ x|replace('_', ' ') }}</option>{% endfor %}</select>
+  <button class="btn">{{ t('common.filter') }}</button>
+  <span class="muted end">{{ rows|length }} {{ t('common.results') }}</span>
+</form>
+
+<ol class="timeline card body">
+{% for e in rows %}
+  <li class="{{ e.severity }}">
+    <time>{{ stamp(e.occurred_at) }}</time>
+    <div><b>{{ e.title }}</b>
+      {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+      <small><span class="tag">{{ e.event_type|replace('_', ' ') }}</span> {{ e.actor }}
+        {% if e.incident_code %} · <a href="/incidents/{{ e.incident_code }}">{{ e.incident_code }}</a>{% endif %}
+        {% if e.is_simulated %} · {{ t('sim.label') }}{% endif %}</small></div>
+  </li>
+{% else %}<li class="muted">{{ t('common.no_data') }}</li>{% endfor %}
+</ol>
+{% endblock %}

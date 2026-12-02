@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "parts.html" import token with context %}
+{% block title %}{{ t('ai.title') }}{% endblock %}
+{% block pulse %}0{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>{{ t('ai.title') }}</h1><p>{{ t('ai.subtitle') }}</p></div></div>
+
+<div class="grid aside">
+  <div class="stack">
+    <form method="post" action="/assistant" class="card body ask">
+      {{ token() }}
+      <div class="row"><textarea name="question" rows="2" maxlength="400" required placeholder="{{ t('ai.placeholder') }}">{{ result.question if result }}</textarea>
+        <button class="btn primary">{{ t('ai.send') }}</button></div>
+      <div class="row wrap">{% for q in questions %}<button class="pill" name="question" value="{{ t(q) }}" formnovalidate>{{ t(q) }}</button>{% endfor %}</div>
+    </form>
+
+    {% if result %}
+    <section class="card body">
+      <p><span class="tag">{{ t('ai.rule_based') }}</span> <small class="muted">{{ result.question }}</small></p>
+      <p>{{ result.assessment }}</p>
+      {% if result.priorities %}<h3>{{ t('dash.kpi_risk') }}</h3><ol>{% for x in result.priorities %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
+      {% if result.missing %}<div class="box warn"><h3>{{ t('sit.missing') }}</h3><ul>{% for x in result.missing %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+    </section>
+    {% endif %}
+
+    <h2 class="label">{{ t('ai.recommendation') }} · {{ pending|length }}</h2>
+    {% for rec in pending %}
+    <article class="card body rec">
+      <div class="row"><h3>{{ rec.title }}</h3><span class="grow"></span><b class="risk {{ tone(rec.confidence) }}">{{ rec.confidence|int }}%</b></div>
+      <p>{{ rec.action }}</p>
+      <dl class="facts">
+        <dt>{{ t('ai.reasoning') }}</dt><dd>{{ rec.reasoning }}</dd>
+        <dt>{{ t('ai.evidence') }}</dt><dd>{% for c in rec.incident_codes or [] %}<a class="tag" href="/incidents/{{ c }}">{{ c }}</a> {% endfor %}</dd>
+        <dt>{{ t('ai.benefit') }}</dt><dd>{{ rec.expected_benefit or '—' }}</dd>
+        <dt>{{ t('ai.resources') }}</dt><dd>{{ rec.required_resources or '—' }}</dd>
+        <dt>{{ t('ai.risks') }}</dt><dd>{{ rec.risks or '—' }}</dd>
+        <dt>{{ t('ai.alternative') }}</dt><dd>{{ rec.alternative or '—' }}</dd>
+      </dl>
+      {% if rec.is_simulated %}<p class="tag">{{ t('sim.label') }}</p>{% endif %}
+      <div class="row wrap">
+        <a class="btn" href="/assistant?compare={{ rec.id }}#compare">{{ t('dec.compare') }}</a>
+        {% if can('approve') %}
+        <form method="post" action="/recommendations/{{ rec.id }}/decide">{{ token() }}<input type="hidden" name="decision" value="approved"><button class="btn ok">✓ {{ t('ai.approve') }}</button></form>
+        <button class="btn" data-open="mod{{ rec.id }}">{{ t('ai.modify') }} / {{ t('ai.reject') }}</button>
+        {% endif %}
+      </div>
+      {% if can('approve') %}
+      <dialog id="mod{{ rec.id }}">
+        <form method="post" action="/recommendations/{{ rec.id }}/decide" class="form">{{ token() }}
+          <h2>{{ rec.title }}</h2>
+          <label>{{ t('common.actions') }}<select name="decision"><option value="modified">{{ t('ai.modify') }}</option><option value="rejected">{{ t('ai.reject') }}</option><option value="converted">{{ t('common.convert_task') }}</option></select></label>
+          <label>{{ t('common.description') }}<textarea name="action" rows="3">{{ rec.action }}</textarea></label>
+          <label>{{ t('ai.reasoning') }}<textarea name="rationale" rows="2"></textarea></label>
+          <div class="row"><button class="btn primary">{{ t('common.save') }}</button><button type="button" class="btn" data-close>{{ t('common.cancel') }}</button></div>
+        </form>
+      </dialog>
+      {% endif %}
+    </article>
+    {% else %}
+    <p class="empty">{{ t('ai.no_recommendations') }} — {{ t('ai.empty') }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="stack">
+    <section class="card" id="compare">
+      <header><h2>{{ t('dec.compare') }}</h2></header>
+      <div class="body">
+      {% if compare %}
+        {% set options = [
+          ('approved', 'A', compare.title, compare.expected_benefit, compare.required_resources, fastest ~ '–' ~ (fastest + 30) ~ ' ' ~ t('common.minutes'), compare.risks, compare.alternative),
+          ('modified', 'B', compare.alternative or t('ai.alternative'), t('dash.ai_resources'), compare.required_resources, (fastest + 20) ~ '–' ~ (fastest + 60) ~ ' ' ~ t('common.minutes'), compare.risks, compare.title),
+          ('inaction', 'C', t('dec.inaction'), t('dash.ai_top', title=compare.title, score=compare.confidence|int), '—', '—', t('ai.risks'), compare.expected_benefit)] %}
+        {% for key, label, title, impact, res, time, risks, trade in options %}
+        <article class="option {{ key }}">
+          <p><span class="tag">{{ t('dec.option') }} {{ label }}</span></p>
+          <h3>{{ title }}</h3>
+          <dl class="facts small"><dt>{{ t('dec.impact') }}</dt><dd>{{ impact or '—' }}</dd><dt>{{ t('dec.resources') }}</dt><dd>{{ res or '—' }}</dd>
+            <dt>{{ t('dec.response_time') }}</dt><dd>{{ time }}</dd><dt>{{ t('dec.risks') }}</dt><dd>{{ risks or '—' }}</dd><dt>{{ t('dec.tradeoff') }}</dt><dd>{{ trade or '—' }}</dd></dl>
+          {% if can('approve') %}
+          <form method="post" action="/recommendations/{{ compare.id }}/decide">{{ token() }}
+            <input type="hidden" name="decision" value="{{ key }}"><input type="hidden" name="rationale" value="{{ t('dec.option') }} {{ label }}: {{ title }}">
+            <button class="btn wide">{{ t('dec.select') }}</button></form>
+          {% endif %}
+        </article>
+        {% endfor %}
+      {% else %}<p class="muted">{{ t('sim.compare_hint') }}</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="card"><header><h2>{{ t('dec.title') }}</h2></header><div class="body">
+      {% for d in decided %}<div class="line"><span class="tag">{{ d.status }}</span> {{ d.title }}</div>{% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+    </div></section>
+    <p class="box okay small">🛡 {{ t('ai.human_control') }}</p>
+  </div>
+</div>
+{% endblock %}

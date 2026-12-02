@@ -1,0 +1,19 @@
+{% extends "gate.html" %}
+{% block title %}{{ t('auth.register') }}{% endblock %}
+{% block gate %}
+{% if closed %}
+<p>{{ t('auth.closed') }}</p><p><a href="/login">{{ t('auth.back') }}</a></p>
+{% else %}
+<form method="post" class="form">
+  {{ token() }}
+  <h1>{{ t('auth.register') }}</h1>
+  <p class="muted small">{{ t('auth.first') if first else t('auth.observer') }}</p>
+  <label>{{ t('auth.name') }}<input name="name" autocomplete="name" maxlength="120"></label>
+  <label>{{ t('auth.identity') }}<input name="identity" autocomplete="username" required maxlength="160"></label>
+  <label>{{ t('auth.password') }}<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+  <label>{{ t('auth.confirm') }}<input type="password" name="confirm" autocomplete="new-password" minlength="10" required></label>
+  <button class="btn primary wide">{{ t('auth.register') }}</button>
+  <p><a href="/login">{{ t('auth.haveaccount') }} {{ t('auth.signin') }}</a></p>
+</form>
+{% endif %}
+{% endblock %}

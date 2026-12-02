@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "parts.html" import token with context %}
+{% block title %}{{ t('report.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('report.title') }}</h1><p>{{ t('report.subtitle') }}</p></div>
+  {% if can('create') %}<button class="btn primary" data-open="newreport">+ {{ t('report.new') }}</button>{% endif %}
+</div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ t('common.search') }}">
+  <select name="category" data-auto><option value="all">{{ t('common.all') }} · {{ t('report.category') }}</option>
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ t('repcat.' ~ c) }}</option>{% endfor %}</select>
+  <label class="check"><input type="checkbox" name="clarify" value="1" data-auto {{ 'checked' if clarify }}> {{ t('report.clarification') }}</label>
+  <button class="btn">{{ t('common.filter') }}</button>
+  <span class="muted end">{{ rows|length }} {{ t('common.results') }}</span>
+</form>
+
+<div class="card scroll">
+<table class="table">
+  <thead><tr><th>{{ t('report.code') }}</th><th>{{ t('report.claim') }}</th><th>{{ t('report.org') }}</th><th>{{ t('report.severity_reported') }}</th>
+    <th>{{ t('report.occurred') }}</th><th>{{ t('report.received') }}</th><th>{{ t('report.linked') }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td class="mono">{{ r.report_code }}</td>
+    <td><b>{{ r.title }}</b>{% if not r.claim.startswith(r.title) %}<small>{{ r.claim }}</small>{% endif %}
+      {% if r.clarification_needed %}<small class="warn">⚠ {{ t('report.clarification') }}{% if r.conflicts_with %} · {{ t('report.conflicts') }}: {{ r.conflicts_with }}{% endif %}</small>{% endif %}
+      {% if r.is_simulated %}<small class="tag">{{ t('sim.label') }}</small>{% endif %}
+      {% if r.clarification_needed and r.conflicts_with and can('approve') %}
+      <form method="post" action="/reports/{{ r.id }}/resolve" data-confirm="{{ t('report.resolve') }}?">{{ token() }}<button class="pill">✓ {{ t('report.resolve') }}</button></form>{% endif %}
+      {% if r.clarification_needed and not r.conflicts_with and can('approve') and r.confidence != 'confirmed' %}
+      <form method="post" action="/reports/{{ r.id }}/resolve">{{ token() }}<button class="pill">✓ {{ t('report.confirm') }}</button></form>{% endif %}</td>
+    <td>{{ r.reporting_org }}<small>{{ t('repcat.' ~ r.source_category) }}</small></td>
+    <td>{{ t('report.unknown') if r.severity_reported == 'unknown' else t('sev.' ~ r.severity_reported) }}</td>
+    <td class="nowrap">{{ t('report.unknown_time') if r.occurred_at_unknown else stamp(r.occurred_at) }}</td>
+    <td class="nowrap">{{ stamp(r.received_at) }}</td>
+    <td>{% if r.incident_code %}<a href="/incidents/{{ r.incident_code }}">{{ r.incident_code }}</a>{% else %}<span class="muted">{{ t('report.unlinked') }}</span>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted center">{{ t('report.empty') }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if can('create') %}
+<dialog id="newreport">
+  <form method="post" action="/reports" class="form cols">
+    {{ token() }}
+    <h2 class="wide">{{ t('report.new') }}</h2>
+    <label>{{ t('report.code') }} ({{ t('common.optional') }})<input name="report_code" maxlength="40"></label>
+    <label>{{ t('report.category') }}<select name="source_category">{% for c in categories %}<option value="{{ c }}">{{ t('repcat.' ~ c) }}</option>{% endfor %}</select></label>
+    <label class="wide">{{ t('report.org') }} *<input name="reporting_org" required list="orgs"></label>
+    <datalist id="orgs">{% for o in p.organizations %}<option value="{{ o.name }}">{% endfor %}</datalist>
+    <label class="wide">{{ t('common.name') }}<input name="title"></label>
+    <label class="wide">{{ t('report.claim') }} *<textarea name="claim" rows="3" required></textarea></label>
+    <label class="wide">{{ t('common.description') }}<textarea name="description" rows="2"></textarea></label>
+    <label>{{ t('report.occurred') }}<input type="datetime-local" name="occurred_at"></label>
+    <label class="check"><input type="checkbox" name="occurred_at_unknown" value="1"> {{ t('report.unknown_time') }}</label>
+    <label>{{ t('report.area') }}<input name="area"></label>
+    <label>{{ t('report.component') }}<input name="component"></label>
+    <label>{{ t('report.service') }}<select name="service_code"><option value="">—</option>{% for s in p.services %}<option value="{{ s.code }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <label>{{ t('report.severity_reported') }}<select name="severity_reported">{% for s in reported %}<option value="{{ s }}">{{ t('report.unknown') if s == 'unknown' else t('sev.' ~ s) }}</option>{% endfor %}</select></label>
+    <label>{{ t('common.confidence') }}<select name="confidence">{% for c in CONFIDENCE %}<option value="{{ c }}">{{ t('conf.' ~ c) }}</option>{% endfor %}</select></label>
+    <label>{{ t('report.linked') }}<select name="incident_code"><option value="">{{ t('report.unlinked') }}</option>{% for i in p.incidents %}<option value="{{ i.incident_code }}">{{ i.incident_code }} · {{ i.title|truncate(40) }}</option>{% endfor %}</select></label>
+    <label>{{ t('report.conflicts') }}<input name="conflicts_with"></label>
+    <label class="check"><input type="checkbox" name="clarification_needed" value="1"> {{ t('report.clarification') }}</label>
+    <div class="wide row"><button class="btn primary">{{ t('common.save') }}</button><button type="button" class="btn" data-close>{{ t('common.cancel') }}</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

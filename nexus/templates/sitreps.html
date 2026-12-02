@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "parts.html" import token with context %}
+{% block title %}{{ t('sit.title') }}{% endblock %}
+{% block pulse %}0{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('sit.title') }}</h1><p>{{ t('sit.subtitle') }}</p></div>
+  <div class="chips">
+    {% if current %}<button class="btn" data-copy="sitrep">{{ t('common.copy') }}</button><button class="btn" data-print>{{ t('common.print') }}</button>{% endif %}
+    {% if can('create') %}<form method="post" action="/sitreps">{{ token() }}<button class="btn primary">{{ t('sit.generate') }}</button></form>{% endif %}
+  </div>
+</div>
+
+<div class="grid aside">
+  <section class="card">
+    <header><h2>{{ t('sit.latest') }}</h2>{% if current %}<small class="muted">{{ stamp(current.generated_at) }} · {{ current.generated_by }} · {{ t('ai.rule_based') }}</small>{% endif %}</header>
+    <div class="body doc" id="sitrep">{% if current %}{{ md(current.content) }}{% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endif %}</div>
+    {% if current %}<textarea hidden id="sitrep-raw">{{ current.content }}</textarea>{% endif %}
+  </section>
+  <section class="card">
+    <header><h2>{{ t('sit.history') }}</h2></header>
+    <div class="body">
+      {% for r in rows %}<a class="line {{ 'on' if current and r.id == current.id }}" href="?id={{ r.id }}"><b>{{ r.title }}</b><small>{{ r.incident_count|int }} {{ t('top.active')|lower }} · {{ r.critical_count|int }} {{ t('top.critical')|lower }} · {{ r.generated_by }}</small></a>
+      {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

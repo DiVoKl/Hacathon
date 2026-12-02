@@ -1,0 +1,20 @@
+# local data: database, signing key
+instance/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# environment
+.env
+.env.*
+
+# logs
+*.log
+
+# editor
+.idea/
+.vscode/
+.DS_Store

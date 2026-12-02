@@ -1,0 +1,49 @@
+{% macro sev(level) -%}
+<span class="badge {{ level }}">{{ t('sev.' ~ level) }}</span>
+{%- endmacro %}
+
+{% macro stat(status) -%}
+<span class="badge plain s-{{ status }}">{{ t('stat.' ~ status) }}</span>
+{%- endmacro %}
+
+{% macro bar(percent, kind='') -%}
+<svg class="bar {{ kind }}" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="6"/><rect class="fill" width="{{ [0, [percent or 0, 100]|min]|max }}" height="6"/></svg>
+{%- endmacro %}
+
+{% macro riskvalue(item) -%}
+{% set e = effective(item) %}<b class="risk {{ tone(e.score) }}">{{ e.score }}</b>{% if e.overridden %}<sup class="ovr">ovr</sup>{% endif %}
+{%- endmacro %}
+
+{% macro token() -%}<input type="hidden" name="csrf" value="{{ csrf() }}">{%- endmacro %}
+
+{% macro panel(title, icon='', more=None, cls='') -%}
+<section class="card {{ cls }}">
+  <header><h2>{% if icon %}<i>{{ icon }}</i>{% endif %}{{ title }}</h2>{% if more %}<a href="{{ more[0] }}">{{ more[1] }}</a>{% endif %}</header>
+  <div class="body">{{ caller() }}</div>
+</section>
+{%- endmacro %}
+
+{% macro select(name, options, value, prefix, all=None) -%}
+<select name="{{ name }}"{% if all %} data-auto{% endif %}>
+  {% if all %}<option value="all">{{ t('common.all') }} · {{ all }}</option>{% endif %}
+  {% for o in options %}<option value="{{ o }}" {{ 'selected' if o == value }}>{{ t(prefix ~ '.' ~ o) if prefix else o }}</option>{% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro mapsvg(m, big=False) -%}
+<svg class="map {{ 'big' if big }}" viewBox="0 0 100 100" role="img" aria-label="{{ t('map.title') }}">
+  <path class="land" d="{{ m.outline }}"/>
+  {% for a in m.assets %}
+  <a href="/map?layer=incidents&layer=infrastructure"><rect class="asset st-{{ a.a.status }}" x="{{ a.x - 0.9 }}" y="{{ a.y - 0.9 }}" width="1.8" height="1.8"><title>{{ a.a.name }} · {{ t('stat.' ~ a.a.status) if a.a.status != 'operational' else t('svcstat.operational') }}{% if a.a.is_simulated %} · {{ t('map.simulated_asset') }}{% endif %}</title></rect></a>
+  {% endfor %}
+  {% for u in m.units %}
+  <polygon class="unit st-{{ u.r.status }}" points="{{ u.x }},{{ u.y - 1.4 }} {{ u.x + 1.3 }},{{ u.y + 1 }} {{ u.x - 1.3 }},{{ u.y + 1 }}"><title>{{ u.r.name }} · {{ t('resstat.' ~ u.r.status) }}</title></polygon>
+  {% endfor %}
+  {% for p in m.incidents|sort(attribute='score') %}
+  <a href="/incidents/{{ p.i.incident_code }}">
+    {% if p.i.severity == 'critical' %}<circle class="pulse" cx="{{ p.x }}" cy="{{ p.y }}" r="3.2"/>{% endif %}
+    <circle class="dot {{ p.i.severity }}" cx="{{ p.x }}" cy="{{ p.y }}" r="{{ 1.2 + p.score / 70 }}"><title>{{ p.i.incident_code }} · {{ p.i.title }} · {{ t('common.risk_score') }} {{ p.score }}</title></circle>
+  </a>
+  {% endfor %}
+</svg>
+{%- endmacro %}

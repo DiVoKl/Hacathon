@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, sev with context %}
+{% block title %}{{ t('corr.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('corr.title') }}</h1><p>{{ t('corr.subtitle') }}</p></div>
+  {% if can('edit') %}<form method="post" action="/correlation/run">{{ token() }}<button class="btn primary">↻ {{ t('corr.run') }}</button></form>{% endif %}
+</div>
+
+<div class="grid g3">
+  <section class="card">
+    <header><h2>{{ t('corr.graph') }}</h2></header>
+    <div class="body">
+      {% if graph %}
+      <svg class="graph" viewBox="0 0 100 100">
+        {% for r in rels %}{% set a = spot[r.source_incident_id] %}{% set b = spot[r.target_incident_id] %}
+        <line class="edge {{ r.verification }}" x1="{{ a.x }}" y1="{{ a.y }}" x2="{{ b.x }}" y2="{{ b.y }}" stroke-width="{{ 0.2 + (r.confidence or 0) / 80 }}"><title>{{ r.confidence|int }}% · {{ r.evidence }}</title></line>
+        {% endfor %}
+        {% for n in graph %}
+        <a href="/incidents/{{ n.code }}"><circle class="dot {{ n.i.severity if n.i else 'low' }}" cx="{{ n.x }}" cy="{{ n.y }}" r="3.2"><title>{{ n.code }}{% if n.i %} · {{ n.i.title }}{% endif %}</title></circle>
+        <text x="{{ n.x }}" y="{{ n.y + 6.5 }}" text-anchor="middle">{{ n.code[-4:] }}</text></a>
+        {% endfor %}
+      </svg>
+      <p class="legend"><span><i class="line confirmed"></i>{{ t('relstat.confirmed') }}</span><span><i class="line suggested"></i>{{ t('relstat.suggested') }}</span></p>
+      {% else %}<p class="muted">{{ t('corr.none') }}</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="card span2">
+    <header><h2>{{ t('corr.list') }} · {{ rels|length }}</h2></header>
+    <div class="body stack">
+    {% for r in rels %}
+      <article class="relcard {{ r.verification }}">
+        <div class="row">
+          <b><a href="/incidents/{{ r.source_incident_id }}">{{ r.source_incident_id }}</a> ↔ <a href="/incidents/{{ r.target_incident_id }}">{{ r.target_incident_id }}</a></b>
+          <span class="badge plain">{{ t('relstat.' ~ r.verification) }}</span>
+          <span class="grow"></span><b class="risk {{ tone(r.confidence) }}">{{ r.confidence|int }}%</b>
+        </div>
+        <p class="small">{% for x in (r.relation_types or [r.relation_type]) %}<span class="tag">{{ t('rel.' ~ x) }}</span> {% endfor %}</p>
+        <p><small class="muted">{{ t('corr.evidence') }}:</small> {{ r.evidence }}</p>
+        <p><small class="muted">{{ t('corr.consequences') }}:</small> {{ r.consequences }}</p>
+        {% if r.verified_by %}<p class="muted small">{{ r.verified_by }}</p>{% endif %}
+        {% if can('approve') and r.verification != 'confirmed' %}
+        <div class="row">
+          <form method="post" action="/relations/{{ r.id }}">{{ token() }}<input type="hidden" name="verification" value="confirmed"><button class="btn ok">{{ t('corr.confirm') }}</button></form>
+          <form method="post" action="/relations/{{ r.id }}">{{ token() }}<input type="hidden" name="verification" value="rejected"><button class="btn">{{ t('corr.reject') }}</button></form>
+        </div>
+        {% endif %}
+      </article>
+    {% else %}<p class="muted">{{ t('corr.none') }}</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

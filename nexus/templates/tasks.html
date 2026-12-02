@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "parts.html" import sev, bar, token with context %}
+{% block title %}{{ t('task.title') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('task.title') }}</h1><p>{{ t('task.subtitle') }}</p></div>
+  <div class="chips">
+    <a class="btn {{ 'primary' if view == 'board' }}" href="?view=board">{{ t('task.board') }}</a>
+    <a class="btn {{ 'primary' if view == 'table' }}" href="?view=table">{{ t('task.table') }}</a>
+    {% if can('create') %}<a class="btn primary" href="/tasks/new">+ {{ t('task.new') }}</a>{% endif %}
+  </div>
+</div>
+
+{% set nexts = {'new': ['assigned'], 'assigned': ['in_progress', 'blocked'], 'in_progress': ['blocked', 'completed'],
+                'blocked': ['in_progress', 'canceled'], 'completed': ['in_progress'], 'canceled': ['new']} %}
+
+{% if view == 'board' %}
+<div class="board">
+  {% for col in columns %}
+  {% set items = ordered|selectattr('status', 'equalto', col)|list %}
+  <section class="column">
+    <header><b>{{ t('taskstat.' ~ col) }}</b><span>{{ items|length }}</span></header>
+    {% for x in items %}
+    <article class="taskcard {{ x.priority }}">
+      <a href="/tasks/{{ x.id }}"><b>{{ x.title }}</b></a>
+      <small class="mono">{{ x.task_code }}{% if x.incident_code %} · <a href="/incidents/{{ x.incident_code }}">{{ x.incident_code }}</a>{% endif %}</small>
+      <small>{{ sev(x.priority) }} {{ x.assigned_team or t('task.unassigned_alert') }}</small>
+      {% if late(x) %}<small class="alert">⏰ {{ t('task.overdue') }} · {{ stamp(x.due_at) }}</small>{% elif x.due_at and x.status not in ('completed', 'canceled') %}<small>{{ t('common.due') }} {{ stamp(x.due_at) }}</small>{% endif %}
+      {% if x.blocker and x.status == 'blocked' %}<small class="warn">⚠ {{ x.blocker }}</small>{% endif %}
+      {{ bar(x.completion) }}
+      {% if can('edit') %}
+      <div class="row wrap">
+        {% for n in nexts[col] %}
+        <form method="post" action="/tasks/{{ x.id }}/move">{{ token() }}<input type="hidden" name="status" value="{{ n }}"><button class="pill">→ {{ t('task.reopen') if col in ('completed', 'canceled') else t('taskstat.' ~ n) }}</button></form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card scroll">
+<table class="table">
+  <thead><tr><th>ID</th><th>{{ t('common.name') }}</th><th>{{ t('common.priority') }}</th><th>{{ t('common.status') }}</th><th>{{ t('task.assignee') }}</th><th>{{ t('common.due') }}</th><th>{{ t('common.progress') }}</th></tr></thead>
+  <tbody>
+  {% for x in ordered %}
+  <tr data-href="/tasks/{{ x.id }}">
+    <td class="mono">{{ x.task_code }}</td>
+    <td><a href="/tasks/{{ x.id }}">{{ x.title }}</a><small>{{ x.incident_code }}</small></td>
+    <td>{{ sev(x.priority) }}</td><td>{{ t('taskstat.' ~ x.status) }}</td>
+    <td>{{ x.assigned_team or t('common.unassigned') }}{% if x.assigned_team %}<small>{{ t('task.workload') }} {{ loads[x.assigned_team] }}</small>{% endif %}</td>
+    <td class="nowrap {{ 'alert' if late(x) }}">{{ stamp(x.due_at) if x.due_at else '—' }}{% if late(x) %} ⏰{% endif %}</td>
+    <td>{{ bar(x.completion) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted center">{{ t('common.no_data') }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

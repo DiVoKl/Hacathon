@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "parts.html" import sev, stat, bar, riskvalue, panel, mapsvg with context %}
+{% block title %}{{ t('nav.command') }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>{{ t('dash.cop') }}</h1><p>{{ t('dash.subtitle') }}</p></div>
+  <div class="chips">
+    {% if opened %}<span class="chip">◷ {{ t('dash.since') }} <b>{{ clock(opened) }}</b></span>{% endif %}
+    <span class="chip">⌖ {{ k.services }}/{{ p.services|length }} {{ t('dash.kpi_services')|lower }}</span>
+    <a class="chip accent" href="/simulation">{{ t('nav.simulation') }}</a>
+  </div>
+</div>
+
+{% if not p.incidents %}
+<div class="empty">{{ t('set.empty') }} {% if can('admin') %}<a href="/settings">{{ t('set.seed') }}</a>{% endif %}</div>
+{% endif %}
+
+<section class="brief">
+  {% for s in summary %}<a class="briefline {{ s.kind }}" href="{{ s.href }}"><i>{{ s.icon }}</i><span>{{ s.text }}</span></a>{% endfor %}
+</section>
+
+<div class="kpis">
+  {% set rt = 'critical' if k.risk >= 80 else 'high' if k.risk >= 60 else 'medium' %}
+  {% for label, value, suffix, kind in [
+      ('dash.kpi_active', k.active, '', 'info'), ('dash.kpi_critical', k.critical, '', 'critical'),
+      ('dash.kpi_risk', k.risk, '/100', rt), ('dash.kpi_services', k.services, '', 'high'),
+      ('dash.kpi_teams', k.teams, '', 'ok'), ('dash.kpi_decisions', k.decisions, '', 'medium'),
+      ('dash.kpi_unassigned', k.unassigned, '', 'high'), ('dash.kpi_readiness', k.readiness, '%', 'ok' if k.readiness >= 50 else 'medium')] %}
+  <div class="kpi {{ kind }}"><small>{{ t(label) }}</small><b>{{ value }}<span>{{ suffix }}</span></b></div>
+  {% endfor %}
+</div>
+
+<div class="grid g3">
+  {% call panel(t('dash.map'), '⌖', ('/map', t('map.title')), 'span2') %}{{ mapsvg(mapdata) }}{% endcall %}
+  {% call panel(t('dash.ai'), '✦', ('/assistant', t('dash.ai_ask'))) %}
+    <ul class="notes">{% for key, vars, kind in notes %}<li class="{{ kind }}">{{ t(key, **vars) }}</li>{% endfor %}</ul>
+    <p class="muted small">{{ t('dash.ai_rule_based') }}</p>
+  {% endcall %}
+</div>
+
+<div class="grid g3">
+  {% call panel(t('brief.questions'), '?', None, 'span2') %}
+    <ol class="questions">
+      {% for x in questions %}<li><a href="{{ x.href }}"><b>{{ x.q }}</b><span>{{ x.a }}</span></a></li>{% endfor %}
+    </ol>
+  {% endcall %}
+  <div class="stack">
+    {% call panel(t('brief.forecast'), '◔', ('/assistant', t('dash.ai_ask')), 'anchor') %}
+      <div id="forecast"></div>
+      <ul class="notes">{% for kind, text in soon %}<li class="{{ kind }}">{{ text }}</li>{% endfor %}</ul>
+    {% endcall %}
+  </div>
+</div>
+
+<div class="grid g3">
+  {% call panel(t('dash.feed'), '⚠', ('/incidents', t('common.view_all')), 'span2') %}
+    <table class="rows">
+      {% for i in feed %}
+      <tr data-href="/incidents/{{ i.incident_code }}">
+        <td class="mono">{{ i.incident_code }}</td>
+        <td><a href="/incidents/{{ i.incident_code }}">{{ i.title }}</a><small>{{ i.reporting_org }} · {{ i.region }}{% if i.is_simulated %} · {{ t('sim.label') }}{% endif %}</small></td>
+        <td>{{ sev(i.severity) }}</td><td>{{ stat(i.status) }}</td>
+        <td class="end">{{ riskvalue(i) }}</td>
+        <td class="muted">{{ i.assigned_team or t('common.unassigned') }}</td>
+      </tr>
+      {% else %}<tr><td class="muted">{{ t('inc.no_incidents') }}</td></tr>{% endfor %}
+    </table>
+  {% endcall %}
+  <div class="stack">
+    {% call panel(t('dash.decisions'), '⚖', ('/assistant', t('common.view_all'))) %}
+      {% for r in pending %}<div class="line"><b>{{ r.title }}</b><small>{{ t('ai.confidence') }} {{ r.confidence|int }}%</small></div>
+      {% else %}<p class="muted">{{ t('dash.no_decisions') }}</p>{% endfor %}
+    {% endcall %}
+    {% call panel(t('dash.resources'), '▦', ('/resources', t('common.view_all'))) %}
+      {% for s in ['available', 'assigned', 'en_route', 'operational', 'unavailable'] %}
+      {% set n = p.resources|selectattr('status', 'equalto', s)|list|length %}
+      <div class="meter"><span>{{ t('resstat.' ~ s) }}</span>{{ bar(n / (p.resources|length or 1) * 100, s) }}<b>{{ n }}</b></div>
+      {% endfor %}
+    {% endcall %}
+  </div>
+</div>
+
+<div class="grid g3">
+  {% call panel(t('dash.tasks'), '☑', ('/tasks', t('common.view_all'))) %}
+    {% for x in urgent %}<div class="line"><a href="/tasks/{{ x.id }}">{{ x.title }}</a><small>{{ x.incident_code }} · {{ t('taskstat.' ~ x.status) }} · {{ x.assigned_team or t('common.unassigned') }}</small>{{ bar(x.completion) }}</div>
+    {% else %}<p class="muted">{{ t('dash.no_tasks') }}</p>{% endfor %}
+  {% endcall %}
+  {% call panel(t('dash.timeline'), '◷', ('/timeline', t('common.view_all'))) %}
+    {% for e in p.timeline[:7] %}<div class="line ev {{ e.severity }}"><b>{{ e.title }}</b><small>{{ clock(e.occurred_at) }} · {{ e.actor }}</small></div>{% endfor %}
+  {% endcall %}
+  {% call panel(t('brief.continuity'), '⌁') %}
+    <div id="continuity"></div>
+    {% for c in keep %}{% set s = c.service %}
+    <div class="line svc"><span class="rank">{{ loop.index }}</span><span class="dotlabel st-{{ s.status }}">{{ s.name_he if lang == 'he' and s.name_he else s.name }}</span>
+      {% if s.code in expected %}<span class="badge high">{{ t('brief.expected') }}</span>{% endif %}
+      <small>{{ t('svcstat.' ~ s.status) }} · {{ t('brief.crit') }} {{ s.criticality|int if s.criticality is not none else '—' }} · {{ c.dependents|length }} {{ t('brief.dependents') }}{% if c.incidents %} · {{ c.incidents|join(', ') }}{% endif %}</small>
+    </div>
+    {% endfor %}
+  {% endcall %}
+</div>
+
+{% call panel(t('dash.relations'), '⋈', ('/correlation', t('common.view_all'))) %}
+  <div class="rels">
+  {% for r in p.relationships if r.verification != 'rejected' %}{% if loop.index <= 6 %}
+    <div class="rel {{ r.verification }}"><b>{{ r.source_incident_id }} ↔ {{ r.target_incident_id }}</b>
+      <span>{{ r.confidence|int }}% · {{ t('relstat.' ~ r.verification) }}</span><small>{{ r.evidence }}</small></div>
+  {% endif %}{% else %}<p class="muted">{{ t('corr.none') }}</p>{% endfor %}
+  </div>
+{% endcall %}
+{% endblock %}

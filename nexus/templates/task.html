@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, bar with context %}
+{% block title %}{{ task.task_code if task else t('task.new') }}{% endblock %}
+{% block pulse %}0{% endblock %}
+{% block content %}
+{% set status = want if task and want in statuses else (task.status if task else 'new') %}
+<div class="heading">
+  <div><p class="mono">{{ task.task_code if task }}</p><h1>{{ task.title if task else t('task.new') }}</h1></div>
+  <a class="btn" href="/tasks">← {{ t('task.title') }}</a>
+</div>
+
+<div class="grid aside">
+<form method="post" class="card body form cols" {% if task and not can('edit') %}inert{% endif %}>
+  {{ token() }}
+  <label class="wide">{{ t('common.name') }} *<input name="title" value="{{ task.title if task }}" required maxlength="300"></label>
+  <label class="wide">{{ t('common.description') }}<textarea name="description" rows="3">{{ task.description if task }}</textarea></label>
+  <label>{{ t('nav.incidents') }}<select name="incident_code"><option value="">—</option>
+    {% for i in p.incidents %}<option value="{{ i.incident_code }}" {{ 'selected' if (task.incident_code if task else preset) == i.incident_code }}>{{ i.incident_code }} · {{ i.title|truncate(40) }}</option>{% endfor %}</select></label>
+  <label>{{ t('common.priority') }}<select name="priority">{% for s in SEVERITIES %}<option value="{{ s }}" {{ 'selected' if (task.priority if task else 'high') == s }}>{{ t('sev.' ~ s) }}</option>{% endfor %}</select></label>
+  <label>{{ t('common.status') }}<select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ t('taskstat.' ~ s) }}</option>{% endfor %}</select></label>
+  <label>{{ t('common.due') }}<input type="datetime-local" name="due_at" value="{{ task.due_at[:16] if task and task.due_at }}"></label>
+  <label>{{ t('common.organization') }}<input name="assigned_org" value="{{ task.assigned_org if task }}" list="orgs"></label>
+  <datalist id="orgs">{% for o in p.organizations %}<option value="{{ o.name }}">{% endfor %}</datalist>
+  <label>{{ t('task.assignee') }}<select name="assigned_team" {{ 'disabled' if not can('assign') }}><option value="">{{ t('common.unassigned') }}</option>
+    {% for u in p.resources %}<option value="{{ u.name }}" {{ 'selected' if task and task.assigned_team == u.name }}>{{ u.name }} · {{ t('resstat.' ~ u.status) }}</option>{% endfor %}</select>
+    {% if not can('assign') %}<input type="hidden" name="assigned_team" value="{{ task.assigned_team if task }}">{% endif %}</label>
+  {% if cap %}<p class="small muted">{{ t('task.workload') }} {{ load }} / {{ t('task.capacity') }} {{ cap|int }}</p>{% endif %}
+  <label>{{ t('common.progress') }} %<input type="number" min="0" max="100" name="completion" value="{{ task.completion|int if task else 0 }}"></label>
+  <label class="wide">{{ t('task.override_note') }}<input name="assignment_note" value="{{ task.assignment_note if task }}"></label>
+  <label class="wide {{ 'hot' if status == 'blocked' }}">{{ t('task.blocker') }}<input name="blocker" value="{{ task.blocker if task }}"></label>
+  <label class="wide {{ 'hot' if status == 'completed' }}">{{ t('task.outcome') }}<textarea name="outcome" rows="2">{{ task.outcome if task and task.status == 'completed' }}</textarea></label>
+  <label class="wide {{ 'hot' if status == 'canceled' }}">{{ t('task.cancel_reason') }}<input name="cancel_reason" value="{{ task.cancel_reason if task and task.status == 'canceled' }}"></label>
+  {% if can('edit') or not task %}<div class="wide"><button class="btn primary">{{ t('common.save') }}</button></div>{% endif %}
+</form>
+
+{% if task %}
+<section class="card"><header><h2>{{ t('inc.activity') }}</h2></header><div class="body">
+  {{ bar(task.completion) }}
+  {% if task.outcome and task.status == 'completed' %}<p class="okay">{{ task.outcome }}</p>{% endif %}
+  <ul class="small">{% for h in (task.status_history or [])|reverse %}<li>{{ h }}</li>{% endfor %}</ul>
+</div></section>
+{% endif %}
+</div>
+{% endblock %}

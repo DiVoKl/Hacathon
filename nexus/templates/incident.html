@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "parts.html" import sev, stat, bar, token, panel with context %}
+{% block title %}{{ i.incident_code }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div>
+    <p class="mono">{{ i.incident_code }} · {{ t('cat.' ~ i.category) }}{% if i.is_simulated %} · <span class="tag">{{ t('sim.label') }}</span>{% endif %}</p>
+    <h1>{{ i.title_he if lang == 'he' and i.title_he else i.title }}</h1>
+    <p>{{ sev(i.severity) }} {{ stat(i.status) }} <span class="badge plain">{{ t('conf.' ~ i.confidence) }}</span></p>
+  </div>
+  <div class="chips">
+    <a class="btn" href="/incidents">← {{ t('nav.incidents') }}</a>
+    {% if can('edit') %}<a class="btn" href="/incidents/{{ i.incident_code }}/edit">{{ t('common.edit') }}</a>{% endif %}
+    {% if can('create') %}<a class="btn" href="/tasks/new?incident={{ i.incident_code }}">+ {{ t('task.new') }}</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid g3">
+  <div class="span2 stack">
+    {% call panel(t('inc.risk_explain'), '◎') %}
+      <div class="score">
+        <b class="risk big {{ tone(e.score) }}">{{ e.score }}</b>
+        <div>
+          {% if e.overridden %}<p><b>{{ t('risk.override') }}</b>: {{ e.score }} · {{ t('risk.calculated') }}: {{ e.calculated if e.calculated is not none else '—' }}<br><small>{{ i.override_reason }}</small></p>{% endif %}
+          {% if r.provisional %}<p class="warn">{{ t('risk.provisional') }}: {{ r.missing|join(', ') }}</p>{% endif %}
+          {% if r.danger %}<p class="alert">{{ t('risk.danger') }}</p>{% endif %}
+          {% if e.stored is not none and e.calculated is not none and e.stored != e.calculated and not e.overridden %}<p class="muted small">{{ t('risk.legacy') }}</p>{% endif %}
+        </div>
+      </div>
+      {% for b in r.breakdown %}
+      <div class="meter"><span>{{ b.key|replace('_', ' ') }} · {{ (b.weight * 100)|int }}%</span>{{ bar(b.raw if b.known else 0, '' if b.known else 'off') }}<b>{{ b.raw|int if b.known else '?' }}</b></div>
+      {% endfor %}
+      <p class="muted small mono">{{ r.explanation }}</p>
+      {% if i.risk_history %}<details><summary class="muted small">{{ t('inc.activity') }} ({{ i.risk_history|length }})</summary><ul class="small">{% for h in i.risk_history|reverse %}<li>{{ h }}</li>{% endfor %}</ul></details>{% endif %}
+    {% endcall %}
+
+    {% call panel(t('common.details'), '▤') %}
+      <p>{{ i.description }}</p>
+      <dl class="facts">
+        <dt>{{ t('inc.reporting_org') }}</dt><dd>{{ i.reporting_org or '—' }}</dd>
+        <dt>{{ t('inc.source') }}</dt><dd>{{ i.source_type }}</dd>
+        <dt>{{ t('common.location') }}</dt><dd>{{ i.location_name or '—' }}</dd>
+        <dt>{{ t('common.region') }}</dt><dd>{{ i.region or '—' }}</dd>
+        <dt>{{ t('inc.services') }}</dt><dd>{{ services|join(', ') or '—' }}</dd>
+        <dt>{{ t('inc.infra') }}</dt><dd>{{ assets|join(', ') or '—' }}</dd>
+        <dt>{{ t('inc.population') }}</dt><dd>{{ '{:,}'.format((i.population_affected or 0)|int) }}</dd>
+        <dt>{{ t('inc.eta') }}</dt><dd>{{ i.estimated_resolution or '—' }}</dd>
+        <dt>{{ t('common.detected') }}</dt><dd>{{ stamp(i.detected_at) }} ({{ ago(i.detected_at) }})</dd>
+        <dt>{{ t('inc.assigned') }}</dt><dd>{{ i.assigned_team or t('common.unassigned') }}</dd>
+      </dl>
+    {% endcall %}
+
+    {% call panel(t('inc.related'), '⋈') %}
+      {% for rel in related %}
+      {% set other = rel.target_incident_id if rel.source_incident_id == i.incident_code else rel.source_incident_id %}
+      <div class="rel {{ rel.verification }}"><b><a href="/incidents/{{ other }}">{{ other }}</a></b><span>{{ rel.confidence|int }}% · {{ t('relstat.' ~ rel.verification) }}</span><small>{{ rel.evidence }}</small></div>
+      {% else %}<p class="muted">{{ t('corr.none') }}</p>{% endfor %}
+    {% endcall %}
+
+    {% call panel(t('inc.activity'), '◷') %}
+      {% for ev in history %}<div class="line ev {{ ev.severity }}"><b>{{ ev.title }}</b><small>{{ stamp(ev.occurred_at) }} · {{ ev.actor }}</small></div>
+      {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+    {% endcall %}
+  </div>
+
+  <div class="stack">
+    {% if can('edit') %}
+    {% call panel(t('common.actions'), '⚙') %}
+      <form method="post" action="/incidents/{{ i.incident_code }}/act" class="form">
+        {{ token() }}
+        <label>{{ t('common.status') }}<select name="status">{% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if s == i.status }}>{{ t('stat.' ~ s) }}</option>{% endfor %}</select></label>
+        <label>{{ t('inc.assigned') }}<input name="assigned_team" value="{{ i.assigned_team }}" list="units" {{ 'readonly' if not can('assign') }}></label>
+        <datalist id="units">{% for u in p.resources %}<option value="{{ u.name }}">{% endfor %}</datalist>
+        {% if can('approve') %}
+        <label>{{ t('inc.override') }} (0-100)<input type="number" name="priority_override" min="0" max="100" value="{{ i.priority_override|int if i.priority_override is not none }}"></label>
+        <label>{{ t('inc.override_reason') }}<textarea name="override_reason" rows="2">{{ i.override_reason }}</textarea></label>
+        {% else %}<input type="hidden" name="priority_override" value="{{ i.priority_override|int if i.priority_override is not none }}">{% endif %}
+        <button class="btn primary">{{ t('common.save') }}</button>
+      </form>
+      {% if i.status != 'resolved' %}
+      <form method="post" action="/incidents/{{ i.incident_code }}/resolve" data-confirm="{{ t('stat.resolved') }}?">{{ token() }}<button class="btn ok wide">✓ {{ t('stat.resolved') }}</button></form>
+      {% endif %}
+      {% if suited %}<p class="small">{{ t('res.recommend') }}: {{ suited|map(attribute='name')|join(' · ') }}</p>{% endif %}
+    {% endcall %}
+    {% endif %}
+
+    {% if i.is_simulated or (i.recovery_status and i.recovery_status != 'idle') %}
+    {% call panel(t('recovery.title'), '↻') %}
+      {% if i.recovery_status in ('active', 'paused') %}
+        <div class="live" data-started="{{ i.recovery_started_at }}" data-acc="{{ i.recovery_accumulated_ms or 0 }}" data-len="{{ (i.recovery_duration_seconds or 60) * 1000 }}" data-running="{{ 1 if recovery.running else 0 }}">
+          {{ bar(recovery.percent, 'ok') }}<p><b class="pct">{{ recovery.percent }}%</b> · {{ t('recovery.remaining') }} <b class="left">{{ clockfmt(recovery.remaining) }}</b></p>
+        </div>
+        {% if i.recovery_status == 'paused' %}<p class="warn">{{ t('recovery.paused') }}</p>{% endif %}
+      {% elif i.recovery_status == 'resolved' %}<p class="okay">{{ t('recovery.resolved') }} · {{ i.recovery_report_code }}</p>
+      {% elif i.recovery_status == 'awaiting_verification' %}<p class="warn">{{ t('recovery.awaiting_hint') }}</p>
+      {% elif reason %}<p class="muted">{{ t(reason) }}</p>{% endif %}
+    {% endcall %}
+    {% endif %}
+
+    {% call panel(t('inc.reports'), '✉') %}
+      {% for s in sources %}<div class="line"><b class="mono">{{ s.report_code }}</b> {{ s.reporting_org }}<small>{{ s.claim }}</small>{% if s.conflicts_with %}<small class="warn">⚠ {{ t('report.conflicts') }}: {{ s.conflicts_with }}</small>{% endif %}</div>
+      {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
+      {% if i.confidence == 'unverified' %}<p class="warn small">{{ t('inc.conflicting') }}</p>{% endif %}
+      {% if can('create') %}
+      <form method="post" action="/incidents/{{ i.incident_code }}/report" class="form">{{ token() }}
+        <input name="reporting_org" placeholder="{{ t('inc.report_org') }}">
+        <textarea name="claim" rows="2" placeholder="{{ t('inc.report_claim') }}" required></textarea>
+        <button class="btn">{{ t('inc.add_report') }}</button>
+      </form>
+      {% endif %}
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

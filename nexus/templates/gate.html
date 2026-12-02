@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "parts.html" import token with context %}
+{% block bodyclass %}gate{% endblock %}
+{% block pulse %}0{% endblock %}
+{% block shell %}
+<div class="gatebox">
+  <div class="brand"><span class="logo">N</span><span><b>NEXUS</b><small>{{ t('app.subtitle') }}</small></span></div>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for kind, text in messages %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}{% endwith %}
+  {% if error %}<div class="flash error">{{ t(error) }}</div>{% endif %}
+  {% block gate %}{% endblock %}
+  <form method="post" action="/language" class="center">{{ token() }}<button class="link">{{ 'English' if lang == 'he' else 'עברית' }}</button></form>
+</div>
+{% endblock %}

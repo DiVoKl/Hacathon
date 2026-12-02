@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "parts.html" import token with context %}
+{% block title %}{{ t('set.title') }}{% endblock %}
+{% block pulse %}0{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>{{ t('set.title') }}</h1><p>{{ t('set.subtitle') }}</p></div></div>
+
+<div class="grid g2">
+  <section class="card"><header><h2>{{ t('set.profile') }}</h2></header><div class="body">
+    <dl class="facts">
+      <dt>{{ t('auth.name') }}</dt><dd>{{ me.name or '—' }}</dd>
+      <dt>{{ t('auth.identity') }}</dt><dd>{{ me.email }}</dd>
+      <dt>{{ t('set.ops_role') }}</dt><dd>{{ t('role.' ~ me.opsrole) }}</dd>
+      <dt>{{ t('common.type') }}</dt><dd>{{ t('auth.admin') if me.role == 'admin' else t('auth.user') }}</dd>
+    </dl>
+    {% if me.role != 'admin' %}<p class="muted small">{{ t('auth.roleadmin') }}</p>{% endif %}
+    <div class="row">
+      <span>{{ t('set.language') }}</span><form method="post" action="/language">{{ token() }}<button class="pill">{{ 'English' if lang == 'he' else 'עברית' }}</button></form>
+      <span>{{ t('set.appearance') }}</span><form method="post" action="/theme">{{ token() }}<button class="pill">{{ '☀' if theme == 'dark' else '☾' }}</button></form>
+    </div>
+  </div></section>
+
+  <section class="card" id="security"><header><h2>{{ t('auth.security') }}</h2></header><div class="body stack">
+    <div>
+      <h3>{{ t('auth.mfa') }}</h3>
+      {% if me.totp %}
+        <p class="okay">{{ t('auth.mfaon') }}</p>
+        <form method="post" action="/account/mfa" class="form">{{ token() }}<input type="hidden" name="action" value="disable">
+          <input type="password" name="password" placeholder="{{ t('auth.password') }}" autocomplete="current-password" required>
+          <input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ t('auth.code') }}" required>
+          <button class="btn">{{ t('auth.disable') }}</button></form>
+      {% elif secret %}
+        <p>{{ t('auth.secret') }}:</p>
+        <p class="secret mono">{{ secret }}</p>
+        <p class="muted small mono cut">{{ uri }}</p>
+        <form method="post" action="/account/mfa" class="row">{{ token() }}<input type="hidden" name="action" value="confirm">
+          <input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required><button class="btn primary">{{ t('auth.enable') }}</button></form>
+        <form method="post" action="/account/mfa">{{ token() }}<input type="hidden" name="action" value="cancel"><button class="link">{{ t('common.cancel') }}</button></form>
+      {% else %}
+        <p class="muted">{{ t('auth.mfaoff') }}</p>
+        <form method="post" action="/account/mfa">{{ token() }}<input type="hidden" name="action" value="start"><button class="btn primary">{{ t('auth.enable') }}</button></form>
+      {% endif %}
+    </div>
+    <form method="post" action="/account/password" class="form">{{ token() }}
+      <h3>{{ t('auth.change') }}</h3>
+      <input type="password" name="current" placeholder="{{ t('auth.current') }}" autocomplete="current-password" required>
+      <input type="password" name="password" placeholder="{{ t('auth.newpass') }}" autocomplete="new-password" minlength="10" required>
+      <input type="password" name="confirm" placeholder="{{ t('auth.confirm') }}" autocomplete="new-password" minlength="10" required>
+      <button class="btn">{{ t('auth.change') }}</button>
+    </form>
+  </div></section>
+
+  {% if can('admin') %}
+  <section class="card" id="users"><header><h2>{{ t('auth.users') }}</h2></header><div class="body">
+    <table class="table">
+      {% for u in users %}
+      <tr>
+        <td><b>{{ u.label }}</b><small>{{ u.email }}{% if u.totp %} · 2FA{% endif %}</small></td>
+        <td>
+          {% if u.id == me.id %}{{ t('role.' ~ u.opsrole) }} · {{ t('auth.admin') if u.role == 'admin' else t('auth.user') }}
+          {% else %}
+          <form method="post" action="/admin/users/{{ u.id }}" class="row">{{ token() }}
+            <select name="opsrole">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == u.opsrole }}>{{ t('role.' ~ r) }}</option>{% endfor %}</select>
+            <select name="role"><option value="user" {{ 'selected' if u.role == 'user' }}>{{ t('auth.user') }}</option><option value="admin" {{ 'selected' if u.role == 'admin' }}>{{ t('auth.admin') }}</option></select>
+            <select name="active"><option value="1" {{ 'selected' if u.active }}>{{ t('auth.active') }}</option><option value="0" {{ 'selected' if not u.active }}>{{ t('auth.disabled') }}</option></select>
+            <button class="btn">{{ t('common.save') }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div></section>
+
+  <section class="card"><header><h2>{{ t('set.data') }}</h2></header><div class="body">
+    <p>{{ t('set.seed_desc') }}</p>
+    {% if empty %}
+    <form method="post" action="/settings/seed">{{ token() }}<button class="btn primary">{{ t('set.seed') }}</button></form>
+    {% else %}<p class="muted small">{{ t('common.total') }}: {{ livecount }} {{ t('top.active')|lower }}</p>
+    <form method="post" action="/settings/seed" data-confirm="{{ t('set.reloadconfirm') }}">{{ token() }}<input type="hidden" name="reload" value="1"><button class="btn">↺ {{ t('set.reload') }}</button></form>{% endif %}
+  </div></section>
+
+  <section class="card"><header><h2>{{ t('set.ingest') }}</h2></header><div class="body">
+    <p class="small">{{ t('set.ingesthint') }}</p>
+    <details><summary class="link">{{ t('set.showtoken') }}</summary><p class="secret mono">{{ ingest }}</p></details>
+    <pre class="code">POST /api/reports
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{"reporting_org": "Cellular operator NOC", "source_category": "communications",
+ "claim": "Packet loss above 60% on the Dan core", "severity_reported": "high",
+ "incident_code": "INC-2026-0141", "occurred_at": "2026-12-02T10:20:00Z"}</pre>
+  </div></section>
+  {% endif %}
+</div>
+{% endblock %}

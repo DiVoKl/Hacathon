@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf() }}">
+  <title>{% block title %}NEXUS{% endblock %} — NEXUS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}" data-pulse="{% block pulse %}6000{% endblock %}">
+{% block shell %}
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="brand" href="/">
+      <span class="logo">N</span>
+      <span><b>NEXUS</b><small>{{ t('app.subtitle') }}</small></span>
+    </a>
+    <nav>
+      {% for href, key, icon in nav %}
+      <a href="{{ href }}" class="{{ 'on' if (path == href or (href != '/' and path.startswith(href))) }}">
+        <i>{{ icon }}</i><span>{{ t(key) }}</span>
+        {% if href == '/incidents' and livecount %}<em>{{ livecount }}</em>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="who">
+      <b>{{ me.label }}</b>
+      <small>{{ t('role.' ~ me.opsrole) }}{% if me.role == 'admin' %} · {{ t('auth.admin') }}{% endif %}</small>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <button class="icon menu" data-toggle="side" aria-label="{{ t('top.menu') }}">☰</button>
+      {% set level = 'critical' if critcount >= 2 else 'high' if critcount == 1 else 'ok' %}
+      <span class="status {{ level }}"><i></i>{{ t('crisis.critical') if level == 'critical' else t('crisis.elevated') if level == 'high' else t('crisis.normal') }}</span>
+      <span class="count">{{ t('top.active') }} <b>{{ livecount }}</b></span>
+      <span class="count crit">{{ t('top.critical') }} <b>{{ critcount }}</b></span>
+      <span class="grow"></span>
+      <details class="drop">
+        <summary class="icon" aria-label="{{ t('top.notifications') }}">🔔{% if unread %}<em>{{ unread }}</em>{% endif %}</summary>
+        <div class="panel list">
+          <div class="head"><b>{{ t('top.notifications') }}</b>
+            {% if unread %}<form method="post" action="/notices/read"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link">{{ t('top.mark_read') }}</button></form>{% endif %}
+          </div>
+          {% for n in notices %}
+          <div class="note {{ n.severity }}"><b>{{ n.title }}</b><p>{{ n.message }}</p><small>{{ ago(n.created_at) }}{% if n.is_simulated %} · {{ t('sim.label') }}{% endif %}</small></div>
+          {% else %}<p class="muted pad">{{ t('top.no_notifications') }}</p>{% endfor %}
+        </div>
+      </details>
+      <form method="post" action="/language"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="pill">{{ 'EN' if lang == 'he' else 'עב' }}</button></form>
+      <form method="post" action="/theme"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="icon" aria-label="{{ t('top.theme') }}">{{ '☀' if theme == 'dark' else '☾' }}</button></form>
+      <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="pill">{{ t('top.sign_out') }}</button></form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flashes">{% for kind, text in messages %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+
+    <main class="page">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,1973 @@
+{
+ "base": "2026-01-01T12:00:00.000Z",
+ "assets": [
+  {
+   "id": "ast_cellcore_tlv",
+   "name": "Cellular core site — Tel Aviv",
+   "type": "communications",
+   "region": "Dan",
+   "lat": 32.08,
+   "lng": 34.78,
+   "service_id": "svc_emergency_comm",
+   "status": "degraded"
+  },
+  {
+   "id": "ast_fiber_north",
+   "name": "Northern fiber exchange",
+   "type": "communications",
+   "region": "North",
+   "lat": 32.7,
+   "lng": 35.3,
+   "service_id": "svc_internet",
+   "status": "degraded"
+  },
+  {
+   "id": "ast_substation_tlv",
+   "name": "Hashalom substation",
+   "type": "power",
+   "region": "Dan",
+   "lat": 32.02,
+   "lng": 34.9,
+   "service_id": "svc_electric",
+   "status": "at_risk"
+  },
+  {
+   "id": "ast_sheba_dc",
+   "name": "Sheba medical data center",
+   "type": "medical",
+   "region": "Center",
+   "lat": 32.045,
+   "lng": 34.844,
+   "service_id": "svc_hospital_is",
+   "status": "degraded"
+  },
+  {
+   "id": "ast_dispatch_jlm",
+   "name": "National dispatch center — Jerusalem",
+   "type": "dispatch",
+   "region": "Jerusalem",
+   "lat": 31.78,
+   "lng": 35.22,
+   "service_id": "svc_dispatch",
+   "status": "degraded"
+  },
+  {
+   "id": "ast_water_sharon",
+   "name": "Sharon pumping station",
+   "type": "water",
+   "region": "Sharon",
+   "lat": 32.18,
+   "lng": 34.87,
+   "service_id": "svc_water",
+   "status": "degraded"
+  },
+  {
+   "id": "ast_muninet_tlv",
+   "name": "Municipal fiber ring",
+   "type": "communications",
+   "region": "Dan",
+   "lat": 32.07,
+   "lng": 34.77,
+   "service_id": "svc_municipal",
+   "status": "operational"
+  },
+  {
+   "id": "ast_rambam",
+   "name": "Rambam medical center",
+   "type": "medical",
+   "region": "North",
+   "lat": 32.83,
+   "lng": 34.98,
+   "service_id": "svc_hospital_is",
+   "status": "operational"
+  },
+  {
+   "id": "ast_ayalon_signals",
+   "name": "Ayalon signaling system",
+   "type": "transport",
+   "region": "Dan",
+   "lat": 32.06,
+   "lng": 34.79,
+   "service_id": "svc_transport",
+   "status": "at_risk"
+  },
+  {
+   "id": "ast_haifa_grid",
+   "name": "Haifa distribution grid",
+   "type": "power",
+   "region": "North",
+   "lat": 32.79,
+   "lng": 34.99,
+   "service_id": "svc_electric",
+   "status": "operational"
+  }
+ ],
+ "decisions": [
+  {
+   "decision": "approved",
+   "rationale": "Verification is cheap and removes a major uncertainty.",
+   "decided_by": "Crisis Commander",
+   "decided_at": "2026-01-01T11:45:00.000Z",
+   "recommendation_title": "Confirm or reject the physical-security / grid correlation"
+  },
+  {
+   "decision": "modified",
+   "rationale": "Approve containment but keep Bravo on standby for the hospital.",
+   "decided_by": "Crisis Commander",
+   "decided_at": "2026-01-01T11:32:00.000Z",
+   "recommendation_title": "Split cyber resources between telecom core and hospital network"
+  }
+ ],
+ "dependencies": [
+  {
+   "service_id": "svc_dispatch",
+   "depends_on_service_id": "svc_emergency_comm",
+   "dependency_type": "hard",
+   "strength": 95
+  },
+  {
+   "service_id": "svc_dispatch",
+   "depends_on_service_id": "svc_internet",
+   "dependency_type": "hard",
+   "strength": 85
+  },
+  {
+   "service_id": "svc_hospital_is",
+   "depends_on_service_id": "svc_internet",
+   "dependency_type": "hard",
+   "strength": 90
+  },
+  {
+   "service_id": "svc_hospital_is",
+   "depends_on_service_id": "svc_electric",
+   "dependency_type": "hard",
+   "strength": 95
+  },
+  {
+   "service_id": "svc_municipal",
+   "depends_on_service_id": "svc_internet",
+   "dependency_type": "soft",
+   "strength": 60
+  },
+  {
+   "service_id": "svc_emergency_comm",
+   "depends_on_service_id": "svc_electric",
+   "dependency_type": "hard",
+   "strength": 90
+  },
+  {
+   "service_id": "svc_internet",
+   "depends_on_service_id": "svc_electric",
+   "dependency_type": "hard",
+   "strength": 90
+  },
+  {
+   "service_id": "svc_transport",
+   "depends_on_service_id": "svc_electric",
+   "dependency_type": "soft",
+   "strength": 55
+  },
+  {
+   "service_id": "svc_water",
+   "depends_on_service_id": "svc_electric",
+   "dependency_type": "hard",
+   "strength": 85
+  }
+ ],
+ "incidents": [
+  {
+   "incident_code": "INC-2026-0141",
+   "title": "Cyber intrusion at national telecom core",
+   "title_he": "חדירה סייברית בליבת תקשורת לאומית",
+   "description": "SOC reports lateral movement inside the cellular core network of a national operator. Two core routers show unauthorized configuration changes. Traffic engineering rules were altered at 10:12.",
+   "category": "cyber",
+   "reporting_org": "CERT-IL / National SOC",
+   "source_type": "soc",
+   "detected_at": "2026-01-01T11:22:00.000Z",
+   "location_name": "Tel Aviv — cellular core site",
+   "region": "Dan",
+   "lat": 32.08,
+   "lng": 34.78,
+   "affected_services": [
+    "svc_emergency_comm",
+    "svc_internet"
+   ],
+   "affected_infrastructure": [
+    "ast_cellcore_tlv"
+   ],
+   "severity": "critical",
+   "impact_level": 92,
+   "urgency": 95,
+   "population_affected": 480000,
+   "infrastructure_dependency": 90,
+   "escalation_probability": 85,
+   "cascade_potential": 95,
+   "confidence": "confirmed",
+   "status": "responding",
+   "assigned_team": "Cyber IR Team Alpha",
+   "required_capabilities": [
+    "cyber_response",
+    "network_engineering"
+   ],
+   "estimated_resolution": "4-6 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0142",
+   "title": "Cellular and landline outages across Dan region",
+   "title_he": "השבתות סלולר וקווי בזק באזור דן",
+   "description": "Municipality reports wide-scale loss of cellular service and municipal landlines in central Tel Aviv. 14 municipal facilities lost connectivity; 101 call routing intermittently failing.",
+   "category": "communications",
+   "reporting_org": "Tel Aviv Municipality",
+   "source_type": "municipality",
+   "detected_at": "2026-01-01T11:29:00.000Z",
+   "location_name": "Tel Aviv — city center",
+   "region": "Dan",
+   "lat": 32.05,
+   "lng": 34.75,
+   "affected_services": [
+    "svc_emergency_comm",
+    "svc_municipal"
+   ],
+   "affected_infrastructure": [
+    "ast_cellcore_tlv",
+    "ast_muninet_tlv"
+   ],
+   "severity": "critical",
+   "impact_level": 88,
+   "urgency": 90,
+   "population_affected": 620000,
+   "infrastructure_dependency": 85,
+   "escalation_probability": 80,
+   "cascade_potential": 88,
+   "confidence": "corroborated",
+   "status": "confirmed",
+   "assigned_team": "Network Engineering Unit 1",
+   "required_capabilities": [
+    "telecom_field",
+    "network_engineering"
+   ],
+   "estimated_resolution": "2-3 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0143",
+   "title": "Emergency dispatch (101) call routing degraded",
+   "title_he": "פגיעה בניתוב שיחות מוקד 101",
+   "description": "Magen David Adom reports that approximately 40% of incoming emergency calls are not reaching dispatchers. Failover to backup routing is partially active.",
+   "category": "infrastructure",
+   "reporting_org": "Magen David Adom",
+   "source_type": "manual",
+   "detected_at": "2026-01-01T11:34:00.000Z",
+   "location_name": "Jerusalem — national dispatch center",
+   "region": "Jerusalem",
+   "lat": 31.78,
+   "lng": 35.22,
+   "affected_services": [
+    "svc_dispatch",
+    "svc_emergency_comm"
+   ],
+   "affected_infrastructure": [
+    "ast_dispatch_jlm"
+   ],
+   "severity": "critical",
+   "impact_level": 95,
+   "urgency": 98,
+   "population_affected": 1000000,
+   "infrastructure_dependency": 95,
+   "escalation_probability": 88,
+   "cascade_potential": 92,
+   "confidence": "confirmed",
+   "status": "responding",
+   "assigned_team": "MDA Medical Response 3",
+   "required_capabilities": [
+    "network_engineering",
+    "telecom_field"
+   ],
+   "estimated_resolution": "1-2 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0144",
+   "title": "Hospital network abnormal load — Sheba Medical Center",
+   "title_he": "עומס חריג ברשת בית החולים שיבא",
+   "description": "Hospital IT reports abnormal inbound traffic against the patient records system. Clinical systems are degraded; admissions are being processed on paper.",
+   "category": "medical",
+   "reporting_org": "Sheba Medical Center",
+   "source_type": "hospital",
+   "detected_at": "2026-01-01T11:38:00.000Z",
+   "location_name": "Ramat Gan — Sheba Medical Center",
+   "region": "Center",
+   "lat": 32.045,
+   "lng": 34.844,
+   "affected_services": [
+    "svc_hospital_is",
+    "svc_internet"
+   ],
+   "affected_infrastructure": [
+    "ast_sheba_dc"
+   ],
+   "severity": "high",
+   "impact_level": 80,
+   "urgency": 85,
+   "population_affected": 180000,
+   "infrastructure_dependency": 80,
+   "escalation_probability": 70,
+   "cascade_potential": 75,
+   "confidence": "corroborated",
+   "status": "investigating",
+   "assigned_team": "Cyber IR Team Bravo",
+   "required_capabilities": [
+    "cyber_response",
+    "network_engineering"
+   ],
+   "estimated_resolution": "3-4 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0145",
+   "title": "Physical security incident — substation perimeter breach",
+   "title_he": "אירוע ביטחוני — פריצה למתחם תחנת משנה",
+   "description": "Field security reports two unauthorized individuals at the perimeter fence of the Hashalom substation. No damage observed yet; site access road blocked.",
+   "category": "security",
+   "reporting_org": "Home Front Command",
+   "source_type": "field_team",
+   "detected_at": "2026-01-01T11:42:00.000Z",
+   "location_name": "Tel Aviv — Hashalom substation",
+   "region": "Dan",
+   "lat": 32.02,
+   "lng": 34.9,
+   "affected_services": [
+    "svc_electric"
+   ],
+   "affected_infrastructure": [
+    "ast_substation_tlv"
+   ],
+   "severity": "high",
+   "impact_level": 70,
+   "urgency": 88,
+   "population_affected": 240000,
+   "infrastructure_dependency": 90,
+   "escalation_probability": 65,
+   "cascade_potential": 80,
+   "confidence": "unverified",
+   "status": "investigating",
+   "assigned_team": "Field Security Squad 7",
+   "required_capabilities": [
+    "security"
+   ],
+   "estimated_resolution": "1 hour",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0146",
+   "title": "Abnormal electrical load — Haifa distribution grid",
+   "title_he": "עומס חשמל חריג — רשת חיפה",
+   "description": "IEC control reports a 22% load spike on the Haifa distribution grid with two feeder anomalies. No outages yet; automatic load shedding prepared.",
+   "category": "utilities",
+   "reporting_org": "Israel Electric Corp",
+   "source_type": "sensor",
+   "detected_at": "2026-01-01T11:46:00.000Z",
+   "location_name": "Haifa",
+   "region": "North",
+   "lat": 32.79,
+   "lng": 34.99,
+   "affected_services": [
+    "svc_electric"
+   ],
+   "affected_infrastructure": [
+    "ast_haifa_grid"
+   ],
+   "severity": "medium",
+   "impact_level": 55,
+   "urgency": 50,
+   "population_affected": 290000,
+   "infrastructure_dependency": 75,
+   "escalation_probability": 45,
+   "cascade_potential": 60,
+   "confidence": "corroborated",
+   "status": "reported",
+   "assigned_team": "",
+   "required_capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "estimated_resolution": "2 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0147",
+   "title": "Water pumping station pressure loss — Sharon",
+   "title_he": "ירידת לחץ בתחנת שאיבה — השרון",
+   "description": "Mekorot reports pressure loss at the Sharon pumping station; supply to three municipalities reduced by 30%. Cause unknown — power quality suspected.",
+   "category": "utilities",
+   "reporting_org": "Mekorot Water",
+   "source_type": "sensor",
+   "detected_at": "2026-01-01T11:49:00.000Z",
+   "location_name": "Sharon region — pumping station",
+   "region": "Sharon",
+   "lat": 32.18,
+   "lng": 34.87,
+   "affected_services": [
+    "svc_water"
+   ],
+   "affected_infrastructure": [
+    "ast_water_sharon"
+   ],
+   "severity": "high",
+   "impact_level": 68,
+   "urgency": 72,
+   "population_affected": 210000,
+   "infrastructure_dependency": 85,
+   "escalation_probability": 55,
+   "cascade_potential": 65,
+   "confidence": "corroborated",
+   "status": "confirmed",
+   "assigned_team": "",
+   "required_capabilities": [
+    "infrastructure_repair",
+    "power"
+   ],
+   "estimated_resolution": "3 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0148",
+   "title": "Conflicting report — northern fiber exchange failure",
+   "title_he": "דיווח סותר — כשל במרכז סיבים בצפון",
+   "description": "Two sources disagree: the operator reports a physical fiber cut by construction; the regional SOC reports a possible targeted attack on the same exchange. Neither is verified.",
+   "category": "communications",
+   "reporting_org": "Northern regional SOC",
+   "source_type": "soc",
+   "detected_at": "2026-01-01T11:51:00.000Z",
+   "location_name": "Afula — fiber exchange",
+   "region": "North",
+   "lat": 32.6,
+   "lng": 35.29,
+   "affected_services": [
+    "svc_internet",
+    "svc_emergency_comm"
+   ],
+   "affected_infrastructure": [
+    "ast_fiber_north"
+   ],
+   "severity": "medium",
+   "impact_level": 60,
+   "urgency": 65,
+   "population_affected": 95000,
+   "infrastructure_dependency": 70,
+   "escalation_probability": 60,
+   "cascade_potential": 55,
+   "confidence": "unverified",
+   "status": "reported",
+   "assigned_team": "",
+   "required_capabilities": [
+    "telecom_field",
+    "cyber_response"
+   ],
+   "estimated_resolution": "unknown",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0149",
+   "title": "Transportation signaling fault — Ayalon corridor",
+   "title_he": "תקלת רמזורים — נתיבי איילון",
+   "description": "Municipal traffic control reports signaling failure at 6 intersections along the Ayalon corridor. Manual traffic direction in place.",
+   "category": "transport",
+   "reporting_org": "Tel Aviv Municipality",
+   "source_type": "municipality",
+   "detected_at": "2026-01-01T11:54:00.000Z",
+   "location_name": "Tel Aviv — Ayalon corridor",
+   "region": "Dan",
+   "lat": 32.06,
+   "lng": 34.79,
+   "affected_services": [
+    "svc_transport"
+   ],
+   "affected_infrastructure": [
+    "ast_ayalon_signals"
+   ],
+   "severity": "medium",
+   "impact_level": 45,
+   "urgency": 55,
+   "population_affected": 150000,
+   "infrastructure_dependency": 50,
+   "escalation_probability": 40,
+   "cascade_potential": 45,
+   "confidence": "corroborated",
+   "status": "reported",
+   "assigned_team": "",
+   "required_capabilities": [
+    "infrastructure_repair"
+   ],
+   "estimated_resolution": "2 hours",
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0150",
+   "title": "Municipal website DDoS mitigated",
+   "title_he": "מתקפת DDoS על אתר העירייה — טופלה",
+   "description": "Volumetric attack against the municipal website was absorbed by upstream scrubbing. Service restored at 09:40.",
+   "category": "cyber",
+   "reporting_org": "Tel Aviv Municipality",
+   "source_type": "soc",
+   "detected_at": "2026-01-01T09:00:00.000Z",
+   "location_name": "Tel Aviv",
+   "region": "Dan",
+   "lat": 32.08,
+   "lng": 34.78,
+   "affected_services": [
+    "svc_municipal"
+   ],
+   "affected_infrastructure": [],
+   "severity": "low",
+   "impact_level": 25,
+   "urgency": 30,
+   "population_affected": 40000,
+   "infrastructure_dependency": 20,
+   "escalation_probability": 10,
+   "cascade_potential": 15,
+   "confidence": "confirmed",
+   "status": "resolved",
+   "assigned_team": "Cyber IR Team Bravo",
+   "required_capabilities": [
+    "cyber_response"
+   ],
+   "estimated_resolution": "resolved",
+   "is_simulated": false
+  }
+ ],
+ "notifications": [
+  {
+   "title": "Dispatch routing below threshold",
+   "message": "40% of 101 calls are not reaching dispatchers.",
+   "severity": "critical",
+   "read": false
+  },
+  {
+   "title": "New correlation confirmed",
+   "message": "Core intrusion → regional outage relationship confirmed.",
+   "severity": "high",
+   "read": false
+  },
+  {
+   "title": "Unverified report needs owner",
+   "message": "INC-2026-0148 has no assigned team.",
+   "severity": "high",
+   "read": false
+  },
+  {
+   "title": "Resource conflict",
+   "message": "Two critical incidents require telecom field technicians.",
+   "severity": "medium",
+   "read": true
+  }
+ ],
+ "organizations": [
+  {
+   "name": "CERT-IL / National SOC",
+   "type": "cyber",
+   "region": "National",
+   "contact": "soc@cert.example"
+  },
+  {
+   "name": "Tel Aviv Municipality",
+   "type": "municipal",
+   "region": "Dan",
+   "contact": "ops@tlv.example"
+  },
+  {
+   "name": "Magen David Adom",
+   "type": "medical",
+   "region": "National",
+   "contact": "dispatch@mda.example"
+  },
+  {
+   "name": "Sheba Medical Center",
+   "type": "medical",
+   "region": "Center",
+   "contact": "it@sheba.example"
+  },
+  {
+   "name": "Israel Electric Corp",
+   "type": "utility",
+   "region": "National",
+   "contact": "grid@iec.example"
+  },
+  {
+   "name": "Mekorot Water",
+   "type": "utility",
+   "region": "Sharon",
+   "contact": "ops@mekorot.example"
+  },
+  {
+   "name": "Home Front Command",
+   "type": "security",
+   "region": "National",
+   "contact": "hfc@idf.example"
+  },
+  {
+   "name": "Bezeq field operations",
+   "type": "telecom",
+   "region": "North",
+   "contact": ""
+  },
+  {
+   "name": "Cellular operator NOC",
+   "type": "telecom",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Fiber backbone NOC",
+   "type": "telecom",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Haifa Municipality",
+   "type": "municipal",
+   "region": "Haifa",
+   "contact": ""
+  },
+  {
+   "name": "Jerusalem Municipality",
+   "type": "municipal",
+   "region": "Jerusalem",
+   "contact": ""
+  },
+  {
+   "name": "Ramat Gan Municipality",
+   "type": "municipal",
+   "region": "Center",
+   "contact": ""
+  },
+  {
+   "name": "Israel Police — Dan district",
+   "type": "security",
+   "region": "Dan",
+   "contact": ""
+  },
+  {
+   "name": "Fire and Rescue — Central",
+   "type": "emergency",
+   "region": "Center",
+   "contact": ""
+  },
+  {
+   "name": "Ministry of Health situation room",
+   "type": "medical",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Ichilov Medical Center",
+   "type": "medical",
+   "region": "Dan",
+   "contact": ""
+  },
+  {
+   "name": "Grid control center — North",
+   "type": "electricity",
+   "region": "North",
+   "contact": ""
+  },
+  {
+   "name": "Grid control center — Center",
+   "type": "electricity",
+   "region": "Center",
+   "contact": ""
+  },
+  {
+   "name": "Ayalon Highways traffic control",
+   "type": "transport",
+   "region": "Dan",
+   "contact": ""
+  },
+  {
+   "name": "Israel Railways operations",
+   "type": "transport",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Northern regional SOC",
+   "type": "cyber",
+   "region": "North",
+   "contact": ""
+  },
+  {
+   "name": "Healthcare CERT",
+   "type": "cyber",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Water utility — Sharon",
+   "type": "water",
+   "region": "Sharon",
+   "contact": ""
+  },
+  {
+   "name": "National Emergency Management Authority",
+   "type": "emergency",
+   "region": "National",
+   "contact": ""
+  }
+ ],
+ "recommendations": [
+  {
+   "title": "Restore emergency communications before root-cause investigation",
+   "action": "Deploy Telecom Field Technicians — Center and the Backup Satellite Comms Unit to restore dispatch connectivity, while Cyber IR Team Alpha continues containment in parallel.",
+   "reasoning": "Dispatch degradation is the highest immediate life-safety risk. Restoring transport restores two dependent services (dispatch and municipal) at once, while containment can proceed without full root-cause certainty.",
+   "incident_codes": [
+    "INC-2026-0143",
+    "INC-2026-0142",
+    "INC-2026-0141"
+   ],
+   "expected_benefit": "Emergency call handling restored within ~45 minutes; two dependent services recover together.",
+   "required_resources": "Telecom Field Technicians — Center, Backup Satellite Comms Unit",
+   "risks": "Containment may be slowed while the actor remains active in the core network.",
+   "confidence": 84,
+   "alternative": "Prioritize full containment first — safer forensically, but dispatch stays degraded for 2+ hours.",
+   "status": "pending",
+   "source": "rule_based"
+  },
+  {
+   "title": "Split cyber resources between telecom core and hospital network",
+   "action": "Assign Cyber IR Team Bravo to Sheba Medical Center to prevent the anomaly from becoming a clinical outage, while Alpha holds containment on the core network.",
+   "reasoning": "Hospital systems depend on the same internet transport that is already degraded. A simultaneous clinical outage would create a second life-safety event.",
+   "incident_codes": [
+    "INC-2026-0144",
+    "INC-2026-0141"
+   ],
+   "expected_benefit": "Prevents a second critical incident; keeps clinical services operational.",
+   "required_resources": "Cyber IR Team Bravo",
+   "risks": "Slower containment on the primary cyber incident.",
+   "confidence": 76,
+   "alternative": "Keep both cyber teams on the core network and place the hospital on downtime procedures.",
+   "status": "pending",
+   "source": "rule_based"
+  },
+  {
+   "title": "Confirm or reject the physical-security / grid correlation",
+   "action": "Send a joint security and IEC inspection team to the Hashalom substation to verify whether the perimeter breach is linked to the abnormal grid load.",
+   "reasoning": "Two medium-confidence signals point at the same asset. Verification is cheap and prevents either over- or under-reaction.",
+   "incident_codes": [
+    "INC-2026-0145",
+    "INC-2026-0146"
+   ],
+   "expected_benefit": "Removes a major uncertainty from the operational picture within 30 minutes.",
+   "required_resources": "Field Security Squad 9, Infrastructure Repair Unit 2",
+   "risks": "Consumes two units that may be needed if a critical incident escalates.",
+   "confidence": 71,
+   "alternative": "Treat both events independently and monitor.",
+   "status": "approved",
+   "source": "rule_based"
+  },
+  {
+   "title": "Protect water supply continuity in the Sharon region",
+   "action": "Deploy Infrastructure Repair Unit 2 with power-quality diagnostics to the Sharon pumping station.",
+   "reasoning": "Water pressure loss follows the grid load anomaly; restoring power quality may restore supply without replacing pumps.",
+   "incident_codes": [
+    "INC-2026-0147",
+    "INC-2026-0146"
+   ],
+   "expected_benefit": "Restores full water supply to three municipalities.",
+   "required_resources": "Infrastructure Repair Unit 2",
+   "risks": "Unit would be unavailable for the substation inspection.",
+   "confidence": 68,
+   "alternative": "Request an external contractor and keep the unit free.",
+   "status": "pending",
+   "source": "rule_based"
+  }
+ ],
+ "relationships": [
+  {
+   "source_incident_id": "INC-2026-0141",
+   "target_incident_id": "INC-2026-0142",
+   "confidence": 88,
+   "relation_type": "dependency",
+   "evidence": "Cyber intrusion on the cellular core precedes wide-scale outages in the same service area · Reports 7 minutes apart",
+   "consequences": "Possible cascading failure of emergency communications across the Dan region",
+   "verification": "confirmed"
+  },
+  {
+   "source_incident_id": "INC-2026-0142",
+   "target_incident_id": "INC-2026-0143",
+   "confidence": 82,
+   "relation_type": "shared_service",
+   "evidence": "Both events affect emergency communications · Dispatch depends on telecom transport",
+   "consequences": "Emergency call handling may collapse if transport is not restored",
+   "verification": "confirmed"
+  },
+  {
+   "source_incident_id": "INC-2026-0141",
+   "target_incident_id": "INC-2026-0144",
+   "confidence": 64,
+   "relation_type": "shared_infrastructure",
+   "evidence": "Hospital traffic anomaly observed within the same window as core network tampering",
+   "consequences": "Hospital information systems may be the next target of the same actor",
+   "verification": "suggested"
+  },
+  {
+   "source_incident_id": "INC-2026-0145",
+   "target_incident_id": "INC-2026-0146",
+   "confidence": 58,
+   "relation_type": "geographic",
+   "evidence": "Security incident at substation perimeter and abnormal load on adjacent grid",
+   "consequences": "Physical interference with power infrastructure could amplify grid instability",
+   "verification": "suggested"
+  },
+  {
+   "source_incident_id": "INC-2026-0146",
+   "target_incident_id": "INC-2026-0147",
+   "confidence": 61,
+   "relation_type": "dependency",
+   "evidence": "Water pumping depends on electricity · Pressure loss followed grid load anomaly",
+   "consequences": "Sustained power quality issues may halt water supply to three municipalities",
+   "verification": "suggested"
+  }
+ ],
+ "resources": [
+  {
+   "id": "r_cyber_alpha",
+   "name": "Cyber IR Team Alpha",
+   "type": "cyber",
+   "organization": "CERT-IL",
+   "capabilities": [
+    "cyber_response",
+    "forensics"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.08,
+   "lng": 34.78,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0141",
+   "deployment_minutes": 20
+  },
+  {
+   "id": "r_cyber_bravo",
+   "name": "Cyber IR Team Bravo",
+   "type": "cyber",
+   "organization": "CERT-IL",
+   "capabilities": [
+    "cyber_response",
+    "network_engineering"
+   ],
+   "location_name": "Haifa",
+   "lat": 32.79,
+   "lng": 34.99,
+   "status": "available",
+   "deployment_minutes": 45
+  },
+  {
+   "id": "r_net_1",
+   "name": "Network Engineering Unit 1",
+   "type": "network",
+   "organization": "Bezeq",
+   "capabilities": [
+    "network_engineering",
+    "telecom_field"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.07,
+   "lng": 34.79,
+   "status": "operational",
+   "assigned_incident_id": "INC-2026-0142",
+   "deployment_minutes": 15
+  },
+  {
+   "id": "r_telecom_north",
+   "name": "Telecom Field Technicians — North",
+   "type": "communications",
+   "organization": "Bezeq",
+   "capabilities": [
+    "telecom_field",
+    "infrastructure_repair"
+   ],
+   "location_name": "Afula",
+   "lat": 32.6,
+   "lng": 35.29,
+   "status": "available",
+   "deployment_minutes": 40
+  },
+  {
+   "id": "r_telecom_center",
+   "name": "Telecom Field Technicians — Center",
+   "type": "communications",
+   "organization": "Bezeq",
+   "capabilities": [
+    "telecom_field"
+   ],
+   "location_name": "Petah Tikva",
+   "lat": 32.09,
+   "lng": 34.89,
+   "status": "available",
+   "deployment_minutes": 25
+  },
+  {
+   "id": "r_mda_3",
+   "name": "MDA Medical Response 3",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Jerusalem",
+   "lat": 31.78,
+   "lng": 35.22,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0143",
+   "deployment_minutes": 10
+  },
+  {
+   "id": "r_mda_5",
+   "name": "MDA Medical Response 5",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.08,
+   "lng": 34.78,
+   "status": "available",
+   "deployment_minutes": 12
+  },
+  {
+   "id": "r_muni_tlv",
+   "name": "Municipal Emergency Team TLV",
+   "type": "emergency",
+   "organization": "Tel Aviv Municipality",
+   "capabilities": [
+    "municipal",
+    "infrastructure_repair"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.07,
+   "lng": 34.77,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0142",
+   "deployment_minutes": 18
+  },
+  {
+   "id": "r_infra_2",
+   "name": "Infrastructure Repair Unit 2",
+   "type": "infrastructure",
+   "organization": "IEC",
+   "capabilities": [
+    "infrastructure_repair",
+    "power"
+   ],
+   "location_name": "Holon",
+   "lat": 32.01,
+   "lng": 34.78,
+   "status": "available",
+   "deployment_minutes": 30
+  },
+  {
+   "id": "r_sec_7",
+   "name": "Field Security Squad 7",
+   "type": "security",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "security",
+    "vehicles"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.05,
+   "lng": 34.8,
+   "status": "en_route",
+   "assigned_incident_id": "INC-2026-0145",
+   "deployment_minutes": 8
+  },
+  {
+   "id": "r_sec_9",
+   "name": "Field Security Squad 9",
+   "type": "security",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "security"
+   ],
+   "location_name": "Haifa",
+   "lat": 32.79,
+   "lng": 34.99,
+   "status": "available",
+   "deployment_minutes": 35
+  },
+  {
+   "id": "r_cmd_vehicle",
+   "name": "Mobile Command Vehicle 1",
+   "type": "vehicle",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "vehicles",
+    "satcom"
+   ],
+   "location_name": "Ramat Gan",
+   "lat": 32.08,
+   "lng": 34.81,
+   "status": "available",
+   "deployment_minutes": 22
+  },
+  {
+   "id": "r_satcom",
+   "name": "Backup Satellite Comms Unit",
+   "type": "equipment",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "satcom",
+    "telecom_field"
+   ],
+   "location_name": "Tel Aviv",
+   "lat": 32.06,
+   "lng": 34.78,
+   "status": "available",
+   "deployment_minutes": 28
+  },
+  {
+   "id": "r_power_4",
+   "name": "Backup Power Unit 4",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "location_name": "Ashdod",
+   "lat": 31.8,
+   "lng": 34.64,
+   "status": "unavailable",
+   "deployment_minutes": 60
+  }
+ ],
+ "scenario": {
+  "name": "Operation NEXUS",
+  "description": "A fictional multi-domain emergency: a cyber intrusion on a national telecom operator, simultaneous infrastructure failures, a hospital under load and a physical security event — all reported within minutes of each other.",
+  "status": "idle",
+  "speed": 1,
+  "tick": 0
+ },
+ "services": [
+  {
+   "id": "svc_emergency_comm",
+   "name": "Emergency communications",
+   "name_he": "תקשורת חירום",
+   "status": "degraded",
+   "criticality": 100,
+   "region": "National"
+  },
+  {
+   "id": "svc_dispatch",
+   "name": "Emergency dispatch (100/101)",
+   "name_he": "מוקדי חירום",
+   "status": "degraded",
+   "criticality": 100,
+   "region": "National"
+  },
+  {
+   "id": "svc_hospital_is",
+   "name": "Hospital information systems",
+   "name_he": "מערכות מידע בבתי חולים",
+   "status": "degraded",
+   "criticality": 95,
+   "region": "Center"
+  },
+  {
+   "id": "svc_internet",
+   "name": "Internet connectivity",
+   "name_he": "קישוריות אינטרנט",
+   "status": "degraded",
+   "criticality": 90,
+   "region": "National"
+  },
+  {
+   "id": "svc_electric",
+   "name": "Electricity supply",
+   "name_he": "אספקת חשמל",
+   "status": "at_risk",
+   "criticality": 100,
+   "region": "National"
+  },
+  {
+   "id": "svc_water",
+   "name": "Water supply",
+   "name_he": "אספקת מים",
+   "status": "degraded",
+   "criticality": 90,
+   "region": "Sharon"
+  },
+  {
+   "id": "svc_transport",
+   "name": "Transportation & signaling",
+   "name_he": "תחבורה ורמזורים",
+   "status": "at_risk",
+   "criticality": 70,
+   "region": "Dan"
+  },
+  {
+   "id": "svc_municipal",
+   "name": "Municipal services",
+   "name_he": "שירותים מוניציפליים",
+   "status": "operational",
+   "criticality": 60,
+   "region": "Dan"
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Isolate compromised core routers",
+   "description": "Segment the two affected routers from the core fabric and preserve forensic state.",
+   "incident_code": "INC-2026-0141",
+   "priority": "critical",
+   "assigned_org": "CERT-IL",
+   "assigned_team": "Cyber IR Team Alpha",
+   "due_at": "2026-01-01T12:45:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 45,
+   "is_simulated": false
+  },
+  {
+   "title": "Restore 101 call routing failover",
+   "description": "Switch dispatch traffic to the secondary routing path and validate call completion.",
+   "incident_code": "INC-2026-0143",
+   "priority": "critical",
+   "assigned_org": "Magen David Adom",
+   "assigned_team": "Network Engineering Unit 1",
+   "due_at": "2026-01-01T12:20:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 60,
+   "is_simulated": false
+  },
+  {
+   "title": "Deploy backup satellite comms to dispatch center",
+   "description": "Provide independent connectivity to the national dispatch center.",
+   "incident_code": "INC-2026-0143",
+   "priority": "high",
+   "assigned_org": "Home Front Command",
+   "assigned_team": "",
+   "due_at": "2026-01-01T12:15:00.000Z",
+   "dependencies": [],
+   "status": "pending",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Verify fiber cut vs cyberattack at northern exchange",
+   "description": "Send a joint field + SOC team to physically inspect the exchange and confirm the cause.",
+   "incident_code": "INC-2026-0148",
+   "priority": "high",
+   "assigned_org": "Bezeq",
+   "assigned_team": "",
+   "due_at": "2026-01-01T12:30:00.000Z",
+   "dependencies": [],
+   "status": "blocked",
+   "completion": 10,
+   "is_simulated": false
+  },
+  {
+   "title": "Protect substation perimeter",
+   "description": "Establish a 50m exclusion zone and verify no tampering with feeder cabinets.",
+   "incident_code": "INC-2026-0145",
+   "priority": "high",
+   "assigned_org": "Home Front Command",
+   "assigned_team": "Field Security Squad 7",
+   "due_at": "2026-01-01T12:25:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 30,
+   "is_simulated": false
+  },
+  {
+   "title": "Shift admissions to paper procedure",
+   "description": "Activate downtime procedures for patient admissions and imaging.",
+   "incident_code": "INC-2026-0144",
+   "priority": "high",
+   "assigned_org": "Sheba Medical Center",
+   "assigned_team": "Cyber IR Team Bravo",
+   "due_at": "2026-01-01T12:40:00.000Z",
+   "dependencies": [],
+   "status": "completed",
+   "completion": 100,
+   "is_simulated": false
+  },
+  {
+   "title": "Manual traffic direction — Ayalon intersections",
+   "description": "Position municipal wardens at 6 failed intersections.",
+   "incident_code": "INC-2026-0149",
+   "priority": "medium",
+   "assigned_org": "Tel Aviv Municipality",
+   "assigned_team": "Municipal Emergency Team TLV",
+   "due_at": "2026-01-01T12:50:00.000Z",
+   "dependencies": [],
+   "status": "assigned",
+   "completion": 15,
+   "is_simulated": false
+  },
+  {
+   "title": "Assess water pressure restoration plan",
+   "description": "Confirm whether power quality at the pumping station is the root cause.",
+   "incident_code": "INC-2026-0147",
+   "priority": "medium",
+   "assigned_org": "Mekorot Water",
+   "assigned_team": "",
+   "due_at": "2026-01-01T13:00:00.000Z",
+   "dependencies": [],
+   "status": "pending",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Publish public advisory for Dan region",
+   "description": "Coordinate a single public message on emergency numbers and service status.",
+   "incident_code": "INC-2026-0142",
+   "priority": "medium",
+   "assigned_org": "Tel Aviv Municipality",
+   "assigned_team": "Municipal Emergency Team TLV",
+   "due_at": "2026-01-01T13:30:00.000Z",
+   "dependencies": [],
+   "status": "completed",
+   "completion": 100,
+   "is_simulated": false
+  },
+  {
+   "title": "Confirm cross-organization timeline",
+   "description": "Reconcile timestamps from SOC, municipality and MDA into one sequence.",
+   "incident_code": "INC-2026-0141",
+   "priority": "low",
+   "assigned_org": "NEXUS Cell",
+   "assigned_team": "Cyber IR Team Alpha",
+   "due_at": "2026-01-01T14:00:00.000Z",
+   "dependencies": [],
+   "status": "assigned",
+   "completion": 20,
+   "is_simulated": false
+  }
+ ],
+ "timeline": [
+  {
+   "occurred_at": "2026-01-01T11:22:00.000Z",
+   "event_type": "incident_reported",
+   "title": "SOC reports cyber intrusion at telecom core",
+   "description": "INC-2026-0141 opened by CERT-IL.",
+   "severity": "critical",
+   "actor": "CERT-IL"
+  },
+  {
+   "occurred_at": "2026-01-01T11:29:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Municipality reports wide-scale outages",
+   "description": "INC-2026-0142 opened by Tel Aviv Municipality.",
+   "severity": "critical",
+   "actor": "Tel Aviv Municipality"
+  },
+  {
+   "occurred_at": "2026-01-01T11:34:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Dispatch call routing degraded",
+   "description": "INC-2026-0143 opened by Magen David Adom.",
+   "severity": "critical",
+   "actor": "Magen David Adom"
+  },
+  {
+   "occurred_at": "2026-01-01T11:36:00.000Z",
+   "event_type": "correlation",
+   "title": "Correlation suggested between core intrusion and outages",
+   "description": "Confidence 88% · dependency relationship.",
+   "severity": "high",
+   "actor": "NEXUS correlation engine"
+  },
+  {
+   "occurred_at": "2026-01-01T11:38:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Hospital network abnormal load",
+   "description": "INC-2026-0144 opened by Sheba Medical Center.",
+   "severity": "high",
+   "actor": "Sheba Medical Center"
+  },
+  {
+   "occurred_at": "2026-01-01T11:40:00.000Z",
+   "event_type": "resource_deployed",
+   "title": "Cyber IR Team Alpha deployed to telecom core",
+   "description": "Deployment approved by Operations Manager.",
+   "severity": "medium",
+   "actor": "Operations Manager"
+  },
+  {
+   "occurred_at": "2026-01-01T11:42:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Perimeter breach at Hashalom substation",
+   "description": "INC-2026-0145 opened by Home Front Command.",
+   "severity": "high",
+   "actor": "Home Front Command"
+  },
+  {
+   "occurred_at": "2026-01-01T11:45:00.000Z",
+   "event_type": "decision",
+   "title": "Joint inspection of substation approved",
+   "description": "Recommendation #3 approved by Crisis Commander.",
+   "severity": "medium",
+   "actor": "Crisis Commander"
+  },
+  {
+   "occurred_at": "2026-01-01T11:49:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Water pressure loss in Sharon region",
+   "description": "INC-2026-0147 opened by Mekorot.",
+   "severity": "high",
+   "actor": "Mekorot Water"
+  },
+  {
+   "occurred_at": "2026-01-01T11:54:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Signaling fault on Ayalon corridor",
+   "description": "INC-2026-0149 opened by Tel Aviv Municipality.",
+   "severity": "medium",
+   "actor": "Tel Aviv Municipality"
+  }
+ ],
+ "geo": {
+  "center": [
+   31.4,
+   34.95
+  ],
+  "zoom": 7,
+  "cities": [
+   {
+    "code": "ashdod",
+    "en": "Ashdod",
+    "he": "אשדוד",
+    "lat": 31.8014,
+    "lng": 34.6435,
+    "region": "South"
+   },
+   {
+    "code": "ashkelon",
+    "en": "Ashkelon",
+    "he": "אשקלון",
+    "lat": 31.6688,
+    "lng": 34.5742,
+    "region": "South"
+   },
+   {
+    "code": "tel_aviv",
+    "en": "Tel Aviv",
+    "he": "תל אביב",
+    "lat": 32.0853,
+    "lng": 34.7818,
+    "region": "Dan"
+   },
+   {
+    "code": "jerusalem",
+    "en": "Jerusalem",
+    "he": "ירושלים",
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "region": "Jerusalem"
+   },
+   {
+    "code": "haifa",
+    "en": "Haifa",
+    "he": "חיפה",
+    "lat": 32.794,
+    "lng": 34.9896,
+    "region": "North"
+   },
+   {
+    "code": "beer_sheva",
+    "en": "Beer Sheva",
+    "he": "באר שבע",
+    "lat": 31.253,
+    "lng": 34.7915,
+    "region": "South"
+   },
+   {
+    "code": "rishon",
+    "en": "Rishon LeZion",
+    "he": "ראשון לציון",
+    "lat": 31.973,
+    "lng": 34.7925,
+    "region": "Center"
+   },
+   {
+    "code": "netanya",
+    "en": "Netanya",
+    "he": "נתניה",
+    "lat": 32.3215,
+    "lng": 34.8532,
+    "region": "Sharon"
+   },
+   {
+    "code": "eilat",
+    "en": "Eilat",
+    "he": "אילת",
+    "lat": 29.5577,
+    "lng": 34.9519,
+    "region": "South"
+   },
+   {
+    "code": "rehovot",
+    "en": "Rehovot",
+    "he": "רחובות",
+    "lat": 31.8928,
+    "lng": 34.8113,
+    "region": "Center"
+   },
+   {
+    "code": "petah_tikva",
+    "en": "Petah Tikva",
+    "he": "פתח תקווה",
+    "lat": 32.084,
+    "lng": 34.8878,
+    "region": "Center"
+   },
+   {
+    "code": "tiberias",
+    "en": "Tiberias",
+    "he": "טבריה",
+    "lat": 32.794,
+    "lng": 35.53,
+    "region": "North"
+   },
+   {
+    "code": "kiryat_shmona",
+    "en": "Kiryat Shmona",
+    "he": "קריית שמונה",
+    "lat": 33.2074,
+    "lng": 35.5702,
+    "region": "North"
+   }
+  ],
+  "asset_categories": [
+   "electricity",
+   "water",
+   "communications",
+   "healthcare",
+   "transportation",
+   "cybersecurity",
+   "municipal",
+   "emergency"
+  ],
+  "category_label": {
+   "electricity": {
+    "en": "Electricity",
+    "he": "חשמל"
+   },
+   "water": {
+    "en": "Water",
+    "he": "מים"
+   },
+   "communications": {
+    "en": "Communications",
+    "he": "תקשורת"
+   },
+   "healthcare": {
+    "en": "Healthcare",
+    "he": "בריאות"
+   },
+   "transportation": {
+    "en": "Transportation",
+    "he": "תחבורה"
+   },
+   "cybersecurity": {
+    "en": "Cybersecurity",
+    "he": "סייבר"
+   },
+   "municipal": {
+    "en": "Municipal services",
+    "he": "שירותים מוניציפליים"
+   },
+   "emergency": {
+    "en": "Emergency services",
+    "he": "שירותי חירום"
+   }
+  },
+  "category_to_type": {
+   "electricity": "power",
+   "water": "water",
+   "communications": "communications",
+   "healthcare": "medical",
+   "transportation": "transport",
+   "cybersecurity": "government",
+   "municipal": "government",
+   "emergency": "dispatch"
+  },
+  "asset_statuses": [
+   "operational",
+   "at_risk",
+   "degraded",
+   "disrupted",
+   "under_repair",
+   "restored"
+  ],
+  "status_label": {
+   "operational": {
+    "en": "Operational",
+    "he": "תקין"
+   },
+   "at_risk": {
+    "en": "At risk",
+    "he": "בסיכון"
+   },
+   "degraded": {
+    "en": "Degraded",
+    "he": "פגיעה חלקית"
+   },
+   "disrupted": {
+    "en": "Disrupted",
+    "he": "מושבת"
+   },
+   "under_repair": {
+    "en": "Under repair",
+    "he": "בשיקום"
+   },
+   "restored": {
+    "en": "Restored",
+    "he": "שוקם"
+   }
+  },
+  "asset_seed": [
+   {
+    "code": "ast_ashdod_power",
+    "name": "Ashdod regional electricity distribution system",
+    "name_he": "מערכת חלוקת החשמל האזורית אשדוד",
+    "city": "ashdod",
+    "category": "electricity",
+    "service_code": "svc_electric",
+    "owner_org": "Israel Electric Corp. (simulated)",
+    "description": "Simulated regional distribution node feeding southern industrial and residential zones."
+   },
+   {
+    "code": "ast_ashkelon_water",
+    "name": "Ashkelon regional water distribution system",
+    "name_he": "מערכת אספקת המים האזורית אשקלון",
+    "city": "ashkelon",
+    "category": "water",
+    "service_code": "svc_water",
+    "owner_org": "Mekorot (simulated)",
+    "description": "Simulated pumping and distribution station for the southern coastal strip."
+   },
+   {
+    "code": "ast_tlv_telecom",
+    "name": "Tel Aviv telecommunications network",
+    "name_he": "רשת התקשורת תל אביב",
+    "city": "tel_aviv",
+    "category": "communications",
+    "service_code": "svc_emergency_comm",
+    "owner_org": "National carrier (simulated)",
+    "description": "Simulated metropolitan transport and cellular aggregation network."
+   },
+   {
+    "code": "ast_tlv_cyber",
+    "name": "Tel Aviv cyber defence operations centre",
+    "name_he": "מרכז הגנת סייבר תל אביב",
+    "city": "tel_aviv",
+    "category": "cybersecurity",
+    "service_code": "svc_internet",
+    "owner_org": "CERT-IL (simulated)",
+    "description": "Simulated monitoring and incident-response cell for national networks."
+   },
+   {
+    "code": "ast_jlm_emergency",
+    "name": "Jerusalem emergency coordination services",
+    "name_he": "שירותי תיאום חירום ירושלים",
+    "city": "jerusalem",
+    "category": "emergency",
+    "service_code": "svc_dispatch",
+    "owner_org": "Municipal emergency authority (simulated)",
+    "description": "Simulated coordination centre linking police, fire and medical dispatch."
+   },
+   {
+    "code": "ast_jlm_municipal",
+    "name": "Jerusalem municipal information systems",
+    "name_he": "מערכות המידע העירוניות ירושלים",
+    "city": "jerusalem",
+    "category": "municipal",
+    "service_code": "svc_municipal",
+    "owner_org": "Municipality (simulated)",
+    "description": "Simulated municipal ERP, permits and citizen-service platform."
+   },
+   {
+    "code": "ast_haifa_transport",
+    "name": "Haifa logistics and transportation services",
+    "name_he": "שירותי לוגיסטיקה ותחבורה חיפה",
+    "city": "haifa",
+    "category": "transportation",
+    "service_code": "svc_transport",
+    "owner_org": "Port & rail authority (simulated)",
+    "description": "Simulated port logistics and rail signalling coordination hub."
+   },
+   {
+    "code": "ast_haifa_medical",
+    "name": "Haifa bay healthcare coordination centre",
+    "name_he": "מרכז תיאום בריאות מפרץ חיפה",
+    "city": "haifa",
+    "category": "healthcare",
+    "service_code": "svc_hospital_is",
+    "owner_org": "Regional health trust (simulated)",
+    "description": "Simulated bed-capacity and ambulance routing coordination."
+   },
+   {
+    "code": "ast_bsheva_comm",
+    "name": "Beer Sheva regional communications network",
+    "name_he": "רשת התקשורת האזורית באר שבע",
+    "city": "beer_sheva",
+    "category": "communications",
+    "service_code": "svc_internet",
+    "owner_org": "National carrier (simulated)",
+    "description": "Simulated southern backhaul and public-safety radio network."
+   },
+   {
+    "code": "ast_bsheva_power",
+    "name": "Beer Sheva southern grid control",
+    "name_he": "בקרת רשת דרום באר שבע",
+    "city": "beer_sheva",
+    "category": "electricity",
+    "service_code": "svc_electric",
+    "owner_org": "Israel Electric Corp. (simulated)",
+    "description": "Simulated grid control room for the Negev region."
+   },
+   {
+    "code": "ast_netanya_municipal",
+    "name": "Netanya municipal information systems",
+    "name_he": "מערכות המידע העירוניות נתניה",
+    "city": "netanya",
+    "category": "municipal",
+    "service_code": "svc_municipal",
+    "owner_org": "Municipality (simulated)",
+    "description": "Simulated citizen services and municipal network core."
+   },
+   {
+    "code": "ast_eilat_transport",
+    "name": "Eilat regional transportation services",
+    "name_he": "שירותי התחבורה האזוריים אילת",
+    "city": "eilat",
+    "category": "transportation",
+    "service_code": "svc_transport",
+    "owner_org": "Port authority (simulated)",
+    "description": "Simulated port traffic management and border crossing systems."
+   },
+   {
+    "code": "ast_rishon_water",
+    "name": "Rishon LeZion water network node",
+    "name_he": "צומת רשת המים ראשון לציון",
+    "city": "rishon",
+    "category": "water",
+    "service_code": "svc_water",
+    "owner_org": "Mekorot (simulated)",
+    "description": "Simulated pressure and quality monitoring node."
+   },
+   {
+    "code": "ast_rehovot_medical",
+    "name": "Rehovot medical research network",
+    "name_he": "רשת המחקר הרפואי רחובות",
+    "city": "rehovot",
+    "category": "healthcare",
+    "service_code": "svc_hospital_is",
+    "owner_org": "Research hospital (simulated)",
+    "description": "Simulated clinical data network supporting regional hospitals."
+   },
+   {
+    "code": "ast_petah_cyber",
+    "name": "Petah Tikva security operations centre",
+    "name_he": "מרכז פעולות אבטחה פתח תקווה",
+    "city": "petah_tikva",
+    "category": "cybersecurity",
+    "service_code": "svc_internet",
+    "owner_org": "Managed security provider (simulated)",
+    "description": "Simulated SOC serving municipal and healthcare customers."
+   },
+   {
+    "code": "ast_tiberias_emergency",
+    "name": "Tiberias emergency response centre",
+    "name_he": "מרכז תגובת חירום טבריה",
+    "city": "tiberias",
+    "category": "emergency",
+    "service_code": "svc_dispatch",
+    "owner_org": "Regional emergency authority (simulated)",
+    "description": "Simulated dispatch and alerting hub for the Sea of Galilee area."
+   },
+   {
+    "code": "ast_kiryat_power",
+    "name": "Kiryat Shmona northern grid substation",
+    "name_he": "תחנת משנה צפונית קריית שמונה",
+    "city": "kiryat_shmona",
+    "category": "electricity",
+    "service_code": "svc_electric",
+    "owner_org": "Israel Electric Corp. (simulated)",
+    "description": "Simulated substation serving the northern border communities."
+   },
+   {
+    "code": "ast_kiryat_comm",
+    "name": "Kiryat Shmona communications relay",
+    "name_he": "ממסר תקשורת קריית שמונה",
+    "city": "kiryat_shmona",
+    "category": "communications",
+    "service_code": "svc_emergency_comm",
+    "owner_org": "National carrier (simulated)",
+    "description": "Simulated microwave and fibre relay for the northern sector."
+   }
+  ]
+ },
+ "reports": [
+  {
+   "report_code": "RPT-2026-101",
+   "title": "Unauthorized configuration changes on two core routers; lateral moveme",
+   "reporting_org": "CERT-IL / National SOC",
+   "source_category": "soc",
+   "source_type": "soc",
+   "claim": "Unauthorized configuration changes on two core routers; lateral movement suspected.",
+   "incident_code": "INC-2026-0141",
+   "severity_reported": "critical",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:18:00.000Z",
+   "reported_at": "2026-01-01T11:18:00.000Z",
+   "occurred_at": "2026-01-01T11:20:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-102",
+   "title": "Packet loss above 60% on the Dan cellular core since 11:15.",
+   "reporting_org": "Cellular operator NOC",
+   "source_category": "communications",
+   "source_type": "communications",
+   "claim": "Packet loss above 60% on the Dan cellular core since 11:15.",
+   "incident_code": "INC-2026-0141",
+   "severity_reported": "high",
+   "confidence": "corroborated",
+   "received_at": "2026-01-01T11:19:00.000Z",
+   "reported_at": "2026-01-01T11:19:00.000Z",
+   "occurred_at": "2026-01-01T11:22:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-103",
+   "title": "14 municipal facilities lost landline and cellular service.",
+   "reporting_org": "Tel Aviv Municipality",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "14 municipal facilities lost landline and cellular service.",
+   "incident_code": "INC-2026-0142",
+   "severity_reported": "critical",
+   "confidence": "corroborated",
+   "received_at": "2026-01-01T11:24:00.000Z",
+   "reported_at": "2026-01-01T11:24:00.000Z",
+   "occurred_at": "2026-01-01T11:25:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-104",
+   "title": "Patrol radios fall back to simplex; dispatch relay unreliable.",
+   "reporting_org": "Israel Police — Dan district",
+   "source_category": "security_field",
+   "source_type": "security_field",
+   "claim": "Patrol radios fall back to simplex; dispatch relay unreliable.",
+   "incident_code": "INC-2026-0142",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:26:00.000Z",
+   "reported_at": "2026-01-01T11:26:00.000Z",
+   "occurred_at": "2026-01-01T11:27:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-105",
+   "title": "About 40% of 101 calls are not reaching dispatchers; partial failover ",
+   "reporting_org": "Magen David Adom",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "About 40% of 101 calls are not reaching dispatchers; partial failover active.",
+   "incident_code": "INC-2026-0143",
+   "severity_reported": "critical",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:29:00.000Z",
+   "reported_at": "2026-01-01T11:29:00.000Z",
+   "occurred_at": "2026-01-01T11:30:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-106",
+   "title": "Abnormal inbound load on the patient records system; admissions on pap",
+   "reporting_org": "Sheba Medical Center",
+   "source_category": "soc",
+   "source_type": "soc",
+   "claim": "Abnormal inbound load on the patient records system; admissions on paper.",
+   "incident_code": "INC-2026-0144",
+   "severity_reported": "high",
+   "confidence": "corroborated",
+   "received_at": "2026-01-01T11:33:00.000Z",
+   "reported_at": "2026-01-01T11:33:00.000Z",
+   "occurred_at": "2026-01-01T11:34:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-107",
+   "title": "Two more hospitals report slow clinical systems — unconfirmed.",
+   "reporting_org": "Ministry of Health situation room",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "Two more hospitals report slow clinical systems — unconfirmed.",
+   "incident_code": "INC-2026-0144",
+   "severity_reported": "medium",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:38:00.000Z",
+   "reported_at": "2026-01-01T11:38:00.000Z",
+   "occurred_at": "2026-01-01T11:39:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": true
+  },
+  {
+   "report_code": "RPT-2026-108",
+   "title": "Two unauthorized individuals at a substation perimeter fence.",
+   "reporting_org": "Home Front Command",
+   "source_category": "security_field",
+   "source_type": "security_field",
+   "claim": "Two unauthorized individuals at a substation perimeter fence.",
+   "incident_code": "INC-2026-0145",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:36:00.000Z",
+   "reported_at": "2026-01-01T11:36:00.000Z",
+   "occurred_at": "2026-01-01T11:37:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-109",
+   "title": "Substation alarms normal; no load change detected at the site.",
+   "reporting_org": "Grid control center — Center",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "Substation alarms normal; no load change detected at the site.",
+   "incident_code": "INC-2026-0145",
+   "severity_reported": "low",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:40:00.000Z",
+   "reported_at": "2026-01-01T11:40:00.000Z",
+   "occurred_at": "2026-01-01T11:41:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "Home Front Command",
+   "clarification_needed": true
+  },
+  {
+   "report_code": "RPT-2026-110",
+   "title": "Abnormal load on the Haifa distribution grid, 18% above forecast.",
+   "reporting_org": "Grid control center — North",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "Abnormal load on the Haifa distribution grid, 18% above forecast.",
+   "incident_code": "INC-2026-0146",
+   "severity_reported": "medium",
+   "confidence": "corroborated",
+   "received_at": "2026-01-01T11:41:00.000Z",
+   "reported_at": "2026-01-01T11:41:00.000Z",
+   "occurred_at": "2026-01-01T11:42:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-111",
+   "title": "Pressure loss at the Sharon pumping station after power quality dips.",
+   "reporting_org": "Water utility — Sharon",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "Pressure loss at the Sharon pumping station after power quality dips.",
+   "incident_code": "INC-2026-0147",
+   "severity_reported": "high",
+   "confidence": "corroborated",
+   "received_at": "2026-01-01T11:43:00.000Z",
+   "reported_at": "2026-01-01T11:43:00.000Z",
+   "occurred_at": "2026-01-01T11:44:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-112",
+   "title": "Fiber cut caused by construction work near the northern exchange.",
+   "reporting_org": "Bezeq field operations",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "Fiber cut caused by construction work near the northern exchange.",
+   "incident_code": "INC-2026-0148",
+   "severity_reported": "medium",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:46:00.000Z",
+   "reported_at": "2026-01-01T11:46:00.000Z",
+   "occurred_at": "2026-01-01T11:47:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-113",
+   "title": "Traffic patterns point to a targeted attack on the exchange, not a cut",
+   "reporting_org": "Northern regional SOC",
+   "source_category": "soc",
+   "source_type": "soc",
+   "claim": "Traffic patterns point to a targeted attack on the exchange, not a cut.",
+   "incident_code": "INC-2026-0148",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:47:00.000Z",
+   "reported_at": "2026-01-01T11:47:00.000Z",
+   "occurred_at": "2026-01-01T11:48:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "Bezeq field operations",
+   "clarification_needed": true
+  },
+  {
+   "report_code": "RPT-2026-114",
+   "title": "Signaling fault on the Ayalon corridor; manual traffic control request",
+   "reporting_org": "Ayalon Highways traffic control",
+   "source_category": "operations",
+   "source_type": "operations",
+   "claim": "Signaling fault on the Ayalon corridor; manual traffic control requested.",
+   "incident_code": "INC-2026-0149",
+   "severity_reported": "medium",
+   "confidence": "corroborated",
+   "received_at": "2026-01-01T11:49:00.000Z",
+   "reported_at": "2026-01-01T11:49:00.000Z",
+   "occurred_at": "2026-01-01T11:50:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false
+  },
+  {
+   "report_code": "RPT-2026-115",
+   "title": "Smoke reported near a telecom cabinet in Ramat Gan — not yet verified.",
+   "reporting_org": "Fire and Rescue — Central",
+   "source_category": "security_field",
+   "source_type": "security_field",
+   "claim": "Smoke reported near a telecom cabinet in Ramat Gan — not yet verified.",
+   "incident_code": "",
+   "severity_reported": "unknown",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:54:00.000Z",
+   "reported_at": "2026-01-01T11:54:00.000Z",
+   "occurred_at": "",
+   "occurred_at_unknown": true,
+   "conflicts_with": "",
+   "clarification_needed": true
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{% extends "gate.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block gate %}
+<h1>{{ code }} · {{ t('err.title') }}</h1>
+<p>{{ t('err.' ~ code) if code in (400, 403, 404) else t('common.error') }}</p>
+{% if code == 400 and error.description %}<p class="muted small">{{ error.description }}</p>{% endif %}
+<p><a class="btn" href="/">{{ t('err.home') }}</a></p>
+{% endblock %}

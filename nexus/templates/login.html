@@ -1,0 +1,12 @@
+{% extends "gate.html" %}
+{% block title %}{{ t('auth.signin') }}{% endblock %}
+{% block gate %}
+<form method="post" class="form">
+  {{ token() }}<input type="hidden" name="next" value="{{ next }}">
+  <h1>{{ t('auth.signin') }}</h1>
+  <label>{{ t('auth.identity') }}<input name="identity" autocomplete="username" required autofocus maxlength="160"></label>
+  <label>{{ t('auth.password') }}<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="btn primary wide">{{ t('auth.signin') }}</button>
+  <p class="row"><a href="/forgot">{{ t('auth.forgot') }}</a><span class="grow"></span><a href="/register">{{ t('auth.noaccount') }} {{ t('auth.register') }}</a></p>
+</form>
+{% endblock %}

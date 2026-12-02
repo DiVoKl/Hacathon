@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "parts.html" import mapsvg, sev with context %}
+{% block title %}{{ t('map.title') }}{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>{{ t('map.title') }}</h1><p>{{ t('map.subtitle') }}</p></div>
+  <span class="chip">{{ m.incidents|length }} {{ t('map.active_markers') }}</span></div>
+
+<div class="grid mapgrid">
+  <form class="card body form" method="get">
+    <h2>{{ t('map.filters') }}</h2>
+    <input type="search" name="q" value="{{ a.get('q', '') }}" placeholder="{{ t('common.search') }}">
+    {% for name, opts, prefix in [('severity', SEVERITIES, 'sev'), ('status', STATUSES, 'stat'), ('category', CATEGORIES, 'cat')] %}
+    <select name="{{ name }}" data-auto><option value="all">{{ t('common.all') }} · {{ t('common.' ~ name) }}</option>
+      {% for o in opts %}<option value="{{ o }}" {{ 'selected' if a.get(name) == o }}>{{ t(prefix ~ '.' ~ o) }}</option>{% endfor %}</select>
+    {% endfor %}
+    <h2>{{ t('map.layers') }}</h2>
+    {% for l in ['incidents', 'teams', 'infrastructure'] %}
+    <label class="check"><input type="checkbox" name="layer" value="{{ l }}" data-auto {{ 'checked' if l in layers }}> {{ t('map.' ~ l) }}</label>
+    {% endfor %}
+    <h2>{{ t('map.infrastructure') }}</h2>
+    {% for c in geo.asset_categories %}
+    <label class="check"><input type="checkbox" name="kind" value="{{ c }}" data-auto {{ 'checked' if c in kinds }}> {{ geo.category_label[c][lang] }}</label>
+    {% endfor %}
+    <button class="btn">{{ t('common.apply') }}</button>
+    <h2>{{ t('map.legend') }}</h2>
+    <div class="legend">
+      {% for s in SEVERITIES|reverse %}<span><i class="dot {{ s }}"></i>{{ t('sev.' ~ s) }}</span>{% endfor %}
+      <span><i class="sq"></i>{{ t('map.infrastructure') }}</span><span><i class="tri"></i>{{ t('map.teams') }}</span>
+    </div>
+    <p class="muted small">{{ t('map.legend_hint') }} · {{ t('map.attribution') }}</p>
+  </form>
+
+  <div class="card body">{{ mapsvg(m, True) }}</div>
+
+  <div class="card body list">
+    <h2>{{ t('map.incidents') }}</h2>
+    {% for p_ in m.incidents|sort(attribute='score', reverse=True) %}
+    <a class="line" href="/incidents/{{ p_.i.incident_code }}"><b>{{ p_.i.incident_code }}</b> {{ sev(p_.i.severity) }}<small>{{ p_.i.title }} · {{ p_.i.location_name }}</small></a>
+    {% else %}<p class="muted">{{ t('inc.no_incidents') }}</p>{% endfor %}
+    {% if 'teams' in layers %}<h2>{{ t('map.teams') }}</h2>
+    {% for u in m.units %}<div class="line"><b>{{ u.r.name }}</b><small>{{ t('resstat.' ~ u.r.status) }} · {{ u.r.location_name }}</small></div>{% endfor %}{% endif %}
+  </div>
+</div>
+{% endblock %}
