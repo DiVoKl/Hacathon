@@ -39,6 +39,31 @@ def _shifter(base):
     return shift
 
 
+def _companies(d):
+    """Managing companies with their routine times, plus past deployments the averages are learned from."""
+    from datetime import datetime, timedelta, timezone
+    from . import timing
+
+    for c in d.get("companies", []):
+        if not db.Company.one(name=c["name"]):
+            db.Company.add(**c, learned={}, arrival={})
+    timing.ensure_all()
+    base = datetime.now(timezone.utc).replace(microsecond=0)
+    for h in d.get("history", []):
+        sent = base - timedelta(days=h["days"], hours=3)
+        comp = timing.company(h["company"])
+        est_travel = round(h["km"] / timing.SPEED_KMH * 60)
+        db.Timing.add(team=h["team"], company=comp.name, incident_code="", category=h["category"], headers=h["headers"],
+                      state="done", km=h["km"], traffic=1.0, deployed_at=sent.isoformat().replace("+00:00", "Z"),
+                      arrived_at=(sent + timedelta(minutes=h["arrival"])).isoformat().replace("+00:00", "Z"),
+                      finished_at=(sent + timedelta(minutes=h["arrival"] + h["work"])).isoformat().replace("+00:00", "Z"),
+                      est_readiness=comp.readiness_minutes, est_travel=est_travel,
+                      est_work=sum(timing.baseline(comp, x) for x in h["headers"]), est_return=est_travel,
+                      act_arrival=h["arrival"], act_work=h["work"])
+    for comp in db.Company.all():
+        timing.learn(comp)
+
+
 def load(force=False):
     """Returns the number of incidents written; 0 when data already exists."""
     if db.Incident.one() is not None and not force:
@@ -70,6 +95,9 @@ def load(force=False):
                         location_name=r["location_name"], lat=r["lat"], lng=r["lng"], status=r["status"],
                         assigned_incident_code=r.get("assigned_incident_id") or "", deployment_minutes=r.get("deployment_minutes"),
                         capacity=r.get("capacity"))
+    _companies(d)
+    from . import hemel
+    hemel.ensure_all()
     for i in d["incidents"]:
         row = criticality(shift(i))
         if row.get("status") == "resolved" and not row.get("resolved_at"):
@@ -88,6 +116,7 @@ def load(force=False):
             row["cleared"] = [{"header": h, "team": row.get("assigned_team") or "—", "at": row["resolved_at"], "by": "demo"}
                               for h in headers.needed(SimpleNamespace(**{"required_capabilities": row.get("required_capabilities"), "category": row.get("category")}))]
             row["headers"] = []
+        row["severity"] = score["level"]  # severity is the level of the 10-metric score
         db.Incident.add(**row, risk_score=score["score"], risk_level=score["level"],
                         risk_model_version=score["model_version"], calculated_risk_score=score["score"])
     for r in d["relationships"]:
@@ -106,8 +135,32 @@ def load(force=False):
         db.Notice.add(**n)
     for x in d["decisions"]:
         db.Decision.add(**shift(x))
-    for r in d.get("reports", []):
-        db.Report.add(**shift(r))
+    from . import verify
+
+    places = {i.incident_code: i for i in db.Incident.all()}
+    loose = []
+    for n, r in enumerate(d.get("reports", [])):
+        row = shift(r)
+        linked = places.get(row.get("incident_code"))
+        if row.get("lat") is None and linked is not None:
+            # reports about a known incident sit around it (a few hundred metres apart)
+            row["lat"] = round(linked.lat + ((n % 3) - 1) * 0.004, 5)
+            row["lng"] = round(linked.lng + ((n % 2) - 0.5) * 0.008, 5)
+            row.setdefault("location_name", linked.location_name)
+        row.setdefault("kind", linked.category if linked is not None and linked.category in verify.KINDS else "other")
+        report = db.Report.add(**row, verdict="pending")
+        if not report.incident_code:
+            loose.append(report)
+    for report in loose:  # unlinked reports go through the same duplicate check as live intake
+        verify.link_duplicate(report)
+    from . import timing
+
+    for unit in db.Resource.all():  # teams already out in the demo: their estimate starts when work began
+        inc = places.get(unit.assigned_incident_code)
+        if inc is not None and inc.status != "resolved":
+            sent = inc.work_first_at or inc.detected_at
+            unit.deployed_at = sent
+            timing.start(unit, inc, sent)
     return len(d["incidents"])
 
 
@@ -116,5 +169,6 @@ def wipe():
     from sqlalchemy import delete
 
     for model in (db.Organization, db.Service, db.Asset, db.Dependency, db.Incident, db.Relationship, db.Report, db.Resource,
-                  db.Task, db.Recommendation, db.Decision, db.Event, db.Notice, db.Sitrep, db.Scenario, db.Step):
+                  db.Task, db.Recommendation, db.Decision, db.Event, db.Notice, db.Sitrep, db.Scenario, db.Step,
+                  db.Request, db.Completion, db.Company, db.Timing, db.Lesson):
         db.session.execute(delete(model))

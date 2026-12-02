@@ -12,7 +12,7 @@
   <label class="wide">{{ t('common.name') }} (עברית)<input name="title_he" value="{{ i.title_he if i }}" maxlength="300" dir="rtl"></label>
   <label class="wide">{{ t('common.description') }}<textarea name="description" rows="3">{{ i.description if i }}</textarea></label>
   <label>{{ t('common.category') }}<select name="category">{% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if i and i.category == c }}>{{ t('cat.' ~ c) }}</option>{% endfor %}</select></label>
-  <label>{{ t('common.severity') }}<select name="severity">{% for s in SEVERITIES %}<option value="{{ s }}" {{ 'selected' if (i.severity if i else 'high') == s }}>{{ t('sev.' ~ s) }}</option>{% endfor %}</select></label>
+  <label>{{ t('common.severity') }}<input value="{{ t('sev.' ~ i.severity) if i else '' }}" readonly placeholder="{{ t('mx.auto') }}"><small class="muted">{{ t('mx.auto') }}</small></label>
   <label>{{ t('common.status') }}<select name="status">{% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if (i.status if i else 'reported') == s }}>{{ t('stat.' ~ s) }}</option>{% endfor %}</select></label>
   <label>{{ t('common.confidence') }}<select name="confidence">{% for c in CONFIDENCE %}<option value="{{ c }}" {{ 'selected' if (i.confidence if i else 'unverified') == c }}>{{ t('conf.' ~ c) }}</option>{% endfor %}</select></label>
   <label>{{ t('inc.reporting_org') }}<input name="reporting_org" value="{{ i.reporting_org if i }}" list="orgs"></label>
@@ -33,12 +33,21 @@
     {% set current = hopen(i) if i else [] %}
     {% for hd in HEADERS %}<label class="check"><input type="checkbox" name="headers" value="{{ hd }}" {{ 'checked' if hd in current }}> {{ hicon[hd] }} {{ t('hdr.' ~ hd) }}</label>{% endfor %}
   </fieldset>
-  <label>{{ t('inc.service_crit') }} (0-100)<input type="number" min="0" max="100" name="service_criticality" value="{{ i.service_criticality|int if i and i.service_criticality is not none else ('' if i else 70) }}"></label>
-  <label>{{ t('inc.impact') }} (0-100)<input type="number" min="0" max="100" name="impact_level" value="{{ (i.operational_impact if i.operational_impact is not none else i.impact_level)|int if i and (i.operational_impact is not none or i.impact_level is not none) else ('' if i else 60) }}"></label>
-  <label>{{ t('inc.urgency') }} (0-100)<input type="number" min="0" max="100" name="urgency" value="{{ i.urgency|int if i and i.urgency is not none else ('' if i else 60) }}"></label>
+  <fieldset class="wide"><legend>{{ t('mx.title') }} — {{ t('mx.formhint') }}</legend>
+    <div class="metrics">
+    {% for k in METRICS %}<label>{{ t('mx.' ~ k) }}<small>{{ t('mx.' ~ k ~ '.hint') }}</small>
+      <input type="number" min="1" max="100" name="m_{{ k }}" value="{{ (i.metrics or {}).get(k)|int if i and (i.metrics or {}).get(k) is not none }}" placeholder="{{ t('mx.est') }} {{ guess[k]|int }}"></label>{% endfor %}
+    </div>
+    <p class="muted small">{{ t('mx.scale') }}</p>
+    <div class="levels">{% for s in SEVERITIES %}<span class="badge plain {{ s }}">{{ t('sev.' ~ s) }}</span>{% endfor %}</div>
+  </fieldset>
+  <details class="wide"><summary class="muted small">{{ t('mx.inputs') }}</summary><div class="form cols">
+  <label>{{ t('inc.service_crit') }} (1-100)<input type="number" min="0" max="100" name="service_criticality" value="{{ i.service_criticality|int if i and i.service_criticality is not none else ('' if i else 70) }}"></label>
+  <label>{{ t('inc.impact') }} (1-100)<input type="number" min="0" max="100" name="impact_level" value="{{ (i.operational_impact if i.operational_impact is not none else i.impact_level)|int if i and (i.operational_impact is not none or i.impact_level is not none) else ('' if i else 60) }}"></label>
+  <label>{{ t('inc.urgency') }} (1-100)<input type="number" min="0" max="100" name="urgency" value="{{ i.urgency|int if i and i.urgency is not none else ('' if i else 60) }}"></label>
   <label>{{ t('inc.population') }}<input type="number" min="0" name="population_affected" value="{{ i.population_affected|int if i and i.population_affected is not none else ('' if i else 50000) }}"></label>
+  </div></details>
   <label class="check wide"><input type="checkbox" name="immediate_danger" value="1" {{ 'checked' if i and i.immediate_danger }}> {{ t('risk.danger') }}</label>
-  <p class="muted small wide">{{ t('inc.risk_explain') }}: service criticality 45% · operational impact 35% · urgency 20%. {{ t('risk.provisional') }}.</p>
   <div class="wide"><button class="btn primary">{{ t('common.save') }}</button></div>
 </form>
 {% endblock %}

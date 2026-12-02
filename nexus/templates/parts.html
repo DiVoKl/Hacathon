@@ -2,6 +2,10 @@
 <span class="badge {{ level }}">{{ t('sev.' ~ level) }}</span>
 {%- endmacro %}
 
+{% macro handled(i) -%}{% set s = hstate(i) -%}
+<span class="badge plain hs-{{ s }}">{{ {'unhandled': '○', 'handling': '◐', 'handled': '✓', 'false': '✗'}[s] }} {{ t('hs.' ~ s) }}</span>
+{%- endmacro %}
+
 {% macro stat(status) -%}
 <span class="badge plain s-{{ status }}">{{ t('stat.' ~ status) }}</span>
 {%- endmacro %}

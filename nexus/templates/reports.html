@@ -11,33 +11,50 @@
   <input type="search" name="q" value="{{ q }}" placeholder="{{ t('common.search') }}">
   <select name="category" data-auto><option value="all">{{ t('common.all') }} · {{ t('report.category') }}</option>
     {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ t('repcat.' ~ c) }}</option>{% endfor %}</select>
+  <select name="kind" data-auto><option value="all">{{ t('common.all') }} · {{ t('rep.kind') }}</option>
+    {% for k in kinds %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ t('cat.' ~ k) }}</option>{% endfor %}</select>
+  <select name="state" data-auto>{% for s in ['all', 'pending', 'real', 'false', 'merged'] %}<option value="{{ s }}" {{ 'selected' if s == state }}>{{ t('common.all') ~ ' · ' ~ t('rep.verdict') if s == 'all' else t('rep.' ~ s) }}</option>{% endfor %}</select>
   <label class="check"><input type="checkbox" name="clarify" value="1" data-auto {{ 'checked' if clarify }}> {{ t('report.clarification') }}</label>
   <button class="btn">{{ t('common.filter') }}</button>
   <span class="muted end">{{ rows|length }} {{ t('common.results') }}</span>
 </form>
 
+{% if open_requests %}
+<section class="card"><header><h2>☎ {{ t('ver.open') }} · {{ open_requests|length }}</h2></header><div class="body">
+  {% for q in open_requests %}<div class="line row"><b>{{ '🚓' if q.kind == 'verify' else '☎' }} {{ q.target }}</b>
+    <span>{{ q.message|truncate(90) }}</span><span class="grow"></span>
+    <small>{{ ago(q.sent_at) }}{% if q.eta_minutes %} · ETA {{ q.eta_minutes|int }} {{ t('common.minutes') }}{% endif %}</small>
+    {% set target = db_report(q.report_code) %}{% if target %}<a class="pill" href="/reports/{{ target.id }}">{{ q.report_code }}</a>{% elif q.incident_code %}<a class="pill" href="/incidents/{{ q.incident_code }}">{{ q.incident_code }}</a>{% endif %}</div>{% endfor %}
+</div></section>
+{% endif %}
+
 <div class="card scroll">
 <table class="table">
-  <thead><tr><th>{{ t('report.code') }}</th><th>{{ t('report.claim') }}</th><th>{{ t('report.org') }}</th><th>{{ t('report.severity_reported') }}</th>
+  <thead><tr><th>{{ t('report.code') }}</th><th>{{ t('report.claim') }}</th><th>{{ t('rep.verdict') }}</th><th>{{ t('report.org') }}</th><th>{{ t('report.severity_reported') }}</th>
     <th>{{ t('report.occurred') }}</th><th>{{ t('report.received') }}</th><th>{{ t('report.linked') }}</th></tr></thead>
   <tbody>
   {% for r in rows %}
-  <tr>
-    <td class="mono">{{ r.report_code }}</td>
-    <td><b>{{ r.title }}</b>{% if not r.claim.startswith(r.title) %}<small>{{ r.claim }}</small>{% endif %}
+  <tr data-href="/reports/{{ r.id }}">
+    <td class="mono"><a href="/reports/{{ r.id }}">{{ r.report_code }}</a></td>
+    <td><span class="tag">{{ t('cat.' ~ r.kind) }}</span> <b>{{ r.title }}</b>{% if r.location_name %}<small>📍 {{ r.location_name }}</small>{% endif %}{% if not r.claim.startswith(r.title) %}<small>{{ r.claim }}</small>{% endif %}
       {% if r.clarification_needed %}<small class="warn">⚠ {{ t('report.clarification') }}{% if r.conflicts_with %} · {{ t('report.conflicts') }}: {{ r.conflicts_with }}{% endif %}</small>{% endif %}
       {% if r.is_simulated %}<small class="tag">{{ t('sim.label') }}</small>{% endif %}
       {% if r.clarification_needed and r.conflicts_with and can('approve') %}
       <form method="post" action="/reports/{{ r.id }}/resolve" data-confirm="{{ t('report.resolve') }}?">{{ token() }}<button class="pill">✓ {{ t('report.resolve') }}</button></form>{% endif %}
       {% if r.clarification_needed and not r.conflicts_with and can('approve') and r.confidence != 'confirmed' %}
       <form method="post" action="/reports/{{ r.id }}/resolve">{{ token() }}<button class="pill">✓ {{ t('report.confirm') }}</button></form>{% endif %}</td>
+    <td class="nowrap">{% if r.duplicate_of %}<span class="badge plain vd-dup">⧉ {{ r.duplicate_of }}</span><small>{{ r.match_note }}</small>
+      {% elif r.verdict == 'real' %}<span class="badge plain vd-real">✓ {{ t('rep.real') }}</span>
+      {% elif r.verdict == 'false' %}<span class="badge plain vd-false">✗ {{ t('rep.false') }}</span>
+      {% else %}<span class="badge plain vd-pending">? {{ t('rep.pending') }}</span>{% endif %}
+      {% set n = copies(r) %}{% if n %}<small>⧉ {{ t('rep.reportedtimes', n=n + 1) }}</small>{% endif %}</td>
     <td>{{ r.reporting_org }}<small>{{ t('repcat.' ~ r.source_category) }}</small></td>
     <td>{{ t('report.unknown') if r.severity_reported == 'unknown' else t('sev.' ~ r.severity_reported) }}</td>
     <td class="nowrap">{{ t('report.unknown_time') if r.occurred_at_unknown else stamp(r.occurred_at) }}</td>
     <td class="nowrap">{{ stamp(r.received_at) }}</td>
     <td>{% if r.incident_code %}<a href="/incidents/{{ r.incident_code }}">{{ r.incident_code }}</a>{% else %}<span class="muted">{{ t('report.unlinked') }}</span>{% endif %}</td>
   </tr>
-  {% else %}<tr><td colspan="7" class="muted center">{{ t('report.empty') }}</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="8" class="muted center">{{ t('report.empty') }}</td></tr>{% endfor %}
   </tbody>
 </table>
 </div>
@@ -48,6 +65,11 @@
     {{ token() }}
     <h2 class="wide">{{ t('report.new') }}</h2>
     <label>{{ t('report.code') }} ({{ t('common.optional') }})<input name="report_code" maxlength="40"></label>
+    <label>{{ t('rep.kind') }} *<select name="kind">{% for k in kinds %}<option value="{{ k }}">{{ t('cat.' ~ k) }}</option>{% endfor %}</select></label>
+    <label>{{ t('rep.city') }}<select name="city" id="repcity"><option value="">—</option>{% for c in cities %}<option value="{{ c.code }}" data-lat="{{ c.lat }}" data-lng="{{ c.lng }}" data-name="{{ c.he if lang == 'he' else c.en }}">{{ c.he if lang == 'he' else c.en }}</option>{% endfor %}</select></label>
+    <label class="wide">{{ t('common.location') }} ({{ t('rep.street') }})<input name="location_name" id="repplace"></label>
+    <label>Lat<input type="number" step="0.0001" name="lat" id="replat"></label>
+    <label>Lng<input type="number" step="0.0001" name="lng" id="replng"></label>
     <label>{{ t('report.category') }}<select name="source_category">{% for c in categories %}<option value="{{ c }}">{{ t('repcat.' ~ c) }}</option>{% endfor %}</select></label>
     <label class="wide">{{ t('report.org') }} *<input name="reporting_org" required list="orgs"></label>
     <datalist id="orgs">{% for o in p.organizations %}<option value="{{ o.name }}">{% endfor %}</datalist>

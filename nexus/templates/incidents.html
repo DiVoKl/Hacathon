@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "parts.html" import sev, stat, riskvalue, select, timer with context %}
+{% from "parts.html" import sev, stat, riskvalue, select, timer, handled with context %}
 {% block title %}{{ t('inc.title') }}{% endblock %}
 {% block content %}
 <div class="heading">
@@ -11,6 +11,7 @@
   <input type="search" name="q" value="{{ q }}" placeholder="{{ t('common.search') }}">
   {{ select('severity', SEVERITIES, f.severity, 'sev', t('common.severity')) }}
   {{ select('status', STATUSES, f.status, 'stat', t('common.status')) }}
+  {{ select('state', STATES, f.state, 'hs', t('hs.title')) }}
   {{ select('category', CATEGORIES, f.category, 'cat', t('common.category')) }}
   {{ select('confidence', CONFIDENCE, f.confidence, 'conf', t('common.confidence')) }}
   <label class="check"><input type="checkbox" name="resolved" value="1" data-auto {{ 'checked' if resolved }}> {{ t('stat.resolved') }}</label>
@@ -34,7 +35,7 @@
     <td class="muted">{{ t('cat.' ~ i.category) }}</td>
     <td>{{ sev(i.severity) }}</td>
     <td class="end">{{ riskvalue(i) }}</td>
-    <td>{{ stat(i.status) }}</td>
+    <td>{{ stat(i.status) }}<br>{{ handled(i) }}</td>
     <td class="muted cut">{{ i.assigned_team or t('common.unassigned') }}</td>
     {% set tm = timers(i) %}
     <td class="nowrap">{% if tm.life_running %}{{ timer(tm.life_from, 0, True, tm.life_ms) }}{% else %}<b class="timer off">{{ hms(tm.life_ms) }}</b><small class="okay">✓ {{ stamp(i.resolved_at) }}</small>{% endif %}</td>

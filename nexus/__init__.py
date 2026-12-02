@@ -8,7 +8,7 @@ from pathlib import Path
 
 from flask import Flask, g, render_template, request, session
 
-from . import auth, db, guard, headers, lang, risk, views
+from . import auth, db, guard, headers, lang, ops, risk, views
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -91,7 +91,7 @@ def create(config=None):
         return {
             "t": lang.t, "lang": lang.current(), "dir": "rtl" if lang.current() == "he" else "ltr",
             "theme": session.get("theme", "dark"), "csrf": guard.token, "can": auth.can, "me": user,
-            "clock": lang.clock, "ago": lang.ago, "span": lang.span, "hms": lang.hms, "hopen": headers.open_, "hicon": headers.ICON, "HEADERS": headers.ORDER, "stamp": lang.stamp, "md": lang.markdown,
+            "clock": lang.clock, "ago": lang.ago, "span": lang.span, "mins": lang.mins, "hms": lang.hms, "hopen": headers.open_, "hstate": ops.state, "hicon": headers.ICON, "HEADERS": headers.ORDER, "stamp": lang.stamp, "md": lang.markdown,
             "score": risk.score, "effective": risk.effective, "tone": tone,
             "notices": unread[:8], "unread": len(unread), "livecount": len(live),
             "critcount": len([i for i in live if i.severity == "critical"]),
@@ -107,12 +107,12 @@ def create(config=None):
 def tone(score):
     if score is None:
         return "provisional"
-    return "critical" if score >= 80 else "high" if score >= 60 else "medium" if score >= 30 else "low"
+    return risk.level(score)
 
 
 NAV = [
-    ("/", "nav.national", "🗺"), ("/command", "nav.command", "◉"), ("/reports", "nav.reports", "✉"), ("/incidents", "nav.incidents", "⚠"),
+    ("/", "nav.national", "🗺"), ("/command", "nav.command", "◉"), ("/hemel", "nav.hemel", "🏛"), ("/reports", "nav.reports", "✉"), ("/incidents", "nav.incidents", "⚠"),
     ("/map", "nav.map", "⌖"), ("/correlation", "nav.correlation", "⋈"), ("/assistant", "nav.assistant", "✦"),
-    ("/tasks", "nav.tasks", "☑"), ("/resources", "nav.resources", "▦"), ("/timeline", "nav.timeline", "◷"),
+    ("/tasks", "nav.tasks", "☑"), ("/done", "nav.done", "✔"), ("/resources", "nav.resources", "▦"), ("/field", "nav.field", "🚑"), ("/timeline", "nav.timeline", "◷"),
     ("/sitreps", "nav.sitreps", "▤"), ("/simulation", "nav.simulation", "⚗"), ("/settings", "nav.settings", "⚙"),
 ]

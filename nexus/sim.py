@@ -21,7 +21,7 @@ def code(n):
 def incident(**values):
     ops.criticality(values)
     score = risk.compute(values)
-    values.update(risk_score=score["score"], risk_level=score["level"], risk_model_version=score["model_version"],
+    values.update(risk_score=score["score"], risk_level=score["level"], risk_model_version=score["model_version"], severity=score["level"],
                   calculated_risk_score=score["score"], detected_at=now(), latest_update_at=now(), is_simulated=True)
     return db.Incident.add(**values)
 
@@ -120,8 +120,8 @@ def step8():
     if target:
         values = dict(target.data(), impact_level=92, operational_impact=None, urgency=93, escalation_probability=84)
         score = risk.compute(values)
-        target.update(severity="critical", impact_level=92, urgency=93, escalation_probability=84,
-                      risk_score=score["score"], risk_level=score["level"])
+        target.update(severity=score["level"], impact_level=92, urgency=93, escalation_probability=84,
+                      risk_score=score["score"], risk_level=score["level"], risk_model_version=score["model_version"])
     ops.event(event_type="severity_change", title=f"{code('04')} escalated to critical",
               description="Hospital clinical systems degraded further; admissions fully on downtime procedure.",
               severity="critical", incident_code=code("04"), actor="NEXUS risk engine", is_simulated=True)
@@ -198,6 +198,8 @@ def reinforce():
         db.Resource.add(**u, status="available", assigned_incident_code="", is_simulated=True)
         made += 1
     if made:
+        from . import timing
+        timing.ensure_all()
         ops.event(event_type="resource_deployed", title=f"{made} simulated response units joined the exercise",
                   description="Two additional units of every type are available for the scenario.",
                   severity="low", actor="Simulation", is_simulated=True)
@@ -247,6 +249,8 @@ def due(current):
 def reset():
     for model in db.SIMULATED:
         db.session.execute(delete(model).where(model.is_simulated.is_(True)) if hasattr(model, "is_simulated") else delete(model))
+    # Tasks & Operations starts empty: every task left on the board goes, simulated or not
+    db.session.execute(delete(db.Task))
     for unit in db.Resource.all():
         if unit.is_simulated:
             db.session.delete(unit)

@@ -33,6 +33,10 @@
     {% for u in p.resources %}{% set th = theads(u) %}{% set ok = need is none or (th|select('in', need)|list) %}
     <option value="{{ u.name }}" data-heads="{{ th|join(' ') }}" {{ 'selected' if task and task.assigned_team == u.name }} {{ 'hidden disabled' if not ok and not (task and task.assigned_team == u.name) }}>{{ u.name }} · {% for hd in th %}{{ tmap.labels[hd].split(' ')[0] }}{% endfor %} · {{ t('resstat.' ~ u.status) }}</option>{% endfor %}</select>
     {% if not can('assign') %}<input type="hidden" name="assigned_team" value="{{ task.assigned_team if task }}">{% endif %}</label>
+  {% if unit and teamstate %}<p class="small">{{ t('task.teamstate') }}: <span class="badge plain fs-{{ teamstate.state }}">{{ t('fld.' ~ teamstate.state) }}</span>
+    {% if teamstate.incident %} → <a href="/incidents/{{ teamstate.incident }}">{{ teamstate.incident }}</a>{% endif %}{% if teamreach is not none and teamstate.state in ('base', 'ready', 'en_route') %} · {{ t('tm.arrivalrow') }} {{ teamreach }}′{% endif %}
+    · <a href="/resources">{{ t('nav.resources') }}</a></p>{% endif %}
+  <p class="small muted">{{ t('res.reachhint') }}</p>
   {% if cap %}<p class="small muted">{{ t('task.workload') }} {{ load }} / {{ t('task.capacity') }} {{ cap|int }}</p>{% endif %}
   <label>{{ t('common.progress') }} %<input type="number" min="0" max="100" name="completion" value="{{ task.completion|int if task else 0 }}"></label>
   <label class="wide">{{ t('task.override_note') }}<input name="assignment_note" value="{{ task.assignment_note if task }}"></label>

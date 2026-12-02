@@ -5,23 +5,25 @@
   {{ token() }}
   <label>{{ t('common.name') }} *<input name="name" value="{{ r.name if r }}" required></label>
   <label>{{ t('common.type') }}<select name="type">{% for x in types %}<option value="{{ x }}" {{ 'selected' if r and r.type == x }}>{{ x }}</option>{% endfor %}</select></label>
-  <label>{{ t('common.organization') }}<input name="organization" value="{{ r.organization if r }}"></label>
+  <label>{{ t('co.company') }}<input name="organization" value="{{ r.organization if r }}" list="companies"></label>
   <label>{{ t('common.status') }}<select name="status">{% for x in statuses %}<option value="{{ x }}" {{ 'selected' if r and r.status == x }}>{{ t('resstat.' ~ x) }}</option>{% endfor %}</select></label>
   <label class="wide">{{ t('res.capabilities') }} (comma separated)<input name="capabilities" value="{{ (r.capabilities or [])|join(', ') if r }}"></label>
-  <label>{{ t('common.location') }}<input name="location_name" value="{{ r.location_name if r }}"></label>
+  <label>{{ t('tm.base') }}<input name="location_name" value="{{ r.location_name if r }}"></label>
   <label>{{ t('task.capacity') }}<input type="number" min="1" max="100" name="capacity" value="{{ r.capacity|int if r and r.capacity }}"></label>
   <label>Lat<input type="number" step="0.0001" name="lat" value="{{ r.lat if r and r.lat is not none }}"></label>
   <label>Lng<input type="number" step="0.0001" name="lng" value="{{ r.lng if r and r.lng is not none }}"></label>
-  <label>{{ t('res.deployment_time') }} ({{ t('common.minutes') }})<input type="number" min="0" name="deployment_minutes" value="{{ r.deployment_minutes|int if r and r.deployment_minutes is not none }}"></label>
+  <label>{{ t('tm.readyfull') }} ({{ t('common.minutes') }})<input type="number" min="0" name="deployment_minutes" value="{{ r.deployment_minutes|int if r and r.deployment_minutes is not none }}"></label>
 {% endmacro %}
 {% block content %}
+<datalist id="companies">{% for c in companies %}<option value="{{ c }}">{% endfor %}</datalist>
 <div class="heading">
   <div><h1>{{ t('res.title') }}</h1><p>{{ t('res.subtitle') }}</p></div>
+  <a class="btn" href="/companies">⏲ {{ t('co.title') }}</a>
   {% if can('create') %}<button class="btn primary" data-open="newunit">+ {{ t('res.new') }}</button>{% endif %}
 </div>
 
 {% for c in short %}
-<div class="flash error">⚠ {{ t('res.conflict') }}: {{ c.cap }} — {{ c.need }} / {{ c.free }} · {{ t('res.conflict_body', count=c.need) }}</div>
+<div class="flash error">⚠ {{ t('res.conflict') }}: {{ c.cap }} — {{ c.need }} / {{ c.free }} · {{ t('res.conflict_body', count=c.need, capability=c.cap) }}</div>
 {% endfor %}
 
 <div class="cards">
@@ -31,17 +33,20 @@
     <small>{{ r.organization }} · {{ r.type }} · {{ r.location_name }}{% if r.is_simulated %} · <span class="tag">{{ t('sim.label') }}</span>{% endif %}</small>
     <p class="small">{% for hd in theads(r) %}<span class="hchip">{{ hicon[hd] }} {{ t('hdr.' ~ hd) }}</span> {% endfor %}</p>
     <p class="small">{% for c in r.capabilities or [] %}<span class="tag">{{ c }}</span> {% endfor %}</p>
-    <small>{{ t('res.deployment_time') }}: {{ r.deployment_minutes|int if r.deployment_minutes is not none else '—' }} {{ t('common.minutes') }}
+    {% set run = runs.get(r.name) %}{% if run %}<small class="{{ 'okay' if run.state == 'on_site' else '' }}">⏲ {% if run.state == 'on_site' %}{{ t('resstat.on_site') }} {{ clock(run.arrived_at) }} · {{ t('tm.took') }} {{ run.act_arrival|round|int }}′{% else %}{{ t('resstat.en_route') }} · {{ t('tm.eta') }} {{ clock(run.deployed_at, (run.est_readiness or 0) + (run.est_travel or 0)) }}{% endif %} · {{ t('tm.outer') }} {{ mins(run.est_outer) }}</small>{% endif %}
+    <small>{{ t('tm.base') }}: {{ r.location_name or '—' }} · {{ t('tm.ready') }}: {{ r.deployment_minutes|int if r.deployment_minutes is not none else '—' }} {{ t('common.minutes') }}
       {% if r.capacity %} · {{ t('task.capacity') }} {{ r.capacity|int }}{% endif %}</small>
     <small>{{ t('res.assignment') }}: {% if r.assigned_incident_code %}<a href="/incidents/{{ r.assigned_incident_code }}">{{ r.assigned_incident_code }}</a>{% else %}—{% endif %}</small>
+    <small>☑ {{ t('res.tasks') }}: {% for x in jobs.get(r.name, []) %}<a href="/tasks/{{ x.id }}" class="tag">{{ x.task_code }} · {{ t('taskstat.' ~ x.status) }}</a> {% else %}<span class="muted">{{ t('res.notasks') }}</span>{% endfor %}</small>
     <div class="row wrap">
       {% if can('assign') %}
         {% if r.status == 'available' %}
         <form method="post" action="/resources/{{ r.id }}/deploy" class="row">{{ token() }}
           <select name="incident_code" required><option value="">{{ t('res.deploy') }} →</option>
-            {% for i in live if fits(r, i) %}<option value="{{ i.incident_code }}">{{ i.incident_code }} · {{ i.title|truncate(32) }}</option>{% endfor %}</select>
-          <button class="btn primary">{{ t('res.deploy') }}</button></form>
+            {% for i in live if fits(r, i) %}<option value="{{ i.incident_code }}">{{ i.incident_code }} · {{ i.title|truncate(28) }} · {{ reach(r, i) }}′</option>{% endfor %}</select>
+          <button class="btn primary">{{ t('res.deploy') }}</button></form><small class="muted">{{ t('res.reachhint') }}</small>
         {% elif r.assigned_incident_code %}
+        {% if not r.arrived_at %}<form method="post" action="/resources/{{ r.id }}/arrive">{{ token() }}<button class="btn ok">📍 {{ t('tm.arrive') }}</button></form>{% endif %}
         <form method="post" action="/resources/{{ r.id }}/release">{{ token() }}<button class="btn">{{ t('res.release') }}</button></form>
         {% endif %}
       {% endif %}

@@ -20,7 +20,7 @@
   <section class="card">
     <header><h2>{{ t('sit.history') }}</h2></header>
     <div class="body">
-      {% for r in rows %}<a class="line {{ 'on' if current and r.id == current.id }}" href="?id={{ r.id }}"><b>{{ r.title }}</b><small>{{ r.incident_count|int }} {{ t('top.active')|lower }} · {{ r.critical_count|int }} {{ t('top.critical')|lower }} · {{ r.generated_by }}</small></a>
+      {% for r in rows %}<a class="line {{ 'on' if current and r.id == current.id }}" href="?id={{ r.id }}"><b>{% if r.region %}🏛 {% endif %}{{ r.title }}</b><small>{{ r.incident_count|int }} {{ t('top.active')|lower }} · {{ r.critical_count|int }} {{ t('top.critical')|lower }} · {{ r.generated_by }}</small></a>
       {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
     </div>
   </section>

@@ -210,7 +210,19 @@
     "network_engineering"
    ],
    "estimated_resolution": "4-6 hours",
-   "is_simulated": false
+   "is_simulated": false,
+   "metrics": {
+    "life": 30,
+    "scope": 95,
+    "population": 92,
+    "infrastructure": 100,
+    "resources": 70,
+    "urgency": 95,
+    "response": 85,
+    "duration": 95,
+    "order": 55,
+    "environment": 10
+   }
   },
   {
    "incident_code": "INC-2026-0142",
@@ -286,7 +298,19 @@
     "medical"
    ],
    "estimated_resolution": "1-2 hours",
-   "is_simulated": false
+   "is_simulated": false,
+   "metrics": {
+    "life": 95,
+    "scope": 95,
+    "population": 95,
+    "infrastructure": 100,
+    "resources": 85,
+    "urgency": 98,
+    "response": 95,
+    "duration": 85,
+    "order": 75,
+    "environment": 40
+   }
   },
   {
    "incident_code": "INC-2026-0144",
@@ -712,6 +736,18 @@
   {
    "name": "National Emergency Management Authority",
    "type": "emergency",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Resident (hotline 106)",
+   "type": "public",
+   "region": "National",
+   "contact": ""
+  },
+  {
+   "name": "Social media monitoring",
+   "type": "monitoring",
    "region": "National",
    "contact": ""
   }
@@ -1968,7 +2004,74 @@
    "occurred_at": "",
    "occurred_at_unknown": true,
    "conflicts_with": "",
-   "clarification_needed": true
+   "clarification_needed": true,
+   "kind": "fire",
+   "lat": 32.0823,
+   "lng": 34.8148,
+   "location_name": "Ramat Gan — Bialik St. telecom cabinet"
+  },
+  {
+   "report_code": "RPT-2026-116",
+   "title": "Smoke from a street cabinet in Ramat Gan",
+   "reporting_org": "Resident (hotline 106)",
+   "source_category": "other",
+   "source_type": "other",
+   "claim": "Smoke coming out of a grey street cabinet near Bialik St., Ramat Gan.",
+   "incident_code": "",
+   "severity_reported": "unknown",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:57:00.000Z",
+   "reported_at": "2026-01-01T11:57:00.000Z",
+   "occurred_at": "2026-01-01T11:56:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "kind": "fire",
+   "lat": 32.0832,
+   "lng": 34.8158,
+   "location_name": "Ramat Gan — Bialik St."
+  },
+  {
+   "report_code": "RPT-2026-117",
+   "title": "Smoke seen near Jabotinsky Rd., Ramat Gan",
+   "reporting_org": "Israel Police — Dan district",
+   "source_category": "security_field",
+   "source_type": "security_field",
+   "claim": "Patrol reports light smoke behind a shop on Jabotinsky Rd., about 600 m from the first report.",
+   "incident_code": "",
+   "severity_reported": "low",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:58:00.000Z",
+   "reported_at": "2026-01-01T11:58:00.000Z",
+   "occurred_at": "2026-01-01T11:57:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "kind": "fire",
+   "lat": 32.088,
+   "lng": 34.8135,
+   "location_name": "Ramat Gan — Jabotinsky Rd."
+  },
+  {
+   "report_code": "RPT-2026-118",
+   "title": "Missile impact reported in Holon",
+   "reporting_org": "Social media monitoring",
+   "source_category": "other",
+   "source_type": "other",
+   "claim": "A post claims a missile hit a residential building in Holon. No official confirmation yet.",
+   "incident_code": "",
+   "severity_reported": "critical",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:59:00.000Z",
+   "reported_at": "2026-01-01T11:59:00.000Z",
+   "occurred_at": "",
+   "occurred_at_unknown": true,
+   "conflicts_with": "",
+   "clarification_needed": true,
+   "kind": "missile",
+   "lat": 32.0158,
+   "lng": 34.7795,
+   "location_name": "Holon — Sokolov St."
   }
  ],
  "simunits": [
@@ -2248,6 +2351,163 @@
    "lng": 34.9896,
    "deployment_minutes": 45,
    "capacity": 2
+  }
+ ],
+ "companies": [
+  {
+   "name": "CERT-IL",
+   "readiness_minutes": 15,
+   "routine": {
+    "cyber": 120,
+    "network": 90
+   },
+   "contact": "+972-3-000-0001"
+  },
+  {
+   "name": "Bezeq",
+   "readiness_minutes": 20,
+   "routine": {
+    "communications": 90,
+    "network": 75,
+    "infrastructure": 150
+   },
+   "contact": "+972-3-000-0002"
+  },
+  {
+   "name": "Magen David Adom",
+   "readiness_minutes": 5,
+   "routine": {
+    "medical": 40,
+    "emergency": 50
+   },
+   "contact": "101"
+  },
+  {
+   "name": "Tel Aviv Municipality",
+   "readiness_minutes": 15,
+   "routine": {
+    "municipal": 90,
+    "infrastructure": 160
+   },
+   "contact": "106"
+  },
+  {
+   "name": "IEC",
+   "readiness_minutes": 20,
+   "routine": {
+    "electricity": 120,
+    "infrastructure": 180
+   },
+   "contact": "103"
+  },
+  {
+   "name": "Home Front Command",
+   "readiness_minutes": 10,
+   "routine": {
+    "emergency": 60,
+    "security": 60,
+    "logistics": 45
+   },
+   "contact": "104"
+  }
+ ],
+ "history": [
+  {
+   "team": "Cyber IR Team Alpha",
+   "company": "CERT-IL",
+   "headers": [
+    "cyber"
+   ],
+   "km": 4.0,
+   "days": 12,
+   "arrival": 22,
+   "work": 150,
+   "category": "cyber"
+  },
+  {
+   "team": "Cyber IR Team Bravo",
+   "company": "CERT-IL",
+   "headers": [
+    "cyber"
+   ],
+   "km": 6.5,
+   "days": 7,
+   "arrival": 27,
+   "work": 105,
+   "category": "cyber"
+  },
+  {
+   "team": "Telecom Field Technicians — Center",
+   "company": "Bezeq",
+   "headers": [
+    "communications"
+   ],
+   "km": 9.0,
+   "days": 10,
+   "arrival": 41,
+   "work": 110,
+   "category": "communications"
+  },
+  {
+   "team": "Telecom Field Technicians — North",
+   "company": "Bezeq",
+   "headers": [
+    "communications"
+   ],
+   "km": 14.0,
+   "days": 4,
+   "arrival": 46,
+   "work": 80,
+   "category": "communications"
+  },
+  {
+   "team": "Backup Power Unit 4",
+   "company": "IEC",
+   "headers": [
+    "electricity"
+   ],
+   "km": 11.0,
+   "days": 9,
+   "arrival": 38,
+   "work": 140,
+   "category": "electricity"
+  },
+  {
+   "team": "Infrastructure Repair Unit 2",
+   "company": "IEC",
+   "headers": [
+    "electricity",
+    "infrastructure"
+   ],
+   "km": 7.0,
+   "days": 3,
+   "arrival": 35,
+   "work": 280,
+   "category": "infrastructure"
+  },
+  {
+   "team": "MDA Medical Response 5",
+   "company": "Magen David Adom",
+   "headers": [
+    "medical"
+   ],
+   "km": 3.0,
+   "days": 6,
+   "arrival": 9,
+   "work": 35,
+   "category": "medical"
+  },
+  {
+   "team": "Mobile Command Vehicle 1",
+   "company": "Home Front Command",
+   "headers": [
+    "emergency"
+   ],
+   "km": 12.0,
+   "days": 5,
+   "arrival": 31,
+   "work": 70,
+   "category": "other"
   }
  ]
 }

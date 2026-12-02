@@ -21,6 +21,11 @@
   </div>
 </div>
 
+{% if hm %}
+<a class="card body hemelbar" href="/hemel/{{ hm.region }}">🏛 <b>{{ hm.name }}</b> · {{ t('hm.commander') }} {{ hm.commander }} · ☎ {{ hm.phone }}
+  <span class="grow"></span><span class="{{ 'warn' if hmdue else 'muted' }}">{{ t('hm.lastreport') }}: {{ ago(hm.last_report_at) if hm.last_report_at else t('hm.never') }}{% if hmdue %} ⚠{% endif %}</span> →</a>
+{% endif %}
+
 {% if empty %}
 <div class="empty">{{ t('set.empty') }} {% if can('admin') %}<a href="/settings">{{ t('set.seed') }}</a>{% endif %}</div>
 {% endif %}

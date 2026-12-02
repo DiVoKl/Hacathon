@@ -8,22 +8,24 @@ from types import SimpleNamespace
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
-from . import brief, db, headers, links, ops, regions, risk, rules, seed, sim
+from . import brief, db, expert, headers, hemel, links, ops, regions, risk, rules, seed, sim, timing, verify
+from . import field as crews
 from .auth import ROLES, can, need
 from .guard import client, limiter
 from .lang import t
 
 bp = Blueprint("views", __name__)
 
-SEVERITIES = ["low", "medium", "high", "critical"]
+SEVERITIES = list(risk.LEVELS)
 STATUSES = ["reported", "investigating", "confirmed", "responding", "contained", "awaiting_verification", "resolved"]
-CATEGORIES = ["cyber", "communications", "infrastructure", "security", "medical", "utilities", "transport", "other"]
+CATEGORIES = ["cyber", "communications", "electricity", "water", "sewage", "flood", "municipal", "falling_tree", "collapse",
+              "paha", "assault", "missile", "fire", "medical", "security", "transport", "infrastructure", "utilities", "other"]
 CONFIDENCE = ["unverified", "corroborated", "confirmed"]
 SOURCES = ["soc", "municipality", "hospital", "field_team", "sensor", "manual"]
 REPORT_CATEGORIES = ["communications", "operations", "soc", "security_field", "other"]
 REPORTED = ["unknown", "low", "medium", "high", "critical"]
 RESOURCE_TYPES = ["cyber", "network", "communications", "medical", "emergency", "infrastructure", "security", "vehicle", "equipment", "power"]
-RESOURCE_STATUSES = ["available", "assigned", "en_route", "operational", "unavailable"]
+RESOURCE_STATUSES = ["available", "assigned", "en_route", "on_site", "operational", "unavailable"]
 TASK_STATUSES = ops.TASK_STATUSES
 EVENT_TYPES = ["incident_reported", "severity_change", "status_change", "correlation", "recommendation", "decision",
                "resource_deployed", "task_created", "task_completed", "incident_resolved", "service_change", "simulation"]
@@ -57,6 +59,8 @@ def engine(force=False):
         if ops.watch(scenario):
             changed = True
         if ops.track_all():
+            changed = True
+        if ops.summarize_all():
             changed = True
         if changed:
             db.session.commit()
@@ -103,6 +107,7 @@ def actor():
 
 def done(message="common.saved", target=None, category="ok"):
     ops.track_all()
+    ops.summarize_all()
     db.session.commit()
     bump()
     if message:
@@ -152,7 +157,7 @@ def notices_read():
 
 def regionstats(p, lang):
     """Per region: active and critical incidents, worst severity, open tasks, teams, reports."""
-    rank = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+    rank = {name: n + 1 for n, name in enumerate(risk.LEVELS)}
     out = {r["code"]: {"incidents": 0, "critical": 0, "worst": "", "tasks": 0, "teams": 0, "free": 0, "reports": 0} for r in regions.all_()}
     where = {}
     for i in p.incidents:
@@ -219,7 +224,75 @@ def command():
         urgent=[x for x in brief.task_order(p.tasks) if x.status in rules.ACTIVE_TASK and x.priority in ("critical", "high")][:6],
         mapdata=(home_map := mapdata(p, layers={"incidents", "infrastructure"})), live=geodata(home_map, focus=region),
         region=region, rname=regions.name, rplaces=regions.places, empty=db.Incident.one() is None,
+        hm=hemel.of(code) if region else None, hmdue=hemel.overdue(hemel.of(code), p) if region else False,
     )
+
+
+# ---------------------------------------------------------------- city command teams (Hemel)
+
+@bp.route("/hemel")
+def hemels():
+    p = ops.picture()
+    lang = session.get("lang", "en")
+    hemel.ensure_all()
+    rows = sorted(db.Hemel.all(), key=lambda h: regions.name(regions.get(h.region), lang) if regions.get(h.region) else h.region)
+    stats = hemel.stats(p)
+    due = {h.region: hemel.overdue(h, ops.picture(h.region)) for h in rows}
+    return render_template("hemels.html", rows=rows, stats=stats, due=due, rname=lambda c: regions.name(regions.get(c), lang) if regions.get(c) else c)
+
+
+@bp.route("/hemel/<code>", methods=["GET", "POST"])
+def hemelview(code):
+    region = regions.get(code) or abort(404)
+    h = hemel.of(code)
+    if request.method == "POST":
+        if not can("edit"):
+            abort(403)
+        h.update(commander=field("commander"), deputy=field("deputy"), phone=field("phone", 40), shift=field("shift", 40),
+                 members=[m.strip()[:80] for m in (request.form.get("members") or "").splitlines() if m.strip()][:30],
+                 on_duty=bool(request.form.get("on_duty")), notes=field("notes", 1000))
+        ops.event(event_type="status_change", title=f"{h.name} crew updated", description=f"commander {h.commander}", severity="low", actor=actor())
+        return done(target=url_for("views.hemelview", code=code))
+    p = ops.picture(code)
+    lang = session.get("lang", "en")
+    live = sorted(rules.active(p.incidents), key=lambda i: (ops.state(i, p.tasks) != "unhandled", -risk.score(i)))
+    local, national = hemel.partners(code)
+    asks = [x for x in db.Request.all("-sent_at") if x.hemel == code][:15]
+    reports = [s for s in db.Sitrep.all("-generated_at") if s.region == code][:6]
+    return render_template("hemel.html", h=h, region=region, rname=regions.name(region, lang), places=regions.places(region, lang), p=p,
+                           live=live, state=lambda i: ops.state(i, p.tasks), timers=ops.timers, local=local, national=national,
+                           asks=asks, reports=reports, due=hemel.overdue(h, p), every=hemel.REPORT_EVERY,
+                           free=[u for u in p.resources if u.status == "available"])
+
+
+@bp.route("/hemel/<code>/report", methods=["POST"])
+@need("create")
+def hemel_report(code):
+    regions.get(code) or abort(404)
+    h = hemel.of(code)
+    row = hemel.report(h, ops.picture(code), actor(), session.get("lang", "en"))
+    ops.event(event_type="status_change", title=f"{h.name} filed a situation report", description=row.title, severity="low", actor=actor())
+    return done("hm.reported", url_for("views.sitreps", id=row.id))
+
+
+@bp.route("/hemel/<code>/contact", methods=["POST"])
+@need("create")
+def hemel_contact(code):
+    """Partner coordination: the Hemel sends a message to a partner organisation (optionally about one of its events)."""
+    regions.get(code) or abort(404)
+    h = hemel.of(code)
+    target = field("target")
+    if not db.Organization.one(name=target):
+        return refuse("ver.badtarget")
+    message = field("message", 2000)
+    if len(message) < 3:
+        return refuse("common.required")
+    inc = db.Incident.one(incident_code=field("incident_code", 40)) if field("incident_code", 40) else None
+    row = verify.ask("contact", target, "organization", message, actor(), incident=inc)
+    row.hemel = code
+    ops.event(event_type="status_change", title=f"{h.name} → {target}", description=message, incident_code=inc.incident_code if inc else "",
+              severity="low", actor=actor())
+    return done("ver.sent", url_for("views.hemelview", code=code) + "#coord")
 
 
 # ---------------------------------------------------------------- source reports
@@ -230,12 +303,144 @@ def reports():
     q = request.args.get("q", "").strip().lower()
     category = request.args.get("category", "all")
     clarify = request.args.get("clarify") == "1"
+    kind = request.args.get("kind", "all")
+    state = request.args.get("state", "all")
     rows = [r for r in p.reports
             if (category == "all" or r.source_category == category)
+            and (kind == "all" or r.kind == kind)
+            and (state == "all" or (state == "merged" and (r.merged or r.duplicate_of)) or (state != "merged" and r.verdict == state and not r.duplicate_of))
             and (not clarify or r.clarification_needed)
             and (not q or q in f"{r.report_code} {r.title} {r.claim} {r.reporting_org} {r.area} {r.incident_code}".lower())]
-    return render_template("reports.html", p=p, rows=rows, q=q, category=category, clarify=clarify,
-                           categories=REPORT_CATEGORIES, reported=REPORTED)
+    open_requests = [x for x in db.Request.all("-sent_at") if x.status == "sent"]
+    cities = seed.geo()["cities"]
+    return render_template("reports.html", p=p, rows=rows, q=q, category=category, clarify=clarify, kind=kind, state=state,
+                           categories=REPORT_CATEGORIES, reported=REPORTED, kinds=verify.KINDS, open_requests=open_requests,
+                           cities=cities, copies=lambda r: verify.times(r) - 1,
+                           db_report=lambda code: db.Report.one(report_code=code) if code else None)
+
+
+@bp.route("/reports/<int:rid>")
+def report(rid):
+    row = db.session.get(db.Report, rid) or abort(404)
+    p = ops.picture()
+    primary = db.Report.one(report_code=row.duplicate_of) if row.duplicate_of else None
+    group = [primary] + verify.copies(primary) if primary else [row] + verify.copies(row)
+    near = verify.nearest(row.lat, row.lng, 6) if row.lat is not None else []
+    asks = [x for x in db.Request.all("-sent_at") if x.report_code == row.report_code or (row.incident_code and x.incident_code == row.incident_code)]
+    spot = {"lang": session.get("lang", "en"), "report": {"code": row.report_code, "lat": row.lat, "lng": row.lng, "kind": t("cat." + row.kind),
+            "claim": row.claim, "verdict": row.verdict},
+            "others": [{"code": r.report_code, "lat": r.lat, "lng": r.lng, "claim": r.claim} for r in group if r.id != row.id and r.lat is not None]
+                      + [{"code": m["report_code"], "lat": m["lat"], "lng": m["lng"], "claim": m["claim"]} for m in (row.merged or []) if m.get("lat") is not None],
+            "teams": [{"name": x["unit"].name, "lat": x["unit"].lat, "lng": x["unit"].lng, "km": x["km"], "eta": x["eta"]} for x in near]}
+    return render_template("report.html", r=row, p=p, primary=primary, group=group, near=near, asks=asks, spot=spot,
+                           parties=sorted({o.name for o in p.organizations}), teams=[u.name for u in p.resources])
+
+
+@bp.route("/reports/<int:rid>/verdict", methods=["POST"])
+@need("edit")
+def report_verdict(rid):
+    row = db.session.get(db.Report, rid) or abort(404)
+    verdict = choice("verdict", ("real", "false", "pending"), None) or abort(400)
+    reason = field("reason", 500)
+    if verdict == "false" and not reason:
+        return refuse("rep.reasonneeded")
+    verify.set_verdict(row, verdict, reason, actor())
+    ops.event(event_type="status_change", title=f"Report {row.report_code} marked {verdict}", description=reason or row.claim,
+              incident_code=row.incident_code, severity="low" if verdict == "false" else "medium", actor=actor())
+    if verdict == "false" and row.incident_code and verify.incident_all_false(row.incident_code):
+        inc = db.Incident.one(incident_code=row.incident_code)
+        if inc and inc.status != "resolved":
+            flash(t("rep.allfalse"), "error")
+    return done()
+
+
+@bp.route("/reports/<int:rid>/split", methods=["POST"])
+@need("edit")
+def report_split(rid):
+    """Undo a merge: the folded report becomes its own record again."""
+    row = db.session.get(db.Report, rid) or abort(404)
+    restored = verify.split(row, field("code", 40), actor())
+    if restored is None:
+        abort(400)
+    ops.event(event_type="status_change", title=f"Report {restored.report_code} split out of {row.report_code} (separate event)",
+              description=restored.claim, incident_code=restored.incident_code, severity="low", actor=actor())
+    return done("rep.splitdone", url_for("views.report", rid=restored.id))
+
+
+@bp.route("/reports/<int:rid>/separate", methods=["POST"])
+@need("edit")
+def report_separate(rid):
+    row = db.session.get(db.Report, rid) or abort(404)
+    was = verify.separate(row, actor())
+    ops.event(event_type="status_change", title=f"Report {row.report_code} is a separate event (not a duplicate of {was})",
+              description=row.claim, severity="low", actor=actor())
+    return done()
+
+
+@bp.route("/reports/<int:rid>/verify", methods=["POST"])
+@need("edit")
+def report_verify(rid):
+    row = db.session.get(db.Report, rid) or abort(404)
+    team = field("team")
+    if not db.Resource.one(name=team):
+        abort(400)
+    req = verify.ask("verify", team, "team", field("message", 1000) or t("ver.default", claim=row.claim, place=row.location_name or "—"),
+                     actor(), report=row)
+    ops.event(event_type="resource_deployed", title=f"Field check: {team} sent to verify {row.report_code}",
+              description=f"ETA {int(req.eta_minutes or 0)} min · {req.distance_km} km", incident_code=row.incident_code,
+              severity="medium", actor=actor())
+    return done("ver.sent", url_for("views.report", rid=rid))
+
+
+@bp.route("/requests", methods=["POST"])
+@need("edit")
+def request_new():
+    kind = choice("kind", ("contact", "verify"), "contact")
+    target = field("target")
+    target_kind = "team" if db.Resource.one(name=target) else "organization"
+    if not target or (target_kind == "organization" and not db.Organization.one(name=target)):
+        return refuse("ver.badtarget")
+    report = db.Report.one(report_code=field("report_code", 40)) if field("report_code", 40) else None
+    incident = db.Incident.one(incident_code=field("incident_code", 40)) if field("incident_code", 40) else None
+    message = field("message", 1000)
+    if not message:
+        return refuse("common.required")
+    verify.ask(kind, target, target_kind, message, actor(), report=report, incident=incident)
+    ops.event(event_type="decision", title=f"Contacted {target}", description=message,
+              incident_code=(incident.incident_code if incident else (report.incident_code if report else "")), severity="low", actor=actor())
+    return done("ver.contacted")
+
+
+@bp.route("/requests/<int:qid>/answer", methods=["POST"])
+@need("edit")
+def request_answer(qid):
+    req = db.session.get(db.Request, qid) or abort(404)
+    if req.status != "sent":
+        return refuse("common.error")
+    verdict = choice("verdict", ("real", "false", ""), "")
+    text = field("answer", 2000)
+    if not text and not verdict:
+        return refuse("common.required")
+    result = verify.answer(req, text, verdict, actor())
+    ops.event(event_type="status_change", title=f"Answer from {req.target}" + (f": event {result}" if result else ""),
+              description=text, incident_code=req.incident_code, severity="medium", actor=actor())
+    if result == "false" and req.incident_code:
+        inc = db.Incident.one(incident_code=req.incident_code)
+        if inc and inc.verdict == "false":
+            ops.notify(title=f"False alarm: {inc.incident_code}", message=f"{req.target} found no event. {text}", severity="low",
+                       incident_code=inc.incident_code)
+    return done("ver.answered")
+
+
+@bp.route("/requests/<int:qid>/cancel", methods=["POST"])
+@need("edit")
+def request_cancel(qid):
+    req = db.session.get(db.Request, qid) or abort(404)
+    req.status = "cancelled"
+    unit = db.Resource.one(name=req.target)
+    if req.kind == "verify" and unit and unit.status == "en_route" and not unit.assigned_incident_code:
+        unit.status = "available"
+    return done()
 
 
 @bp.route("/reports", methods=["POST"])
@@ -245,16 +450,24 @@ def report_add():
         return refuse("report.duplicate")
     values = {k: field(k, 2000) for k in ("report_code", "title", "reporting_org", "claim", "description", "occurred_at",
                                          "area", "component", "service_code", "incident_code", "conflicts_with")}
+    picked = request.form.get("city")
+    city = next((c for c in seed.geo()["cities"] if c["code"] == picked), None)
+    values.update(kind=choice("kind", verify.KINDS, "other"), lat=number("lat", 29, 34), lng=number("lng", 34, 36),
+                  location_name=field("location_name"))
+    if city and (values["lat"] is None or values["lng"] is None):
+        values.update(lat=city["lat"], lng=city["lng"], location_name=values["location_name"] or city["en"])
     values.update(source_category=choice("source_category", REPORT_CATEGORIES, "other"),
                   severity_reported=choice("severity_reported", REPORTED, "unknown"),
                   confidence=choice("confidence", CONFIDENCE, "unverified"),
                   occurred_at_unknown=bool(request.form.get("occurred_at_unknown")),
                   clarification_needed=bool(request.form.get("clarification_needed")))
     try:
-        ops.add_report(values, g.user)
+        row = ops.add_report(values, g.user)
     except ops.Refused as error:
         return refuse(error)
-    return done()
+    if getattr(row, "merged_from", None):
+        return done("rep.mergedin", url_for("views.report", rid=row.id))
+    return done(target=url_for("views.report", rid=row.id))
 
 
 @bp.route("/reports/<int:rid>/resolve", methods=["POST"])
@@ -297,12 +510,19 @@ def intake():
         return jsonify(error="send one report object or a list of up to 50"), 400
     allowed = ("report_code", "title", "reporting_org", "claim", "description", "occurred_at", "area", "component",
                "service_code", "incident_code", "conflicts_with")
-    made, errors = [], []
+    made, errors, duplicates = [], [], []
     for n, row in enumerate(rows):
         if not isinstance(row, dict):
             errors.append({"index": n, "error": "not an object"})
             continue
         values = {k: str(row.get(k) or "")[:2000] for k in allowed}
+        try:
+            values["lat"] = float(row["lat"]) if row.get("lat") not in (None, "") else None
+            values["lng"] = float(row["lng"]) if row.get("lng") not in (None, "") else None
+        except (TypeError, ValueError):
+            values["lat"] = values["lng"] = None
+        values["location_name"] = str(row.get("location_name") or "")[:200]
+        values["kind"] = row.get("kind") if row.get("kind") in verify.KINDS else "other"
         values.update(
             source_category=row.get("source_category") if row.get("source_category") in REPORT_CATEGORIES else "other",
             severity_reported=row.get("severity_reported") if row.get("severity_reported") in REPORTED else "unknown",
@@ -313,7 +533,13 @@ def intake():
             continue
         try:
             with db.session.begin_nested():
-                made.append(ops.add_report(values).report_code)
+                rep = ops.add_report(values)
+                folded = getattr(rep, "merged_from", None)
+                if folded:
+                    duplicates.append({"report_code": folded["report_code"], "merged_into": rep.report_code, "match": folded["note"],
+                                       "added": folded["filled"]})
+                else:
+                    made.append(rep.report_code)
         except ops.Refused as error:
             errors.append({"index": n, "error": t(str(error))})
     if made:
@@ -321,7 +547,7 @@ def intake():
                   description=", ".join(made), severity="medium", actor="External intake")
     db.session.commit()
     bump()
-    return jsonify(created=made, errors=errors), 201 if made else 400
+    return jsonify(created=made, merged=duplicates, errors=errors), 201 if made or duplicates else 400
 
 
 # ---------------------------------------------------------------- incidents
@@ -332,13 +558,16 @@ def incidents():
     a = request.args
     q = a.get("q", "").strip().lower()
     filters = {k: a.get(k, "all") for k in ("severity", "status", "category", "confidence")}
-    resolved = a.get("resolved") == "1"
+    hstate = a.get("state", "all")
+    resolved = a.get("resolved") == "1" or hstate in ("handled", "false")
     rows = [i for i in p.incidents
             if (resolved or i.status != "resolved")
             and all(v == "all" or getattr(i, k) == v for k, v in filters.items())
+            and (hstate == "all" or ops.state(i, p.tasks) == hstate)
             and (not q or q in f"{i.incident_code} {i.title} {i.reporting_org} {i.region} {i.location_name}".lower())]
     rows.sort(key=lambda i: -risk.score(i))
-    return render_template("incidents.html", rows=rows, q=q, f=filters, resolved=resolved, timers=ops.timers)
+    return render_template("incidents.html", rows=rows, q=q, f=dict(filters, state=hstate), resolved=resolved, timers=ops.timers,
+                           STATES=ops.STATES)
 
 
 def _incident_values(existing=None):
@@ -347,7 +576,7 @@ def _incident_values(existing=None):
         "category": choice("category", CATEGORIES, "other"), "reporting_org": field("reporting_org"),
         "source_type": choice("source_type", SOURCES, "manual"), "location_name": field("location_name"),
         "region": field("region", 60), "lat": number("lat", 29, 34, 32.08), "lng": number("lng", 34, 36, 34.78),
-        "severity": choice("severity", SEVERITIES, "high"), "confidence": choice("confidence", CONFIDENCE, "unverified"),
+        "confidence": choice("confidence", CONFIDENCE, "unverified"),
         "status": choice("status", STATUSES, "reported"), "assigned_team": field("assigned_team"),
         "estimated_resolution": field("estimated_resolution", 60), "affected_services": listing("affected_services"),
         "required_capabilities": listing("required_capabilities"),
@@ -355,6 +584,7 @@ def _incident_values(existing=None):
         "urgency": number("urgency"), "population_affected": number("population_affected", 0, 100_000_000),
         "immediate_danger": bool(request.form.get("immediate_danger")),
         "headers": [h for h in request.form.getlist("headers") if h in headers.ORDER] or None,
+        "metrics": {k: v for k in risk.METRICS if (v := number(f"m_{k}", 1, 100)) is not None},
     }
     if existing is not None and existing.operational_impact is not None:
         values["operational_impact"] = values["impact_level"]
@@ -382,7 +612,8 @@ def incident_new():
                   description=f"{row.incident_code} · risk {score['score']} · {row.status}",
                   incident_code=row.incident_code, severity=row.severity, actor=actor())
         return done(target=url_for("views.incident", code=row.incident_code))
-    return render_template("incidentform.html", p=p, i=None, sources=SOURCES)
+    return render_template("incidentform.html", p=p, i=None, sources=SOURCES, METRICS=risk.METRICS,
+                           guess=risk.estimate({"category": "other", "service_criticality": 70, "impact_level": 60, "urgency": 60, "population_affected": 50000}))
 
 
 @bp.route("/incidents/<code>")
@@ -400,8 +631,29 @@ def incident(code):
         history=[e for e in p.timeline if e.incident_code == code][:20],
         recovery=ops.progress(i, scenario), reason=None if ok else reason, clockfmt=ops.clock, tm=ops.timers(i),
         hopen=headers.open_(i), hdone=headers.cleared(i), teams=headers.names(i.assigned_team), workers=ops.workers(i),
-        eligible=[r for r in p.resources if headers.matches(r, i)], covers=lambda name: headers.matches(db.Resource.one(name=name), i) if db.Resource.one(name=name) else [],
+        near=verify.nearest(i.lat, i.lng, 4), asks=[x for x in db.Request.all("-sent_at") if x.incident_code == code],
+        parties=sorted({o.name for o in p.organizations}), allteams=[u.name for u in p.resources],
+        eligible=[r for r in p.resources if headers.matches(r, i) and timing.in_reach(r, i)], covers=lambda name: headers.matches(db.Resource.one(name=name), i) if db.Resource.one(name=name) else [],
+        dones=sorted(db.Completion.all(incident_code=code), key=lambda d: d.finished_at or "", reverse=True),
+        hm=hemel.for_incident(i),
+        plans=_plans(i, p), upper=timing.upper(i, [db.Resource.one(name=n) for n in ops.workers(i)]),
+        helpx=crews.help_for(i) if i.status != "resolved" and i.lat is not None else None,
+        rname=lambda c: regions.name(regions.get(c), session.get("lang", "en")) if regions.get(c) else (c or "—"),
     )
+
+
+def _plans(i, p):
+    """Response-time breakdown for the teams on the event (live state) and the best fitting free teams."""
+    runs = {x.team: x for x in db.Timing.all(incident_code=i.incident_code) if x.state in ("en_route", "on_site")}
+    names = ops.workers(i)
+    rows = []
+    for unit in [db.Resource.one(name=n) for n in names]:
+        if unit is None or any(x["unit"].name == unit.name for x in rows) or i.lat is None:
+            continue
+        e = timing.estimate(unit, i.lat, i.lng, headers.matches(unit, i) or None)
+        run = runs.get(unit.name)
+        rows.append({"unit": unit, "e": e, "run": run, "on": unit.name in names})
+    return [x for x in rows if x["on"]]  # free teams are offered by the "send a team" panel (own city first, then neighbours)
 
 
 @bp.route("/incidents/<code>/edit", methods=["GET", "POST"])
@@ -422,7 +674,7 @@ def incident_edit(code):
                   description=f"{i.incident_code} · risk {i.risk_score} · {i.status}", incident_code=i.incident_code,
                   severity=i.severity, actor=actor())
         return done(target=url_for("views.incident", code=code))
-    return render_template("incidentform.html", p=ops.picture(), i=i, sources=SOURCES)
+    return render_template("incidentform.html", p=ops.picture(), i=i, sources=SOURCES, METRICS=risk.METRICS, guess=risk.estimate(i))
 
 
 @bp.route("/incidents/<code>/act", methods=["POST"])
@@ -466,6 +718,91 @@ def incident_resolve(code):
     return done()
 
 
+@bp.route("/incidents/<code>/verify", methods=["POST"])
+@need("edit")
+def incident_verify(code):
+    i = db.Incident.one(incident_code=code) or abort(404)
+    team = field("team")
+    if not db.Resource.one(name=team):
+        abort(400)
+    req = verify.ask("verify", team, "team", field("message", 1000) or t("ver.default", claim=i.title, place=i.location_name or "—"),
+                     actor(), incident=i)
+    ops.event(event_type="resource_deployed", title=f"Field check: {team} sent to verify {code}",
+              description=f"ETA {int(req.eta_minutes or 0)} min · {req.distance_km} km", incident_code=code, severity="medium", actor=actor())
+    return done("ver.sent")
+
+
+@bp.route("/incidents/<code>/dismiss", methods=["POST"])
+@need("approve")
+def incident_dismiss(code):
+    i = db.Incident.one(incident_code=code) or abort(404)
+    reason = field("reason", 500)
+    if not reason:
+        return refuse("rep.reasonneeded")
+    verify.dismiss(i, reason, actor())
+    ops.track(i)
+    ops.event(event_type="incident_resolved", title=f"False alarm: {code} closed", description=reason, incident_code=code,
+              severity="low", actor=actor())
+    return done("ver.dismissed")
+
+
+@bp.route("/incidents/<code>/confirm", methods=["POST"])
+@need("approve")
+def incident_confirm(code):
+    i = db.Incident.one(incident_code=code) or abort(404)
+    verify.confirm(i, actor(), field("reason", 500))
+    ops.event(event_type="status_change", title=f"{code} confirmed as a real event", description=i.title, incident_code=code,
+              severity="medium", actor=actor())
+    return done()
+
+
+@bp.route("/field")
+def fieldview():
+    """Teams in the field: counts per type and per city, live map, and which teams are at each event."""
+    p = ops.picture()
+    lang = session.get("lang", "en")
+    rows = crews.snapshot()
+    kinds, cities = crews.counts(rows)
+    m = mapdata(p, layers={"incidents", "teams"})
+    names = {r["code"]: regions.name(r, lang) for r in regions.all_()}
+    places = {i.incident_code: i for i in p.incidents}
+    return render_template("field.html", m=m, rows=rows, kinds=kinds, cities=cities, spots=crews.spots(rows), names=names,
+                           places=places, live=geodata(m, True), neighbours={c: [names[r["code"]] for r in crews.neighbours(c)] for c in names})
+
+
+@bp.route("/incidents/<code>/send", methods=["POST"])
+@need("assign")
+def incident_send(code):
+    """Send a free team; from another city it goes as a loan (the neighbouring city lends it)."""
+    i = db.Incident.one(incident_code=code) or abort(404)
+    unit = db.Resource.one(name=request.form.get("team", "").strip()) or abort(400)
+    if unit.status != "available":
+        return refuse("fld.busy")
+    try:
+        home, there = crews.lend(unit, i, actor())
+    except ops.Refused as error:
+        return refuse(error)
+    return done("fld.lent" if home != there else "fld.sent", url_for("views.incident", code=code))
+
+
+@bp.route("/done")
+def completions():
+    """Handled / not handled across all events, plus every completion report (team and event)."""
+    p = ops.picture()
+    a = request.args
+    kind = a.get("kind", "all")
+    q = a.get("q", "").strip().lower()
+    states = {i.incident_code: ops.state(i, p.tasks) for i in p.incidents}
+    counts = {s: sum(1 for v in states.values() if v == s) for s in ops.STATES}
+    waiting = sorted((i for i in p.incidents if states[i.incident_code] in ("unhandled", "handling")),
+                     key=lambda i: (states[i.incident_code] != "unhandled", -risk.score(i)))
+    rows = [d for d in db.Completion.all() if (kind == "all" or d.kind == kind)
+            and (not q or q in f"{d.code} {d.incident_code} {d.incident_title} {d.team} {d.organization}".lower())]
+    rows.sort(key=lambda d: d.finished_at or "", reverse=True)
+    return render_template("done.html", counts=counts, waiting=waiting, states=states, rows=rows, kind=kind, q=q,
+                           timers=ops.timers, total=len(p.incidents))
+
+
 @bp.route("/incidents/<code>/finish", methods=["POST"])
 @need("edit")
 def incident_finish(code):
@@ -474,7 +811,7 @@ def incident_finish(code):
     team = field("team")
     if team not in ops.workers(i):
         abort(400)
-    gone, closed = ops.finish(i, team, actor())
+    gone, closed = ops.finish(i, team, actor(), field("note", 1000))
     if not gone:
         return refuse("hdr.nothing")
     return done("hdr.closed" if closed else "hdr.removed")
@@ -539,13 +876,25 @@ def geodata(m, big=False, focus=None):
             "city": (x["a"].city_he if lang == "he" and x["a"].city_he else (x["a"].city or "").replace("_", " ")),
             "lat": x["a"].lat, "lng": x["a"].lng, "sim": bool(x["a"].is_simulated),
         } for x in m["assets"]],
-        "units": [{"name": x["r"].name, "status": x["r"].status, "statuslabel": t(f"resstat.{x['r'].status}"),
-                   "lat": x["r"].lat, "lng": x["r"].lng} for x in m["units"]],
+        "units": _liveunits(m["units"]),
         "text": {"risk": t("common.risk_score"), "team": t("common.team"), "status": t("common.status"),
                  "simulated": t("map.simulated_asset"), "active": t("map.active_markers"), "legend": t("map.legend"),
-                 "infra": t("map.infrastructure"), "teams": t("map.teams"),
+                 "infra": t("map.infrastructure"), "teams": t("map.teams"), "home": t("fld.home"),
                  "sev": {s: t(f"sev.{s}") for s in SEVERITIES}},
     }
+
+
+def _liveunits(rows):
+    """Teams at their live position, with the leg they are on so the map keeps them moving."""
+    runs = db.Timing.all()
+    out = []
+    for x in rows:
+        u = x["r"]
+        p = crews.position(u, runs)
+        out.append({"name": u.name, "status": u.status, "state": p["state"], "statuslabel": t(f"fld.{p['state']}"),
+                    "lat": p["lat"], "lng": p["lng"], "leg": p["leg"], "incident": p["incident"], "org": u.organization,
+                    "lent": bool(u.lent_to), "kind": u.type})
+    return out
 
 
 @bp.route("/map", endpoint="map")
@@ -607,7 +956,7 @@ def assistant():
         if len(question) < 2:
             return refuse("common.required")
         p = ops.picture()
-        result = brief.answer(p, question, session.get("lang", "en"), sim.scenario())
+        result = expert.answer(p, question, session.get("lang", "en"), sim.scenario())
         if can("create"):
             ops.store_advice(result["recommendations"], question, actor())
             db.session.commit()
@@ -618,7 +967,22 @@ def assistant():
     compare = next((r for r in pending if r.id == pick), pending[0] if pending else None)
     fastest = min([int(r.deployment_minutes or 30) for r in p.resources if r.status == "available"] + [60])
     return render_template("assistant.html", result=result, pending=pending, compare=compare, fastest=fastest,
-                           decided=[r for r in p.recommendations if r.status != "pending"][:6], questions=QUESTIONS)
+                           decided=[r for r in p.recommendations if r.status != "pending"][:6], questions=QUESTIONS,
+                           kb=expert.scenarios(), learned=db.Lesson.all("-id")[:8], nlessons=len(db.Lesson.all()),
+                           examples=expert.examples(session.get("lang", "en")))
+
+
+@bp.route("/assistant/teach", methods=["POST"])
+@need("create")
+def teach():
+    """Staff teach the expert a lesson; it is quoted in later answers about that scenario."""
+    body = field("body", 2000)
+    if len(body) < 5:
+        return refuse("common.required")
+    key = request.form.get("scenario", "")
+    s = expert.scenario(key)
+    expert.teach(key if s else "", (s["categories"][0] if s and s["categories"] else ""), field("title", 300), body, actor())
+    return done("ai.taught", url_for("views.assistant"))
 
 
 @bp.route("/recommendations/<int:rid>/decide", methods=["POST"])
@@ -652,7 +1016,13 @@ def taskmap(p):
     return {
         "incidents": {i.incident_code: headers.open_(i) for i in p.incidents},
         "labels": {h: f"{headers.ICON.get(h, '')} {t('hdr.' + h)}" for h in headers.ORDER},
-        "text": {"pick": t("hdr.pick"), "none": t("hdr.noeligible"), "fits": t("hdr.fits"), "closed": t("hdr.allclear")},
+        "text": {"pick": t("hdr.pick"), "none": t("hdr.noeligible"), "fits": t("hdr.fits"), "closed": t("hdr.allclear"),
+                 "far": t("tm.far"), "min": t("common.minutes"), "busy": t("res.busyelse")},
+        # minutes to the scene; -1 = working another event (cannot join until released)
+        "reach": {i.incident_code: {u.name: (0 if u.assigned_incident_code == i.incident_code else -1 if u.assigned_incident_code else timing.reach(u, i))
+                                    for u in p.resources}
+                  for i in p.incidents if i.status != "resolved"},
+        "limit": timing.REACH,
     }
 
 
@@ -681,7 +1051,7 @@ def task_new():
             return refuse(error)
         return done(target=url_for("views.task", tid=row.id))
     p = ops.picture()
-    return render_template("task.html", p=p, task=None, statuses=TASK_STATUSES, preset=request.args.get("incident", ""),
+    return render_template("task.html", p=p, task=None, unit=None, teamstate=None, teamreach=None, statuses=TASK_STATUSES, preset=request.args.get("incident", ""),
                            tmap=taskmap(p), theads=headers.team)
 
 
@@ -704,7 +1074,11 @@ def task(tid):
         return done(target=url_for("views.task", tid=tid))
     p = ops.picture()
     unit = next((r for r in p.resources if r.name == row.assigned_team), None)
-    return render_template("task.html", p=p, task=row, statuses=TASK_STATUSES, preset="",
+    from . import field as crews
+    inc = db.Incident.one(incident_code=row.incident_code) if row.incident_code else None
+    teamstate = crews.position(unit) if unit else None
+    return render_template("task.html", p=p, task=row, statuses=TASK_STATUSES, preset="", unit=unit, teamstate=teamstate,
+                           teamreach=timing.reach(unit, inc) if unit and inc else None,
                            want=request.args.get("status"), load=ops.workload(row.assigned_team, row.id),
                            cap=ops.capacity(unit) if unit else None, tmap=taskmap(p), theads=headers.team)
 
@@ -725,10 +1099,18 @@ def task_move(tid):
 
 # ---------------------------------------------------------------- resources
 
+@bp.route("/teams")
+def teams_alias():
+    return redirect(url_for("views.resources"))
+
+
 @bp.route("/resources")
 def resources():
     p = ops.picture()
-    return render_template("resources.html", p=p, short=rules.shortages(p), live=rules.active(p.incidents), fits=headers.matches, theads=headers.team,
+    return render_template("resources.html", p=p, short=rules.shortages(p), live=rules.active(p.incidents),
+                           fits=lambda u, i: bool(headers.matches(u, i)) and timing.in_reach(u, i), reach=timing.reach, REACH=timing.REACH, theads=headers.team,
+                           jobs={u.name: [x for x in p.tasks if x.assigned_team == u.name and x.status in rules.ACTIVE_TASK] for u in p.resources},
+                           companies=[c.name for c in db.Company.all("name")], runs={x.team: x for x in db.Timing.all() if x.state in ("en_route", "on_site")},
                            types=RESOURCE_TYPES, statuses=RESOURCE_STATUSES, edit=request.args.get("edit", type=int))
 
 
@@ -746,6 +1128,7 @@ def resource_new():
     if not values["name"]:
         return refuse("common.required")
     db.Resource.add(**values, is_simulated=False, created_by=g.user.id)
+    timing.company(values["organization"])
     return done()
 
 
@@ -757,6 +1140,7 @@ def resource_edit(rid):
     if not values["name"]:
         return refuse("common.required")
     row.update(**values)
+    timing.company(values["organization"])
     return done(target=url_for("views.resources"))
 
 
@@ -785,6 +1169,48 @@ def resource_deploy(rid):
     except ops.Refused as error:
         return refuse(error)
     return done()
+
+
+@bp.route("/resources/<int:rid>/arrive", methods=["POST"])
+@need("assign")
+def resource_arrive(rid):
+    """The team reports it reached the scene: actual arrival time is recorded."""
+    unit = db.session.get(db.Resource, rid) or abort(404)
+    try:
+        ops.arrive(unit, actor())
+    except ops.Refused as error:
+        return refuse(error)
+    return done("tm.arrived", request.form.get("back") or url_for("views.resources"))
+
+
+@bp.route("/companies")
+def companies():
+    """Managing companies: routine time per task type, readiness, learned averages and the timing history."""
+    timing.ensure_all()
+    rows = db.Company.all("name")
+    units = db.Resource.all("name")
+    history = sorted(db.Timing.all(), key=lambda x: x.deployed_at or "", reverse=True)
+    return render_template("companies.html", rows=rows, units=units, history=history, ROUTINE=timing.ROUTINE,
+                           routine=timing.routine, baseline=timing.baseline, jam=timing.traffic(),
+                           types=lambda c, mine: [h for h in headers.ORDER if h in (c.routine or {}) or h in (c.learned or {})
+                                                  or any(h in headers.team(u) for u in mine)])
+
+
+@bp.route("/companies/<int:cid>", methods=["POST"])
+@need("edit")
+def company_edit(cid):
+    row = db.session.get(db.Company, cid) or abort(404)
+    values = {"readiness_minutes": number("readiness_minutes", 0, 1440) or 0, "contact": field("contact")}
+    plan = dict(row.routine or {})
+    for h in headers.ORDER:
+        value = number(f"r_{h}", 1, 10000)
+        if value is not None:
+            plan[h] = value
+        elif f"r_{h}" in request.form:
+            plan.pop(h, None)
+    row.update(**values, routine=plan)
+    timing.learn(row)  # learned averages use the baseline as one sample
+    return done(target=url_for("views.companies"))
 
 
 @bp.route("/resources/<int:rid>/release", methods=["POST"])
@@ -889,6 +1315,7 @@ def settings_seed():
         seed.wipe()
         ops._seen.clear()
     count = seed.load()
+    ops.summarize_all()
     db.session.commit()
     bump()
     flash(t("set.seeded") if count else f"{t('common.total')}: {len(db.Incident.all())}")

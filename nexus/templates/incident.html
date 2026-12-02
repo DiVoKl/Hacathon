@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% from "parts.html" import sev, stat, bar, token, panel, timer with context %}
+{% from "parts.html" import sev, stat, bar, token, panel, timer, handled with context %}
 {% block title %}{{ i.incident_code }}{% endblock %}
 {% block content %}
 <div class="heading">
   <div>
-    <p class="mono">{{ i.incident_code }} · {{ t('cat.' ~ i.category) }}{% if i.is_simulated %} · <span class="tag">{{ t('sim.label') }}</span>{% endif %}</p>
+    <p class="mono">{{ i.incident_code }} · {{ t('cat.' ~ i.category) }}{% if i.is_simulated %} · <span class="tag">{{ t('sim.label') }}</span>{% endif %}{% if i.verdict == 'false' %} · <span class="badge plain vd-false">✗ {{ t('ver.falsealarm') }}</span>{% endif %}</p>
     <h1>{{ i.title_he if lang == 'he' and i.title_he else i.title }}</h1>
-    <p>{{ sev(i.severity) }} {{ stat(i.status) }} <span class="badge plain">{{ t('conf.' ~ i.confidence) }}</span></p>
+    <p>{% if hm %}<a class="tag" href="/hemel/{{ hm.region }}">🏛 {{ hm.name }}</a> {% endif %}{{ handled(i) }} {{ sev(i.severity) }} {{ stat(i.status) }} <span class="badge plain">{{ t('conf.' ~ i.confidence) }}</span></p>
   </div>
   <div class="chips">
     <a class="btn" href="/incidents">← {{ t('nav.incidents') }}</a>
@@ -45,11 +45,61 @@
   <form method="post" action="/incidents/{{ i.incident_code }}/finish" class="row teamrow">{{ token() }}<input type="hidden" name="team" value="{{ n }}">
     <span><b>{{ n }}</b> · {% for hd in mine %}{{ hicon[hd] }} {{ t('hdr.' ~ hd) }}{{ ', ' if not loop.last }}{% else %}<span class="muted">{{ t('hdr.covers0') }}</span>{% endfor %}</span>
     <span class="grow"></span>
-    {% if mine %}<button class="btn ok">✓ {{ t('hdr.finished') }}</button>{% endif %}
+    {% if mine %}<input name="note" maxlength="1000" placeholder="{{ t('done.noteph') }}"><button class="btn ok">✓ {{ t('hdr.finished') }}</button>{% endif %}
   </form>
   {% endfor %}
   {% endif %}
 {% endcall %}
+
+{% if plans %}
+{% call panel(t('tm.response'), '⏲') %}
+  <p class="muted small">{{ t('tm.responsehint') }}{% if upper %} · <b>{{ t('tm.upper') }}: {{ mins(upper) }}</b>{% endif %}</p>
+  <div class="scroll"><table class="table resp">
+    <thead><tr><th>{{ t('common.team') }}</th><th class="end">km</th><th class="end">{{ t('tm.ready') }}</th><th class="end">{{ t('tm.travel') }}</th><th class="end">{{ t('tm.traffic') }}</th>
+      <th class="end">{{ t('tm.exec') }}</th><th class="end">{{ t('tm.back') }}</th><th class="end">{{ t('tm.outer') }}</th><th class="end">{{ t('tm.inner') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for x in plans %}{% set e = x.e %}
+    <tr class="{{ 'on' if x.on }}">
+      <td><b>{{ x.unit.name }}</b>{% if x.unit.lent_to %} <span class="tag">🤝 {{ t('fld.onloan') }}</span>{% endif %}<small>{{ e.company }}{% if e.learned %} · <span class="okay">{{ t('tm.learnedtag') }}</span>{% endif %}{% for h in e.headers %} {{ hicon[h] }}{% endfor %}</small></td>
+      <td class="end">{{ e.km if e.km is not none else '—' }}</td><td class="end">{{ e.readiness }}′</td><td class="end">{{ e.travel }}′</td>
+      <td class="end {{ 'alert' if e.jam > 1 }}">{{ '+' if e.traffic >= 0 }}{{ e.traffic }}′<small>×{{ e.jam }}</small></td>
+      <td class="end">{{ e.work }}′</td><td class="end">{{ e.return }}′</td><td class="end"><b>{{ mins(e.outer) }}</b></td><td class="end"><b>{{ mins(e.inner) }}</b></td>
+      <td class="nowrap">{% if x.run %}
+          {% if x.run.state == 'on_site' %}<span class="badge plain hs-handling">{{ t('resstat.on_site') }} {{ clock(x.run.arrived_at) }}</span><small>{{ t('tm.took') }} {{ x.run.act_arrival|round|int }}′ / {{ ((x.run.est_readiness or 0) + (x.run.est_travel or 0))|round|int }}′</small>
+          {% else %}<span class="badge plain">{{ t('resstat.en_route') }}</span><small>{{ t('tm.eta') }} {{ clock(x.run.deployed_at, (x.run.est_readiness or 0) + (x.run.est_travel or 0)) }}</small>
+            {% if can('assign') %}<form method="post" action="/resources/{{ x.unit.id }}/arrive">{{ token() }}<input type="hidden" name="back" value="/incidents/{{ i.incident_code }}"><button class="pill">📍 {{ t('tm.arrive') }}</button></form>{% endif %}{% endif %}
+        {% elif x.on and x.unit.assigned_incident_code == i.incident_code and not x.unit.arrived_at %}
+          {% if can('assign') %}<form method="post" action="/resources/{{ x.unit.id }}/arrive">{{ token() }}<input type="hidden" name="back" value="/incidents/{{ i.incident_code }}"><button class="pill">📍 {{ t('tm.arrive') }}</button></form>{% endif %}
+        {% elif x.on %}<small class="muted">{{ t('tm.viatask') }}</small>{% else %}<small class="muted">{{ t('tm.option') }}</small>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+{% endcall %}
+{% endif %}
+
+{% if helpx %}
+{% call panel(t('fld.send') ~ ' · ' ~ rname(helpx.region), '🚑') %}
+  {% if not helpx.local %}<p class="warn small">⚠ {{ t('fld.nolocal', city=rname(helpx.region)) }} {% for c in helpx.neighbours %}<b>{{ rname(c) }}</b>{{ ', ' if not loop.last }}{% endfor %}.</p>
+  {% else %}<p class="muted small">{{ t('fld.localhint') }}</p>{% endif %}
+  {% if helpx.rows %}
+  <div class="scroll"><table class="table resp"><thead><tr><th>{{ t('common.team') }}</th><th>{{ t('fld.city') }}</th><th class="end">km</th>
+    <th class="end">{{ t('tm.arrivalrow') }}</th><th class="end">{{ t('tm.outer') }}</th><th class="end">{{ t('tm.inner') }}</th><th></th></tr></thead><tbody>
+  {% for x in helpx.rows %}{% set e = x.e %}
+    <tr><td><b>{{ x.unit.name }}</b><small>{{ e.company }}{% for h in e.headers %} {{ hicon[h] }}{% endfor %}</small></td>
+      <td>{{ rname(x.city) }}{% if x.city != helpx.region %} <span class="tag">{{ t('fld.neighbour') }}</span>{% endif %}</td>
+      <td class="end">{{ e.km }}</td><td class="end">{{ mins(e.arrival) }}</td><td class="end">{{ mins(e.outer) }}</td><td class="end">{{ mins(e.inner) }}</td>
+      <td>{% if can('assign') %}<form method="post" action="/incidents/{{ i.incident_code }}/send">{{ token() }}<input type="hidden" name="team" value="{{ x.unit.name }}">
+        <button class="pill">{{ ('🤝 ' ~ t('fld.borrow', city=rname(x.city))) if x.city != helpx.region else ('→ ' ~ t('fld.sendbtn')) }}</button></form>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted small">{{ t('fld.nofree') }}</p>{% endif %}
+{% endcall %}
+{% endif %}
+
+{% if dones %}
+{% call panel(t('done.title') ~ ' · ' ~ dones|length, '✔') %}
+  <div class="donelist">{% for d in dones %}{% include "donecard.html" %}{% endfor %}</div>
+{% endcall %}
+{% endif %}
 
 <div class="grid g3">
   <div class="span2 stack">
@@ -63,8 +113,9 @@
           {% if e.stored is not none and e.calculated is not none and e.stored != e.calculated and not e.overridden %}<p class="muted small">{{ t('risk.legacy') }}</p>{% endif %}
         </div>
       </div>
+      <p class="small"><span class="badge plain {{ i.severity }}">{{ t('sev.' ~ i.severity) }}</span> {{ t('mx.average') }}{% if r.estimated %} · <span class="muted">* {{ t('mx.estimated', n=r.estimated|length) }}</span>{% endif %}</p>
       {% for b in r.breakdown %}
-      <div class="meter"><span>{{ b.key|replace('_', ' ') }} · {{ (b.weight * 100)|int }}%</span>{{ bar(b.raw if b.known else 0, '' if b.known else 'off') }}<b>{{ b.raw|int if b.known else '?' }}</b></div>
+      <div class="meter {{ 'est' if not b.entered }}"><span>{{ t('mx.' ~ b.key) }}</span>{{ bar(b.raw) }}<b>{{ b.raw|int }}</b></div>
       {% endfor %}
       <p class="muted small mono">{{ r.explanation }}</p>
       {% if i.risk_history %}<details><summary class="muted small">{{ t('inc.activity') }} ({{ i.risk_history|length }})</summary><ul class="small">{% for h in i.risk_history|reverse %}<li>{{ h }}</li>{% endfor %}</ul></details>{% endif %}
@@ -144,8 +195,39 @@
     {% endcall %}
     {% endif %}
 
+    {% call panel(t('ver.title'), '🚓') %}
+      <p>{% if i.verdict == 'false' %}<span class="badge plain vd-false">✗ {{ t('ver.falsealarm') }}</span> <small>{{ i.verdict_reason }}</small>
+        {% elif i.verdict == 'real' %}<span class="badge plain vd-real">✓ {{ t('ver.confirmed') }}</span> <small>{{ i.verdict_reason }}</small>
+        {% else %}<span class="badge plain vd-pending">? {{ t('ver.unchecked') }}</span>{% endif %}</p>
+      {% if i.status != 'resolved' and can('edit') %}
+        <p class="muted small">{{ t('ver.nearesthint') }}</p>
+        {% for x in near %}
+        <form method="post" action="/incidents/{{ i.incident_code }}/verify" class="line row">{{ token() }}<input type="hidden" name="team" value="{{ x.unit.name }}">
+          <span><b>{{ x.unit.name }}</b><small>{{ x.km }} km · ETA {{ x.eta }} {{ t('common.minutes') }}</small></span><span class="grow"></span>
+          <button class="pill">{{ t('ver.ask') }}</button></form>
+        {% endfor %}
+        <details><summary class="link small">☎ {{ t('ver.contact') }}</summary>
+          <form method="post" action="/requests" class="form">{{ token() }}<input type="hidden" name="incident_code" value="{{ i.incident_code }}">
+            <select name="target" required><optgroup label="{{ t('nav.resources') }}">{% for n in allteams %}<option>{{ n }}</option>{% endfor %}</optgroup>
+              <optgroup label="{{ t('common.organization') }}">{% for n in parties %}<option>{{ n }}</option>{% endfor %}</optgroup></select>
+            <textarea name="message" rows="2" required placeholder="{{ t('ver.message') }}"></textarea>
+            <button class="btn">{{ t('ver.send') }}</button></form></details>
+        {% if can('approve') %}
+        <div class="row wrap">
+          {% if i.verdict != 'real' %}<form method="post" action="/incidents/{{ i.incident_code }}/confirm">{{ token() }}<button class="btn ok">✓ {{ t('ver.markreal') }}</button></form>{% endif %}
+          <details><summary class="btn danger">✗ {{ t('ver.dismiss') }}</summary>
+            <form method="post" action="/incidents/{{ i.incident_code }}/dismiss" class="form" data-confirm="{{ t('ver.dismissconfirm') }}">{{ token() }}
+              <input name="reason" required placeholder="{{ t('rep.reason') }}"><button class="btn danger">{{ t('ver.dismiss') }}</button></form></details>
+        </div>
+        {% endif %}
+      {% endif %}
+    {% endcall %}
+
+    {% include "asks.html" %}
+
     {% call panel(t('inc.reports'), '✉') %}
-      {% for s in sources %}<div class="line"><b class="mono">{{ s.report_code }}</b> {{ s.reporting_org }}<small>{{ s.claim }}</small>{% if s.conflicts_with %}<small class="warn">⚠ {{ t('report.conflicts') }}: {{ s.conflicts_with }}</small>{% endif %}</div>
+      {% for s in sources %}<div class="line"><a class="mono" href="/reports/{{ s.id }}">{{ s.report_code }}</a> {{ s.reporting_org }}
+        {% if s.duplicate_of %}<span class="badge plain vd-dup">⧉ {{ s.duplicate_of }}</span>{% elif s.verdict == 'false' %}<span class="badge plain vd-false">✗ {{ t('rep.false') }}</span>{% elif s.verdict == 'real' %}<span class="badge plain vd-real">✓</span>{% endif %}<small>{{ s.claim }}</small>{% if s.conflicts_with %}<small class="warn">⚠ {{ t('report.conflicts') }}: {{ s.conflicts_with }}</small>{% endif %}</div>
       {% else %}<p class="muted">{{ t('common.no_data') }}</p>{% endfor %}
       {% if i.confidence == 'unverified' %}<p class="warn small">{{ t('inc.conflicting') }}</p>{% endif %}
       {% if can('create') %}

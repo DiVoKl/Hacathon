@@ -194,6 +194,7 @@ class Incident(Model):
     escalation_probability: Mapped[float] = num()
     cascade_potential: Mapped[float] = num()
     immediate_danger: Mapped[bool] = flag()
+    metrics: Mapped[dict] = mapped_column(JSON, default=dict)  # the 10 severity metrics entered (1-100); missing = estimated
     risk_score: Mapped[float] = num()
     risk_level: Mapped[str] = text(20)
     calculated_risk_score: Mapped[float] = num()
@@ -210,6 +211,8 @@ class Incident(Model):
     headers: Mapped[list] = mapped_column(JSON, nullable=True)  # open themes (electricity, cyber…); None = derive
     cleared: Mapped[list] = items()  # [{"header", "team", "at", "by"}] themes closed by the team that finished them
     resolved_at: Mapped[str] = text(32)  # set automatically when the incident is closed
+    verdict: Mapped[str] = text(20)  # "" | real | false (false = closed as a false alarm)
+    verdict_reason: Mapped[str] = text(500)
     work_started_at: Mapped[str] = text(32)  # start of the current handling period ("" while nobody works on it)
     work_ms: Mapped[float] = num(0)  # handling time accumulated in earlier periods
     work_first_at: Mapped[str] = text(32)  # first moment anyone started handling it
@@ -259,6 +262,15 @@ class Report(Model):
     duplicate_of: Mapped[str] = text(40)
     clarification_needed: Mapped[bool] = flag()
     conflicts_with: Mapped[str] = text()
+    lat: Mapped[float] = num()
+    lng: Mapped[float] = num()
+    location_name: Mapped[str] = text()
+    kind: Mapped[str] = text(30, "other")  # event type: sewage, flood, missile impact…
+    verdict: Mapped[str] = text(20, "pending")  # pending | real | false
+    verdict_reason: Mapped[str] = text(500)
+    verdict_by: Mapped[str] = text()
+    match_note: Mapped[str] = text(300)  # why it was matched as a duplicate
+    merged: Mapped[list] = items()  # duplicate reports folded into this one (full copy + what they added)
     reported_at: Mapped[str] = text(32)
     is_simulated: Mapped[bool] = flag()
 
@@ -275,6 +287,9 @@ class Resource(Model):
     status: Mapped[str] = text(20, "available")
     capacity: Mapped[float] = num()
     assigned_incident_code: Mapped[str] = text(40)
+    deployed_at: Mapped[str] = text(32)  # when it was sent to its current incident
+    arrived_at: Mapped[str] = text(32)  # when it reported "on site" at its current incident
+    lent_to: Mapped[str] = text(40)  # region it is lent to (a neighbouring city borrowed it); "" = home
     deployment_minutes: Mapped[float] = num()
     is_simulated: Mapped[bool] = flag()
 
@@ -362,9 +377,135 @@ class Sitrep(Model):
     content: Mapped[str] = mapped_column(Text, default="")
     generated_at: Mapped[str] = text(32)
     generated_by: Mapped[str] = text()
+    region: Mapped[str] = text(40)  # city Hemel report; "" = national
     source: Mapped[str] = text(20, "rule_based")
     incident_count: Mapped[float] = num(0)
     critical_count: Mapped[float] = num(0)
+    is_simulated: Mapped[bool] = flag()
+
+
+class Request(Model):
+    """A message from the command center to a team or organization: a contact or a field check."""
+
+    __tablename__ = "requests"
+    kind: Mapped[str] = text(20, "contact")  # contact | verify
+    target: Mapped[str] = text()  # team or organization name
+    target_kind: Mapped[str] = text(20, "team")  # team | organization
+    report_code: Mapped[str] = text(40)
+    incident_code: Mapped[str] = text(40)
+    hemel: Mapped[str] = text(40)  # city Hemel that sent it (partner coordination)
+    message: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = text(20, "sent")  # sent | answered | cancelled
+    answer: Mapped[str] = mapped_column(Text, default="")
+    verdict: Mapped[str] = text(20)  # for checks: real | false
+    distance_km: Mapped[float] = num()
+    eta_minutes: Mapped[float] = num()
+    sent_at: Mapped[str] = text(32)
+    sent_by: Mapped[str] = text()
+    answered_at: Mapped[str] = text(32)
+    answered_by: Mapped[str] = text()
+    is_simulated: Mapped[bool] = flag()
+
+
+class Company(Model):
+    """The company that manages teams; it holds their timing data (routine times, readiness, learned averages)."""
+
+    __tablename__ = "companies"
+    name: Mapped[str] = text()
+    readiness_minutes: Mapped[float] = num(10)  # default readiness: equipment, people, fuel
+    routine: Mapped[dict] = mapped_column(JSON, default=dict)  # baseline execution minutes per task type (header)
+    learned: Mapped[dict] = mapped_column(JSON, default=dict)  # {header: {"avg": minutes, "n": samples}} recalculated after every event
+    arrival: Mapped[dict] = mapped_column(JSON, default=dict)  # {"factor": actual / estimated travel, "avg": minutes, "n": samples}
+    contact: Mapped[str] = text()
+
+
+class Timing(Model):
+    """One deployment of one team: the estimate when sent (future), live progress (present), actual times (past)."""
+
+    __tablename__ = "timings"
+    team: Mapped[str] = text()
+    company: Mapped[str] = text()
+    incident_code: Mapped[str] = mapped_column(String(40), index=True)
+    category: Mapped[str] = text(30)
+    headers: Mapped[list] = items()
+    state: Mapped[str] = text(12, "en_route")  # en_route | on_site | done | cancelled
+    km: Mapped[float] = num()
+    traffic: Mapped[float] = num(1)
+    base_lat: Mapped[float] = num()  # where it left from (waiting base)
+    base_lng: Mapped[float] = num()
+    lat: Mapped[float] = num()  # where it is going (the event)
+    lng: Mapped[float] = num()
+    lent_from: Mapped[str] = text(40)  # home region when a neighbouring city lent the team
+    deployed_at: Mapped[str] = text(32)
+    arrived_at: Mapped[str] = text(32)
+    finished_at: Mapped[str] = text(32)
+    est_readiness: Mapped[float] = num()
+    est_travel: Mapped[float] = num()
+    est_work: Mapped[float] = num()
+    est_return: Mapped[float] = num()
+    est_outer: Mapped[float] = num()
+    est_inner: Mapped[float] = num()
+    act_arrival: Mapped[float] = num()  # deployed → on site (readiness + travel), minutes
+    act_work: Mapped[float] = num()  # on site → finished, minutes
+    is_simulated: Mapped[bool] = flag()
+
+
+class Completion(Model):
+    """A completion report: one per team that finished its part, and one summary when the whole event is closed."""
+
+    __tablename__ = "completions"
+    code: Mapped[str] = text(40)
+    kind: Mapped[str] = text(10, "team")  # team | event
+    incident_code: Mapped[str] = mapped_column(String(40), index=True)
+    incident_title: Mapped[str] = text(300)
+    team: Mapped[str] = text()  # team reports only
+    organization: Mapped[str] = text()
+    headers: Mapped[list] = items()  # themes this team cleared (team) / all themes handled (event)
+    tasks: Mapped[list] = items()  # [{"code", "title", "status", "outcome"}]
+    teams: Mapped[list] = items()  # event summary: [{"team", "headers", "at", "code"}]
+    started_at: Mapped[str] = text(32)
+    finished_at: Mapped[str] = text(32)
+    work_ms: Mapped[float] = num(0)  # team: start → finish · event: total handling time
+    life_ms: Mapped[float] = num(0)  # event: detected → closed
+    wait_ms: Mapped[float] = num()  # event: detected → first team at work
+    outcome: Mapped[str] = text(20, "handled")  # handled | false
+    note: Mapped[str] = mapped_column(Text, default="")
+    reports: Mapped[float] = num(0)  # source reports behind the event
+    timing: Mapped[dict] = mapped_column(JSON, default=dict)  # team: estimated vs actual arrival / execution / return
+    by: Mapped[str] = text()
+    is_simulated: Mapped[bool] = flag()
+
+
+class Hemel(Model):
+    """A city's command team (חמ״ל): handles the city's events, coordinates partners, reports up."""
+
+    __tablename__ = "hemels"
+    region: Mapped[str] = mapped_column(String(40), index=True)  # city / region code (tel_aviv, beer_sheva…)
+    name: Mapped[str] = text()
+    commander: Mapped[str] = text()
+    deputy: Mapped[str] = text()
+    phone: Mapped[str] = text(40)
+    shift: Mapped[str] = text(40, "24/7")
+    members: Mapped[list] = items()
+    on_duty: Mapped[bool] = flag(True)
+    last_report_at: Mapped[str] = text(32)
+    notes: Mapped[str] = text(1000)
+
+
+class Lesson(Model):
+    """Something the expert learned: written by staff, or taken automatically from a handled event."""
+
+    __tablename__ = "lessons"
+    scenario: Mapped[str] = text(30)  # knowledge-base scenario key (flood, missile…) or ""
+    category: Mapped[str] = text(30)
+    source: Mapped[str] = text(10, "staff")  # staff | event
+    title: Mapped[str] = text(300)
+    body: Mapped[str] = mapped_column(Text, default="")
+    incident_code: Mapped[str] = text(40)
+    minutes: Mapped[float] = num()  # how long the event took (event lessons)
+    teams: Mapped[list] = items()
+    by: Mapped[str] = text()
+    used: Mapped[float] = num(0)  # how many answers quoted it
     is_simulated: Mapped[bool] = flag()
 
 
@@ -393,4 +534,4 @@ class Step(Model):
     applied: Mapped[bool] = flag(True)
 
 
-SIMULATED = (Incident, Task, Recommendation, Relationship, Report, Event, Notice, Step, Decision)
+SIMULATED = (Incident, Task, Recommendation, Relationship, Report, Event, Notice, Step, Decision, Request, Completion, Timing, Lesson)

@@ -44,6 +44,7 @@
     $$("[data-print]").forEach((btn) => btn.addEventListener("click", () => window.print()));
 
     taskform();
+    cityfill();
     countdowns();
     timers();
     pulse();
@@ -74,6 +75,20 @@
     setInterval(tick, 1000);
   }
 
+  // Report form: picking a city fills in its coordinates (the street can be typed over them)
+  function cityfill() {
+    const pick = document.getElementById("repcity");
+    if (!pick) return;
+    pick.addEventListener("change", () => {
+      const opt = pick.options[pick.selectedIndex];
+      if (!opt || !opt.dataset.lat) return;
+      document.getElementById("replat").value = opt.dataset.lat;
+      document.getElementById("replng").value = opt.dataset.lng;
+      const place = document.getElementById("repplace");
+      if (place && !place.value) place.value = opt.dataset.name;
+    });
+  }
+
   // Task form: show the chosen problem's open headers and offer only teams that share one.
   function taskform() {
     const pick = document.getElementById("taskincident");
@@ -83,6 +98,7 @@
     if (!pick || !teams || !box || !src) return;
     const map = JSON.parse(src.textContent);
     const fits = document.getElementById("taskfits");
+    if (teams.value) teams.dataset.kept = teams.value;
     const chip = (text, cls) => {
       const el = document.createElement("span");
       el.className = cls;
@@ -97,12 +113,19 @@
       else if (!need.length) box.appendChild(chip(map.text.closed, "okay small"));
       else need.forEach((h) => box.appendChild(chip(map.labels[h] || h, "hchip")));
       let count = 0;
+      const reach = code && map.reach ? map.reach[code] || {} : null;
       Array.from(teams.options).forEach((opt) => {
         if (!opt.value) return;
+        if (!opt.dataset.label) opt.dataset.label = opt.textContent;
         const mine = (opt.dataset.heads || "").split(" ").filter(Boolean);
-        const ok = need === null || mine.some((h) => need.includes(h));
+        const minutes = reach ? reach[opt.value] : null;
+        const busy = minutes === -1;
+        const near = minutes === null || minutes === undefined || (!busy && minutes <= map.limit);
+        const kept = teams.dataset.kept === opt.value;
+        const ok = ((need === null || mine.some((h) => need.includes(h))) && near) || kept;
         opt.hidden = !ok;
         opt.disabled = !ok;
+        opt.textContent = opt.dataset.label + (busy ? ` · ${map.text.busy}` : reach && minutes !== null && minutes !== undefined ? ` · ${minutes} ${map.text.min}` : "");
         if (ok) count += 1;
       });
       const current = teams.options[teams.selectedIndex];
