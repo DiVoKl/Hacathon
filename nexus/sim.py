@@ -31,10 +31,10 @@ def simulated(number):
 
 
 def step0():
-    incident(incident_code=code("01"), title="Cyberattack against national telecom core", title_he="מתקפת סייבר על ליבת תקשורת לאומית",
+    incident(incident_code=code("01"), title="Cyberattack against the Negev cellular core", title_he="מתקפת סייבר על ליבת תקשורת לאומית",
              description="SOC reports unauthorized configuration changes on two core routers of a national operator. Traffic engineering rules were modified at 10:12. Lateral movement suspected.",
-             category="cyber", reporting_org="CERT-IL / National SOC", source_type="soc", location_name="Tel Aviv — cellular core", region="Dan",
-             lat=32.08, lng=34.78, affected_services=["svc_emergency_comm", "svc_internet"], affected_infrastructure=["ast_cellcore_tlv"],
+             category="cyber", reporting_org="CERT-IL / National SOC", source_type="soc", location_name="Beer Sheva — cellular core site", region="South",
+             lat=31.2652, lng=34.8098, affected_services=["svc_emergency_comm", "svc_internet"], affected_infrastructure=["ast_cellcore_tlv"],
              severity="critical", impact_level=90, urgency=94, population_affected=450000, infrastructure_dependency=90,
              escalation_probability=84, cascade_potential=92, confidence="confirmed", status="investigating",
              required_capabilities=["cyber_response", "network_engineering"], estimated_resolution="4-6 hours")
@@ -43,10 +43,10 @@ def step0():
 
 
 def step1():
-    incident(incident_code=code("02"), title="Communication infrastructure failure — Dan region", title_he="כשל בתשתיות תקשורת — אזור דן",
-             description="Municipality reports wide-scale loss of cellular service and municipal landlines across central Tel Aviv. 14 facilities offline.",
-             category="communications", reporting_org="Tel Aviv Municipality", source_type="municipality", location_name="Tel Aviv — city center",
-             region="Dan", lat=32.05, lng=34.75, affected_services=["svc_emergency_comm", "svc_municipal"], affected_infrastructure=["ast_cellcore_tlv"],
+    incident(incident_code=code("02"), title="Communication infrastructure failure — Beer Sheva", title_he="כשל בתשתיות תקשורת — באר שבע",
+             description="Municipality reports wide-scale loss of cellular service and municipal landlines across central Beer Sheva and the Old City. 14 facilities offline.",
+             category="communications", reporting_org="Beer Sheva Municipality", source_type="municipality", location_name="Beer Sheva — Old City",
+             region="South", lat=31.2415, lng=34.7885, affected_services=["svc_emergency_comm", "svc_municipal"], affected_infrastructure=["ast_cellcore_tlv"],
              severity="critical", impact_level=86, urgency=88, population_affected=600000, infrastructure_dependency=85,
              escalation_probability=78, cascade_potential=86, confidence="corroborated", status="confirmed",
              required_capabilities=["telecom_field", "network_engineering"], estimated_resolution="2-3 hours")
@@ -55,8 +55,8 @@ def step1():
 def step2():
     incident(incident_code=code("03"), title="Emergency dispatch degradation — 101 call routing", title_he="פגיעה במוקדי חירום — ניתוב 101",
              description="Magen David Adom reports that roughly 40% of incoming emergency calls are not reaching dispatchers. Partial failover active.",
-             category="infrastructure", reporting_org="Magen David Adom", source_type="manual", location_name="Jerusalem — national dispatch",
-             region="Jerusalem", lat=31.78, lng=35.22, affected_services=["svc_dispatch", "svc_emergency_comm"], affected_infrastructure=["ast_dispatch_jlm"],
+             category="infrastructure", reporting_org="Magen David Adom", source_type="manual", location_name="Beer Sheva — MDA Negev dispatch",
+             region="South", lat=31.2508, lng=34.7900, affected_services=["svc_dispatch", "svc_emergency_comm"], affected_infrastructure=["ast_dispatch_jlm"],
              severity="critical", impact_level=95, urgency=97, population_affected=1000000, infrastructure_dependency=95,
              escalation_probability=88, cascade_potential=90, confidence="confirmed", status="investigating",
              required_capabilities=["network_engineering", "satcom"], estimated_resolution="1-2 hours")
@@ -67,8 +67,8 @@ def step2():
 def step3():
     incident(incident_code=code("04"), title="Hospital network abnormal load — clinical systems degraded", title_he="עומס חריג ברשת בית חולים",
              description="Hospital IT reports abnormal inbound traffic against the patient records system. Admissions moved to paper.",
-             category="medical", reporting_org="Sheba Medical Center", source_type="hospital", location_name="Ramat Gan — medical center",
-             region="Center", lat=32.045, lng=34.844, affected_services=["svc_hospital_is", "svc_internet"], affected_infrastructure=["ast_sheba_dc"],
+             category="medical", reporting_org="Soroka University Medical Center", source_type="hospital", location_name="Beer Sheva — Soroka Medical Center",
+             region="South", lat=31.2584, lng=34.8015, affected_services=["svc_hospital_is", "svc_internet"], affected_infrastructure=["ast_sheba_dc"],
              severity="high", impact_level=78, urgency=84, population_affected=180000, infrastructure_dependency=80,
              escalation_probability=68, cascade_potential=72, confidence="corroborated", status="investigating",
              required_capabilities=["cyber_response"], estimated_resolution="3 hours")
@@ -76,9 +76,9 @@ def step3():
 
 def step4():
     incident(incident_code=code("05"), title="Perimeter breach at power substation", title_he="פריצה למתחם תחנת משנה",
-             description="Field security reports two unauthorized individuals at the perimeter fence of a substation in the Dan region. No damage observed yet.",
-             category="security", reporting_org="Home Front Command", source_type="field_team", location_name="Tel Aviv — substation",
-             region="Dan", lat=32.02, lng=34.9, affected_services=["svc_electric"], affected_infrastructure=["ast_substation_tlv"],
+             description="Field security reports two unauthorized individuals at the perimeter fence of the Beer Sheva South substation. No damage observed yet.",
+             category="security", reporting_org="Home Front Command", source_type="field_team", location_name="Beer Sheva — IEC South substation",
+             region="South", lat=31.2282, lng=34.7995, affected_services=["svc_electric"], affected_infrastructure=["ast_substation_tlv"],
              severity="high", impact_level=68, urgency=86, population_affected=240000, infrastructure_dependency=88,
              escalation_probability=62, cascade_potential=76, confidence="unverified", status="reported",
              required_capabilities=["security"], estimated_resolution="1 hour")
@@ -87,8 +87,8 @@ def step4():
 def step5():
     incident(incident_code=code("06"), title="Conflicting report — northern fiber exchange", title_he="דיווח סותר — מרכז סיבים בצפון",
              description="Two sources disagree on the cause of a fiber exchange failure: physical cut by construction vs a targeted attack.",
-             category="communications", reporting_org="Northern regional SOC", source_type="soc", location_name="Afula — fiber exchange",
-             region="North", lat=32.6, lng=35.29, affected_services=["svc_internet", "svc_emergency_comm"], affected_infrastructure=["ast_fiber_north"],
+             category="communications", reporting_org="CERT-IL / National SOC", source_type="soc", location_name="Beer Sheva — Ramot fiber exchange",
+             region="South", lat=31.2762, lng=34.8005, affected_services=["svc_internet", "svc_emergency_comm"], affected_infrastructure=["ast_fiber_north"],
              severity="medium", impact_level=58, urgency=64, population_affected=95000, infrastructure_dependency=70,
              escalation_probability=58, cascade_potential=54, confidence="unverified", status="reported",
              required_capabilities=["telecom_field", "cyber_response"], estimated_resolution="unknown")
@@ -143,7 +143,7 @@ def step10():
     if water:
         water.status = "at_risk"
     ops.event(event_type="service_change", title="Water supply moved to at-risk",
-              description="Power quality dependency puts Sharon pumping station at risk of full outage.",
+              description="Power quality dependency puts the Mekorot Omer pumping station at risk of full outage.",
               severity="high", actor="NEXUS dependency model", is_simulated=True)
 
 
@@ -211,7 +211,7 @@ def start():
     current = scenario() or db.Scenario.add(
         name=NAME, description="A fictional multi-domain emergency used to demonstrate the NEXUS decision workflow.", speed=1, tick=0)
     current.update(status="running", started_at=now())
-    db.Step.add(scenario_id=current.id, tick=0, event_type="start", title="Simulation started", description="Operation NEXUS begins at 10:20.")
+    db.Step.add(scenario_id=current.id, tick=0, event_type="start", title="Simulation started", description="Operation NEXUS begins in Beer Sheva at 10:20.")
     advance(current)
     return current
 

@@ -3,101 +3,101 @@
  "assets": [
   {
    "id": "ast_cellcore_tlv",
-   "name": "Cellular core site — Tel Aviv",
+   "name": "Cellular core site — Negev (Gav-Yam park)",
    "type": "communications",
-   "region": "Dan",
-   "lat": 32.08,
-   "lng": 34.78,
+   "region": "South",
+   "lat": 31.265,
+   "lng": 34.81,
    "service_id": "svc_emergency_comm",
    "status": "degraded"
   },
   {
    "id": "ast_fiber_north",
-   "name": "Northern fiber exchange",
+   "name": "Northern fiber exchange — Ramot",
    "type": "communications",
-   "region": "North",
-   "lat": 32.7,
-   "lng": 35.3,
+   "region": "South",
+   "lat": 31.276,
+   "lng": 34.8,
    "service_id": "svc_internet",
    "status": "degraded"
   },
   {
    "id": "ast_substation_tlv",
-   "name": "Hashalom substation",
+   "name": "IEC Beer Sheva South substation",
    "type": "power",
-   "region": "Dan",
-   "lat": 32.02,
-   "lng": 34.9,
+   "region": "South",
+   "lat": 31.228,
+   "lng": 34.799,
    "service_id": "svc_electric",
    "status": "at_risk"
   },
   {
    "id": "ast_sheba_dc",
-   "name": "Sheba medical data center",
+   "name": "Soroka clinical data center",
    "type": "medical",
-   "region": "Center",
-   "lat": 32.045,
-   "lng": 34.844,
+   "region": "South",
+   "lat": 31.2586,
+   "lng": 34.8013,
    "service_id": "svc_hospital_is",
    "status": "degraded"
   },
   {
    "id": "ast_dispatch_jlm",
-   "name": "National dispatch center — Jerusalem",
+   "name": "Negev 101 dispatch center",
    "type": "dispatch",
-   "region": "Jerusalem",
-   "lat": 31.78,
-   "lng": 35.22,
+   "region": "South",
+   "lat": 31.2506,
+   "lng": 34.7903,
    "service_id": "svc_dispatch",
    "status": "degraded"
   },
   {
    "id": "ast_water_sharon",
-   "name": "Sharon pumping station",
+   "name": "Mekorot Omer pumping station",
    "type": "water",
-   "region": "Sharon",
-   "lat": 32.18,
-   "lng": 34.87,
+   "region": "South",
+   "lat": 31.269,
+   "lng": 34.848,
    "service_id": "svc_water",
    "status": "degraded"
   },
   {
    "id": "ast_muninet_tlv",
-   "name": "Municipal fiber ring",
+   "name": "Municipal fiber ring — Beer Sheva",
    "type": "communications",
-   "region": "Dan",
-   "lat": 32.07,
-   "lng": 34.77,
+   "region": "South",
+   "lat": 31.2456,
+   "lng": 34.793,
    "service_id": "svc_municipal",
    "status": "operational"
   },
   {
    "id": "ast_rambam",
-   "name": "Rambam medical center",
+   "name": "Soroka trauma annex",
    "type": "medical",
-   "region": "North",
-   "lat": 32.83,
-   "lng": 34.98,
+   "region": "South",
+   "lat": 31.2575,
+   "lng": 34.8022,
    "service_id": "svc_hospital_is",
    "status": "operational"
   },
   {
    "id": "ast_ayalon_signals",
-   "name": "Ayalon signaling system",
+   "name": "Rail signaling — Be'er Sheva Center",
    "type": "transport",
-   "region": "Dan",
-   "lat": 32.06,
-   "lng": 34.79,
+   "region": "South",
+   "lat": 31.2431,
+   "lng": 34.7978,
    "service_id": "svc_transport",
    "status": "at_risk"
   },
   {
    "id": "ast_haifa_grid",
-   "name": "Haifa distribution grid",
+   "name": "IEC Negev distribution control center",
    "type": "power",
-   "region": "North",
-   "lat": 32.79,
-   "lng": 34.99,
+   "region": "South",
+   "lat": 31.23,
+   "lng": 34.814,
    "service_id": "svc_electric",
    "status": "operational"
   }
@@ -177,17 +177,17 @@
  "incidents": [
   {
    "incident_code": "INC-2026-0141",
-   "title": "Cyber intrusion at national telecom core",
-   "title_he": "חדירה סייברית בליבת תקשורת לאומית",
-   "description": "SOC reports lateral movement inside the cellular core network of a national operator. Two core routers show unauthorized configuration changes. Traffic engineering rules were altered at 10:12.",
+   "title": "Cyber intrusion at the Negev cellular core",
+   "title_he": "חדירה סייברית בליבת הסלולר בנגב",
+   "description": "CERT-IL's Negev SOC reports lateral movement inside a national operator's cellular core site at the Gav-Yam park. Two core routers show unauthorized configuration changes; traffic engineering rules were altered at 10:12.",
    "category": "cyber",
    "reporting_org": "CERT-IL / National SOC",
    "source_type": "soc",
    "detected_at": "2026-01-01T11:22:00.000Z",
-   "location_name": "Tel Aviv — cellular core site",
-   "region": "Dan",
-   "lat": 32.08,
-   "lng": 34.78,
+   "location_name": "Beer Sheva — cellular core site, Gav-Yam park",
+   "region": "South",
+   "lat": 31.265,
+   "lng": 34.81,
    "affected_services": [
     "svc_emergency_comm",
     "svc_internet"
@@ -226,17 +226,17 @@
   },
   {
    "incident_code": "INC-2026-0142",
-   "title": "Cellular and landline outages across Dan region",
-   "title_he": "השבתות סלולר וקווי בזק באזור דן",
-   "description": "Municipality reports wide-scale loss of cellular service and municipal landlines in central Tel Aviv. 14 municipal facilities lost connectivity; 101 call routing intermittently failing.",
+   "title": "Cellular and landline outages across Beer Sheva",
+   "title_he": "השבתות סלולר וקווי טלפון ברחבי באר שבע",
+   "description": "The municipality reports widespread loss of cellular and landline service in the city center and the Old City; 14 municipal facilities are cut off.",
    "category": "communications",
-   "reporting_org": "Tel Aviv Municipality",
+   "reporting_org": "Beer Sheva Municipality",
    "source_type": "municipality",
    "detected_at": "2026-01-01T11:29:00.000Z",
-   "location_name": "Tel Aviv — city center",
-   "region": "Dan",
-   "lat": 32.05,
-   "lng": 34.75,
+   "location_name": "Beer Sheva — city center",
+   "region": "South",
+   "lat": 31.244,
+   "lng": 34.793,
    "affected_services": [
     "svc_emergency_comm",
     "svc_municipal"
@@ -264,17 +264,17 @@
   },
   {
    "incident_code": "INC-2026-0143",
-   "title": "Emergency dispatch (101) call routing degraded",
-   "title_he": "פגיעה בניתוב שיחות מוקד 101",
-   "description": "Magen David Adom reports that approximately 40% of incoming emergency calls are not reaching dispatchers. Failover to backup routing is partially active.",
+   "title": "Negev 101 dispatch call routing degraded",
+   "title_he": "פגיעה בניתוב שיחות 101 במוקד הנגב",
+   "description": "About 40% of 101 calls in the Negev are not reaching dispatchers; partial failover to the central dispatch is active.",
    "category": "infrastructure",
    "reporting_org": "Magen David Adom",
    "source_type": "manual",
    "detected_at": "2026-01-01T11:34:00.000Z",
-   "location_name": "Jerusalem — national dispatch center",
-   "region": "Jerusalem",
-   "lat": 31.78,
-   "lng": 35.22,
+   "location_name": "Beer Sheva — MDA Negev dispatch center",
+   "region": "South",
+   "lat": 31.2506,
+   "lng": 34.7903,
    "affected_services": [
     "svc_dispatch",
     "svc_emergency_comm"
@@ -314,17 +314,17 @@
   },
   {
    "incident_code": "INC-2026-0144",
-   "title": "Hospital network abnormal load — Sheba Medical Center",
-   "title_he": "עומס חריג ברשת בית החולים שיבא",
-   "description": "Hospital IT reports abnormal inbound traffic against the patient records system. Clinical systems are degraded; admissions are being processed on paper.",
+   "title": "Clinical systems abnormal load — Soroka Medical Center",
+   "title_he": "עומס חריג במערכות הקליניות — סורוקה",
+   "description": "Abnormal inbound load on Soroka's patient-records system; admissions moved to paper. The Ministry of Health checks whether other southern hospitals are affected.",
    "category": "medical",
-   "reporting_org": "Sheba Medical Center",
+   "reporting_org": "Soroka University Medical Center",
    "source_type": "hospital",
    "detected_at": "2026-01-01T11:38:00.000Z",
-   "location_name": "Ramat Gan — Sheba Medical Center",
-   "region": "Center",
-   "lat": 32.045,
-   "lng": 34.844,
+   "location_name": "Beer Sheva — Soroka clinical data center",
+   "region": "South",
+   "lat": 31.2586,
+   "lng": 34.8013,
    "affected_services": [
     "svc_hospital_is",
     "svc_internet"
@@ -351,17 +351,17 @@
   },
   {
    "incident_code": "INC-2026-0145",
-   "title": "Physical security incident — substation perimeter breach",
-   "title_he": "אירוע ביטחוני — פריצה למתחם תחנת משנה",
-   "description": "Field security reports two unauthorized individuals at the perimeter fence of the Hashalom substation. No damage observed yet; site access road blocked.",
+   "title": "Perimeter breach at the IEC Beer Sheva South substation",
+   "title_he": "פריצה למתחם תחנת המשנה באר שבע דרום",
+   "description": "Two unauthorized individuals were seen at the substation fence; grid alarms are normal. Field security dispatched.",
    "category": "security",
-   "reporting_org": "Home Front Command",
+   "reporting_org": "Home Front Command — Southern district",
    "source_type": "field_team",
    "detected_at": "2026-01-01T11:42:00.000Z",
-   "location_name": "Tel Aviv — Hashalom substation",
-   "region": "Dan",
-   "lat": 32.02,
-   "lng": 34.9,
+   "location_name": "Beer Sheva — IEC South substation",
+   "region": "South",
+   "lat": 31.228,
+   "lng": 34.799,
    "affected_services": [
     "svc_electric"
    ],
@@ -386,17 +386,17 @@
   },
   {
    "incident_code": "INC-2026-0146",
-   "title": "Abnormal electrical load — Haifa distribution grid",
-   "title_he": "עומס חשמל חריג — רשת חיפה",
-   "description": "IEC control reports a 22% load spike on the Haifa distribution grid with two feeder anomalies. No outages yet; automatic load shedding prepared.",
+   "title": "Abnormal electrical load on the Negev distribution grid",
+   "title_he": "עומס חשמל חריג ברשת החלוקה בנגב",
+   "description": "Load on the Negev distribution grid is 18% above forecast after the substation fault; the control center is shedding non-critical load.",
    "category": "utilities",
-   "reporting_org": "Israel Electric Corp",
+   "reporting_org": "IEC — Negev district",
    "source_type": "sensor",
    "detected_at": "2026-01-01T11:46:00.000Z",
-   "location_name": "Haifa",
-   "region": "North",
-   "lat": 32.79,
-   "lng": 34.99,
+   "location_name": "Beer Sheva — IEC Negev distribution control",
+   "region": "South",
+   "lat": 31.23,
+   "lng": 34.814,
    "affected_services": [
     "svc_electric"
    ],
@@ -422,17 +422,17 @@
   },
   {
    "incident_code": "INC-2026-0147",
-   "title": "Water pumping station pressure loss — Sharon",
-   "title_he": "ירידת לחץ בתחנת שאיבה — השרון",
-   "description": "Mekorot reports pressure loss at the Sharon pumping station; supply to three municipalities reduced by 30%. Cause unknown — power quality suspected.",
+   "title": "Water pressure loss — Mekorot Omer pumping station",
+   "title_he": "ירידת לחץ מים — תחנת השאיבה של מקורות בעומר",
+   "description": "Mekorot reports pressure loss at the Omer pumping station that feeds north-east Beer Sheva; supply reduced by about 30%. Power quality suspected.",
    "category": "utilities",
    "reporting_org": "Mekorot Water",
    "source_type": "sensor",
    "detected_at": "2026-01-01T11:49:00.000Z",
-   "location_name": "Sharon region — pumping station",
-   "region": "Sharon",
-   "lat": 32.18,
-   "lng": 34.87,
+   "location_name": "Beer Sheva — Mekorot Omer pumping station",
+   "region": "South",
+   "lat": 31.269,
+   "lng": 34.848,
    "affected_services": [
     "svc_water"
    ],
@@ -458,17 +458,17 @@
   },
   {
    "incident_code": "INC-2026-0148",
-   "title": "Conflicting report — northern fiber exchange failure",
-   "title_he": "דיווח סותר — כשל במרכז סיבים בצפון",
-   "description": "Two sources disagree: the operator reports a physical fiber cut by construction; the regional SOC reports a possible targeted attack on the same exchange. Neither is verified.",
+   "title": "Conflicting reports — northern fiber exchange (Ramot)",
+   "title_he": "דיווחים סותרים — מרכזיית הסיבים הצפונית (רמות)",
+   "description": "Bezeq field teams report a construction fiber cut near the Ramot exchange; the Negev SOC sees traffic patterns pointing to a targeted attack. Needs verification.",
    "category": "communications",
-   "reporting_org": "Northern regional SOC",
+   "reporting_org": "CERT-IL / National SOC",
    "source_type": "soc",
    "detected_at": "2026-01-01T11:51:00.000Z",
-   "location_name": "Afula — fiber exchange",
-   "region": "North",
-   "lat": 32.6,
-   "lng": 35.29,
+   "location_name": "Beer Sheva — northern fiber exchange, Ramot",
+   "region": "South",
+   "lat": 31.276,
+   "lng": 34.8,
    "affected_services": [
     "svc_internet",
     "svc_emergency_comm"
@@ -495,17 +495,17 @@
   },
   {
    "incident_code": "INC-2026-0149",
-   "title": "Transportation signaling fault — Ayalon corridor",
-   "title_he": "תקלת רמזורים — נתיבי איילון",
-   "description": "Municipal traffic control reports signaling failure at 6 intersections along the Ayalon corridor. Manual traffic direction in place.",
+   "title": "Rail signaling fault at Be'er Sheva Center station",
+   "title_he": "תקלת איתות ברכבת בתחנת באר שבע מרכז",
+   "description": "Signaling fault at Be'er Sheva Center; trains held and crowds building at the station next to the central bus station. Manual traffic control requested around the station.",
    "category": "transport",
-   "reporting_org": "Tel Aviv Municipality",
+   "reporting_org": "Israel Railways operations",
    "source_type": "municipality",
    "detected_at": "2026-01-01T11:54:00.000Z",
-   "location_name": "Tel Aviv — Ayalon corridor",
-   "region": "Dan",
-   "lat": 32.06,
-   "lng": 34.79,
+   "location_name": "Beer Sheva — Center railway station",
+   "region": "South",
+   "lat": 31.2431,
+   "lng": 34.7978,
    "affected_services": [
     "svc_transport"
    ],
@@ -531,16 +531,16 @@
   {
    "incident_code": "INC-2026-0150",
    "title": "Municipal website DDoS mitigated",
-   "title_he": "מתקפת DDoS על אתר העירייה — טופלה",
-   "description": "Volumetric attack against the municipal website was absorbed by upstream scrubbing. Service restored at 09:40.",
+   "title_he": "מתקפת מניעת שירות על אתר העירייה נבלמה",
+   "description": "A DDoS attack on the Beer Sheva municipal website and 106 web forms was mitigated by the CERT team.",
    "category": "cyber",
-   "reporting_org": "Tel Aviv Municipality",
+   "reporting_org": "Beer Sheva Municipality",
    "source_type": "soc",
    "detected_at": "2026-01-01T09:00:00.000Z",
-   "location_name": "Tel Aviv",
-   "region": "Dan",
-   "lat": 32.08,
-   "lng": 34.78,
+   "location_name": "Beer Sheva — City Hall",
+   "region": "South",
+   "lat": 31.2453,
+   "lng": 34.7919,
    "affected_services": [
     "svc_municipal"
    ],
@@ -560,6 +560,258 @@
    ],
    "estimated_resolution": "resolved",
    "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0151",
+   "title": "Missile impact on a residential building — Neve Noy",
+   "title_he": "פגיעת טיל בבניין מגורים — נווה נוי",
+   "description": "Direct impact on a 4-storey residential building on Ha-Yarden St. after a siren at 11:21. Two upper floors partially collapsed; 3 seriously and 11 lightly injured evacuated to Soroka. Search for people possibly trapped continues; gas smell reported nearby.",
+   "category": "missile",
+   "reporting_org": "Home Front Command — Southern district",
+   "source_type": "field",
+   "detected_at": "2026-01-01T11:22:00.000Z",
+   "location_name": "Beer Sheva — Neve Noy, Ha-Yarden St.",
+   "region": "South",
+   "lat": 31.2534,
+   "lng": 34.7752,
+   "affected_services": [
+    "svc_hospital_is",
+    "svc_dispatch"
+   ],
+   "affected_infrastructure": [
+    "bs_iec_west"
+   ],
+   "severity": "high",
+   "impact_level": 85,
+   "urgency": 96,
+   "population_affected": 1800,
+   "infrastructure_dependency": 60,
+   "escalation_probability": 70,
+   "cascade_potential": 75,
+   "confidence": "confirmed",
+   "status": "responding",
+   "assigned_team": "MDA Negev Response 1, Fire and Rescue Negev — Station 1, Home Front Command — Negev SAR, Police Negev — Rapid Response",
+   "required_capabilities": [
+    "medical",
+    "emergency",
+    "security"
+   ],
+   "estimated_resolution": "6-10 hours",
+   "immediate_danger": true,
+   "is_simulated": false,
+   "metrics": {
+    "life": 92,
+    "scope": 40,
+    "population": 65,
+    "infrastructure": 55,
+    "resources": 85,
+    "urgency": 96,
+    "response": 95,
+    "duration": 70,
+    "order": 80,
+    "environment": 45
+   }
+  },
+  {
+   "incident_code": "INC-2026-0152",
+   "title": "Power outage in Ramot — interceptor fragments hit the IEC substation",
+   "title_he": "הפסקת חשמל ברמות — רסיסי יירוט פגעו בתחנת המשנה",
+   "description": "Interceptor fragments damaged a transformer at the IEC Ramot substation at 11:24. About 12,400 households and the Ramot clinics are without power; 37 residents on home life-support are registered in the area.",
+   "category": "electricity",
+   "reporting_org": "IEC — Negev district",
+   "source_type": "sensor",
+   "detected_at": "2026-01-01T11:25:00.000Z",
+   "location_name": "Beer Sheva — Ramot, IEC substation",
+   "region": "South",
+   "lat": 31.2701,
+   "lng": 34.8203,
+   "affected_services": [
+    "svc_electric",
+    "svc_transport"
+   ],
+   "affected_infrastructure": [
+    "bs_iec_ramot",
+    "bs_tl_ramot"
+   ],
+   "severity": "high",
+   "impact_level": 75,
+   "urgency": 85,
+   "population_affected": 32000,
+   "infrastructure_dependency": 85,
+   "escalation_probability": 60,
+   "cascade_potential": 85,
+   "confidence": "confirmed",
+   "status": "responding",
+   "assigned_team": "IEC Negev Repair Crew",
+   "required_capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "estimated_resolution": "3-5 hours",
+   "immediate_danger": false,
+   "is_simulated": false,
+   "metrics": {
+    "life": 55,
+    "scope": 60,
+    "population": 75,
+    "infrastructure": 90,
+    "resources": 60,
+    "urgency": 85,
+    "response": 75,
+    "duration": 70,
+    "order": 40,
+    "environment": 15
+   }
+  },
+  {
+   "incident_code": "INC-2026-0153",
+   "title": "Traffic lights out on the Rager Blvd hospital route",
+   "title_he": "רמזורים מושבתים בציר רגר — הדרך לסורוקה",
+   "description": "Signals dark at Rager / Ben-Gurion, Rager / Tuviyahu and the Ramot main junction. Ambulances to Soroka are slowed; two minor collisions reported. Manual traffic control needed.",
+   "category": "transport",
+   "reporting_org": "Israel Police — Negev district",
+   "source_type": "field",
+   "detected_at": "2026-01-01T11:31:00.000Z",
+   "location_name": "Beer Sheva — Rager Blvd / Ben-Gurion",
+   "region": "South",
+   "lat": 31.2525,
+   "lng": 34.7985,
+   "affected_services": [
+    "svc_transport"
+   ],
+   "affected_infrastructure": [
+    "bs_tl_rager_bg",
+    "bs_tl_rager_tuv",
+    "bs_tl_ramot"
+   ],
+   "severity": "high",
+   "impact_level": 60,
+   "urgency": 80,
+   "population_affected": 60000,
+   "infrastructure_dependency": 70,
+   "escalation_probability": 55,
+   "cascade_potential": 50,
+   "confidence": "confirmed",
+   "status": "confirmed",
+   "assigned_team": "",
+   "required_capabilities": [
+    "security",
+    "infrastructure_repair"
+   ],
+   "estimated_resolution": "2-3 hours",
+   "immediate_danger": false,
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0154",
+   "title": "Soroka on backup generators while receiving casualties",
+   "title_he": "סורוקה פועל על גנרטורים בזמן קליטת נפגעים",
+   "description": "A voltage dip at 11:26 switched Soroka to backup generators. The emergency department is receiving the Neve Noy casualties; elective surgery postponed. Generator fuel for 72 h; the hospital asks for a priority feed from Beer Sheva North.",
+   "category": "medical",
+   "reporting_org": "Soroka University Medical Center",
+   "source_type": "manual",
+   "detected_at": "2026-01-01T11:33:00.000Z",
+   "location_name": "Beer Sheva — Soroka Medical Center",
+   "region": "South",
+   "lat": 31.2581,
+   "lng": 34.8007,
+   "affected_services": [
+    "svc_hospital_is",
+    "svc_electric"
+   ],
+   "affected_infrastructure": [
+    "bs_soroka",
+    "bs_iec_north"
+   ],
+   "severity": "high",
+   "impact_level": 70,
+   "urgency": 75,
+   "population_affected": 1200,
+   "infrastructure_dependency": 80,
+   "escalation_probability": 40,
+   "cascade_potential": 70,
+   "confidence": "confirmed",
+   "status": "investigating",
+   "assigned_team": "",
+   "required_capabilities": [
+    "medical",
+    "power"
+   ],
+   "estimated_resolution": "2-4 hours",
+   "immediate_danger": false,
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0155",
+   "title": "Neve Ze'ev sewage pumping station stopped — overflow risk",
+   "title_he": "תחנת שאיבת הביוב בנווה זאב הושבתה — סכנת גלישה",
+   "description": "The pumping station lost power in the voltage dip and has no backup generator. Mei Sheva expects sewage to overflow into Nahal Beer Sheva within about 2 hours unless a mobile pump or generator arrives.",
+   "category": "sewage",
+   "reporting_org": "Mei Sheva",
+   "source_type": "sensor",
+   "detected_at": "2026-01-01T11:40:00.000Z",
+   "location_name": "Beer Sheva — Neve Ze'ev sewage pumping station",
+   "region": "South",
+   "lat": 31.2301,
+   "lng": 34.7681,
+   "affected_services": [
+    "svc_water"
+   ],
+   "affected_infrastructure": [
+    "bs_sewage_nz",
+    "bs_wwtp"
+   ],
+   "severity": "high",
+   "impact_level": 45,
+   "urgency": 70,
+   "population_affected": 15000,
+   "infrastructure_dependency": 60,
+   "escalation_probability": 65,
+   "cascade_potential": 45,
+   "confidence": "confirmed",
+   "status": "reported",
+   "assigned_team": "",
+   "required_capabilities": [
+    "water",
+    "power"
+   ],
+   "estimated_resolution": "2-3 hours",
+   "immediate_danger": false,
+   "is_simulated": false
+  },
+  {
+   "incident_code": "INC-2026-0156",
+   "title": "Reported fire at the Grand Canyon mall",
+   "title_he": "דיווח על שריפה בקניון גרנד קניון",
+   "description": "Social-media posts claimed a fire at the mall. A police patrol on site at 11:41 found a car alarm and smoke from a food stall — no fire.",
+   "category": "fire",
+   "reporting_org": "Social media monitoring",
+   "source_type": "social",
+   "detected_at": "2026-01-01T11:36:00.000Z",
+   "location_name": "Beer Sheva — Grand Canyon mall",
+   "region": "South",
+   "lat": 31.2502,
+   "lng": 34.772,
+   "affected_services": [],
+   "affected_infrastructure": [],
+   "severity": "high",
+   "impact_level": 20,
+   "urgency": 30,
+   "population_affected": 0,
+   "infrastructure_dependency": 10,
+   "escalation_probability": 10,
+   "cascade_potential": 10,
+   "confidence": "unverified",
+   "status": "resolved",
+   "assigned_team": "",
+   "required_capabilities": [
+    "emergency"
+   ],
+   "estimated_resolution": "",
+   "immediate_danger": false,
+   "is_simulated": false,
+   "verdict": "false",
+   "verdict_reason": "Police patrol on site at 11:41: no fire — a car alarm and smoke from a food stall."
   }
  ],
  "notifications": [
@@ -750,12 +1002,96 @@
    "type": "monitoring",
    "region": "National",
    "contact": ""
+  },
+  {
+   "name": "Beer Sheva Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
+  },
+  {
+   "name": "Soroka University Medical Center",
+   "type": "medical",
+   "region": "South",
+   "contact": "08-6400111"
+  },
+  {
+   "name": "Mei Sheva",
+   "type": "water",
+   "region": "South",
+   "contact": "*2900"
+  },
+  {
+   "name": "Israel Police — Negev district",
+   "type": "security",
+   "region": "South",
+   "contact": "100"
+  },
+  {
+   "name": "Fire and Rescue — Negev",
+   "type": "emergency",
+   "region": "South",
+   "contact": "102"
+  },
+  {
+   "name": "IEC — Negev district",
+   "type": "utility",
+   "region": "South",
+   "contact": "103"
+  },
+  {
+   "name": "Home Front Command — Southern district",
+   "type": "security",
+   "region": "South",
+   "contact": "104"
+  },
+  {
+   "name": "MDA — Negev region",
+   "type": "medical",
+   "region": "South",
+   "contact": "101"
+  },
+  {
+   "name": "Ofakim Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
+  },
+  {
+   "name": "Netivot Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
+  },
+  {
+   "name": "Rahat Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
+  },
+  {
+   "name": "Dimona Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
+  },
+  {
+   "name": "Arad Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
+  },
+  {
+   "name": "Kiryat Gat Municipality",
+   "type": "municipal",
+   "region": "South",
+   "contact": "106"
   }
  ],
  "recommendations": [
   {
    "title": "Restore emergency communications before root-cause investigation",
-   "action": "Deploy Telecom Field Technicians — Center and the Backup Satellite Comms Unit to restore dispatch connectivity, while Cyber IR Team Alpha continues containment in parallel.",
+   "action": "Deploy Telecom Field Technicians — Beer Sheva and the Backup Satellite Comms Unit to restore dispatch connectivity, while Cyber IR Team Alpha continues containment in parallel.",
    "reasoning": "Dispatch degradation is the highest immediate life-safety risk. Restoring transport restores two dependent services (dispatch and municipal) at once, while containment can proceed without full root-cause certainty.",
    "incident_codes": [
     "INC-2026-0143",
@@ -763,7 +1099,7 @@
     "INC-2026-0141"
    ],
    "expected_benefit": "Emergency call handling restored within ~45 minutes; two dependent services recover together.",
-   "required_resources": "Telecom Field Technicians — Center, Backup Satellite Comms Unit",
+   "required_resources": "Telecom Field Technicians — Beer Sheva, Backup Satellite Comms Unit",
    "risks": "Containment may be slowed while the actor remains active in the core network.",
    "confidence": 84,
    "alternative": "Prioritize full containment first — safer forensically, but dispatch stays degraded for 2+ hours.",
@@ -772,7 +1108,7 @@
   },
   {
    "title": "Split cyber resources between telecom core and hospital network",
-   "action": "Assign Cyber IR Team Bravo to Sheba Medical Center to prevent the anomaly from becoming a clinical outage, while Alpha holds containment on the core network.",
+   "action": "Assign Cyber IR Team Bravo to Soroka Medical Center to prevent the anomaly from becoming a clinical outage, while Alpha holds containment on the core network.",
    "reasoning": "Hospital systems depend on the same internet transport that is already degraded. A simultaneous clinical outage would create a second life-safety event.",
    "incident_codes": [
     "INC-2026-0144",
@@ -803,7 +1139,7 @@
    "source": "rule_based"
   },
   {
-   "title": "Protect water supply continuity in the Sharon region",
+   "title": "Protect water supply continuity in the Beer Sheva",
    "action": "Deploy Infrastructure Repair Unit 2 with power-quality diagnostics to the Sharon pumping station.",
    "reasoning": "Water pressure loss follows the grid load anomaly; restoring power quality may restore supply without replacing pumps.",
    "incident_codes": [
@@ -826,7 +1162,7 @@
    "confidence": 88,
    "relation_type": "dependency",
    "evidence": "Cyber intrusion on the cellular core precedes wide-scale outages in the same service area · Reports 7 minutes apart",
-   "consequences": "Possible cascading failure of emergency communications across the Dan region",
+   "consequences": "Possible cascading failure of emergency communications across the Beer Sheva",
    "verification": "confirmed"
   },
   {
@@ -864,6 +1200,42 @@
    "evidence": "Water pumping depends on electricity · Pressure loss followed grid load anomaly",
    "consequences": "Sustained power quality issues may halt water supply to three municipalities",
    "verification": "suggested"
+  },
+  {
+   "source_incident_id": "INC-2026-0151",
+   "target_incident_id": "INC-2026-0152",
+   "confidence": 90,
+   "relation_type": "cause",
+   "evidence": "Interceptor fragments from the same salvo fell on the Ramot substation 3 minutes after the impact",
+   "consequences": "Ramot without power while casualties are treated",
+   "verification": "confirmed"
+  },
+  {
+   "source_incident_id": "INC-2026-0152",
+   "target_incident_id": "INC-2026-0153",
+   "confidence": 92,
+   "relation_type": "dependency",
+   "evidence": "All dark junctions are fed from the Ramot and Neve Noy feeders",
+   "consequences": "Ambulance route to Soroka slowed",
+   "verification": "confirmed"
+  },
+  {
+   "source_incident_id": "INC-2026-0152",
+   "target_incident_id": "INC-2026-0155",
+   "confidence": 80,
+   "relation_type": "dependency",
+   "evidence": "Pumping station stopped in the same voltage dip; no backup power",
+   "consequences": "Sewage overflow into Nahal Beer Sheva",
+   "verification": "confirmed"
+  },
+  {
+   "source_incident_id": "INC-2026-0151",
+   "target_incident_id": "INC-2026-0154",
+   "confidence": 85,
+   "relation_type": "load",
+   "evidence": "All 14 casualties evacuated to Soroka while it runs on generators",
+   "consequences": "Emergency department under load on backup power",
+   "verification": "confirmed"
   }
  ],
  "resources": [
@@ -876,9 +1248,9 @@
     "cyber_response",
     "forensics"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.08,
-   "lng": 34.78,
+   "location_name": "Beer Sheva — CyberSpark, Gav-Yam park",
+   "lat": 31.2637,
+   "lng": 34.8115,
    "status": "assigned",
    "assigned_incident_id": "INC-2026-0141",
    "deployment_minutes": 20
@@ -892,9 +1264,9 @@
     "cyber_response",
     "network_engineering"
    ],
-   "location_name": "Haifa",
-   "lat": 32.79,
-   "lng": 34.99,
+   "location_name": "Beer Sheva — CyberSpark, Gav-Yam park",
+   "lat": 31.264,
+   "lng": 34.8122,
    "status": "available",
    "deployment_minutes": 45
   },
@@ -907,39 +1279,39 @@
     "network_engineering",
     "telecom_field"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.07,
-   "lng": 34.79,
+   "location_name": "Beer Sheva — Bezeq exchange",
+   "lat": 31.2452,
+   "lng": 34.7956,
    "status": "operational",
    "assigned_incident_id": "INC-2026-0142",
    "deployment_minutes": 15
   },
   {
    "id": "r_telecom_north",
-   "name": "Telecom Field Technicians — North",
+   "name": "Telecom Field Technicians — Dimona",
    "type": "communications",
    "organization": "Bezeq",
    "capabilities": [
     "telecom_field",
     "infrastructure_repair"
    ],
-   "location_name": "Afula",
-   "lat": 32.6,
-   "lng": 35.29,
+   "location_name": "Dimona — Bezeq depot",
+   "lat": 31.0705,
+   "lng": 35.0335,
    "status": "available",
    "deployment_minutes": 40
   },
   {
    "id": "r_telecom_center",
-   "name": "Telecom Field Technicians — Center",
+   "name": "Telecom Field Technicians — Beer Sheva",
    "type": "communications",
    "organization": "Bezeq",
    "capabilities": [
     "telecom_field"
    ],
-   "location_name": "Petah Tikva",
-   "lat": 32.09,
-   "lng": 34.89,
+   "location_name": "Beer Sheva — Bezeq exchange",
+   "lat": 31.2454,
+   "lng": 34.796,
    "status": "available",
    "deployment_minutes": 25
   },
@@ -952,9 +1324,9 @@
     "medical",
     "vehicles"
    ],
-   "location_name": "Jerusalem",
-   "lat": 31.78,
-   "lng": 35.22,
+   "location_name": "Beer Sheva — MDA station",
+   "lat": 31.2503,
+   "lng": 34.7907,
    "status": "assigned",
    "assigned_incident_id": "INC-2026-0143",
    "deployment_minutes": 10
@@ -967,24 +1339,24 @@
    "capabilities": [
     "medical"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.08,
-   "lng": 34.78,
+   "location_name": "Omer — MDA post",
+   "lat": 31.265,
+   "lng": 34.849,
    "status": "available",
    "deployment_minutes": 12
   },
   {
    "id": "r_muni_tlv",
-   "name": "Municipal Emergency Team TLV",
+   "name": "Municipal Emergency Team — Old City",
    "type": "emergency",
    "organization": "Tel Aviv Municipality",
    "capabilities": [
     "municipal",
     "infrastructure_repair"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.07,
-   "lng": 34.77,
+   "location_name": "Beer Sheva — municipal depot, Old City",
+   "lat": 31.2385,
+   "lng": 34.7905,
    "status": "assigned",
    "assigned_incident_id": "INC-2026-0142",
    "deployment_minutes": 18
@@ -998,9 +1370,9 @@
     "infrastructure_repair",
     "power"
    ],
-   "location_name": "Holon",
-   "lat": 32.01,
-   "lng": 34.78,
+   "location_name": "Beer Sheva — IEC Negev depot",
+   "lat": 31.2292,
+   "lng": 34.8152,
    "status": "available",
    "deployment_minutes": 30
   },
@@ -1013,9 +1385,9 @@
     "security",
     "vehicles"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.05,
-   "lng": 34.8,
+   "location_name": "Beer Sheva — Home Front Command base",
+   "lat": 31.235,
+   "lng": 34.81,
    "status": "en_route",
    "assigned_incident_id": "INC-2026-0145",
    "deployment_minutes": 8
@@ -1028,9 +1400,9 @@
    "capabilities": [
     "security"
    ],
-   "location_name": "Haifa",
-   "lat": 32.79,
-   "lng": 34.99,
+   "location_name": "Beer Sheva — Home Front Command base",
+   "lat": 31.2352,
+   "lng": 34.8104,
    "status": "available",
    "deployment_minutes": 35
   },
@@ -1043,9 +1415,9 @@
     "vehicles",
     "satcom"
    ],
-   "location_name": "Ramat Gan",
-   "lat": 32.08,
-   "lng": 34.81,
+   "location_name": "Beer Sheva — City Hall",
+   "lat": 31.245,
+   "lng": 34.7915,
    "status": "available",
    "deployment_minutes": 22
   },
@@ -1058,9 +1430,9 @@
     "satcom",
     "telecom_field"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.06,
-   "lng": 34.78,
+   "location_name": "Beer Sheva — Home Front Command base",
+   "lat": 31.2348,
+   "lng": 34.8096,
    "status": "available",
    "deployment_minutes": 28
   },
@@ -1073,16 +1445,389 @@
     "power",
     "infrastructure_repair"
    ],
-   "location_name": "Ashdod",
-   "lat": 31.8,
-   "lng": 34.64,
+   "location_name": "Beer Sheva — IEC Negev depot",
+   "lat": 31.2288,
+   "lng": 34.8148,
    "status": "unavailable",
    "deployment_minutes": 60
+  },
+  {
+   "id": "r_mda_negev_response_1",
+   "name": "MDA Negev Response 1",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Beer Sheva — MDA station",
+   "lat": 31.2503,
+   "lng": 34.7907,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0151",
+   "deployment_minutes": 4,
+   "capacity": 3
+  },
+  {
+   "id": "r_mda_negev_response_2",
+   "name": "MDA Negev Response 2",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Beer Sheva — MDA station",
+   "lat": 31.2503,
+   "lng": 34.7907,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 4,
+   "capacity": 3
+  },
+  {
+   "id": "r_fire_and_rescue_negev_—_statio",
+   "name": "Fire and Rescue Negev — Station 1",
+   "type": "emergency",
+   "organization": "Fire and Rescue — Negev",
+   "capabilities": [
+    "emergency",
+    "survey"
+   ],
+   "location_name": "Beer Sheva — central fire station",
+   "lat": 31.2398,
+   "lng": 34.7899,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0151",
+   "deployment_minutes": 3,
+   "capacity": 2
+  },
+  {
+   "id": "r_home_front_command_—_negev_sar",
+   "name": "Home Front Command — Negev SAR",
+   "type": "emergency",
+   "organization": "Home Front Command",
+   "capabilities": [
+    "emergency",
+    "medical"
+   ],
+   "location_name": "Beer Sheva — Home Front Command base",
+   "lat": 31.235,
+   "lng": 34.81,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0151",
+   "deployment_minutes": 12,
+   "capacity": 2
+  },
+  {
+   "id": "r_police_negev_—_rapid_response",
+   "name": "Police Negev — Rapid Response",
+   "type": "security",
+   "organization": "Israel Police — Negev district",
+   "capabilities": [
+    "security",
+    "survey"
+   ],
+   "location_name": "Beer Sheva — Negev district HQ",
+   "lat": 31.2479,
+   "lng": 34.7959,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0151",
+   "deployment_minutes": 5,
+   "capacity": 2
+  },
+  {
+   "id": "r_police_negev_—_traffic_unit",
+   "name": "Police Negev — Traffic Unit",
+   "type": "security",
+   "organization": "Israel Police — Negev district",
+   "capabilities": [
+    "security",
+    "vehicles"
+   ],
+   "location_name": "Beer Sheva — Negev district HQ",
+   "lat": 31.2479,
+   "lng": 34.7959,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 5,
+   "capacity": 3
+  },
+  {
+   "id": "r_iec_negev_repair_crew",
+   "name": "IEC Negev Repair Crew",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "location_name": "Beer Sheva — IEC Negev depot",
+   "lat": 31.229,
+   "lng": 34.815,
+   "status": "assigned",
+   "assigned_incident_id": "INC-2026-0152",
+   "deployment_minutes": 15,
+   "capacity": 2
+  },
+  {
+   "id": "r_iec_negev_mobile_generators",
+   "name": "IEC Negev Mobile Generators",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power"
+   ],
+   "location_name": "Beer Sheva — IEC Negev depot",
+   "lat": 31.229,
+   "lng": 34.815,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 20,
+   "capacity": 3
+  },
+  {
+   "id": "r_mei_sheva_water_&_sewage_crew",
+   "name": "Mei Sheva Water & Sewage Crew",
+   "type": "infrastructure",
+   "organization": "Mei Sheva",
+   "capabilities": [
+    "water",
+    "infrastructure_repair"
+   ],
+   "location_name": "Beer Sheva — Mei Sheva operations",
+   "lat": 31.2381,
+   "lng": 34.8011,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 15,
+   "capacity": 2
+  },
+  {
+   "id": "r_beer_sheva_municipal_emergency",
+   "name": "Beer Sheva Municipal Emergency Team",
+   "type": "infrastructure",
+   "organization": "Beer Sheva Municipality",
+   "capabilities": [
+    "municipal",
+    "infrastructure_repair"
+   ],
+   "location_name": "Beer Sheva — City Hall",
+   "lat": 31.2453,
+   "lng": 34.7919,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 12,
+   "capacity": 3
+  },
+  {
+   "id": "r_mda_ofakim_response",
+   "name": "MDA Ofakim Response",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Ofakim — MDA station",
+   "lat": 31.3145,
+   "lng": 34.6205,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 4,
+   "capacity": 2
+  },
+  {
+   "id": "r_ofakim_municipal_emergency_tea",
+   "name": "Ofakim Municipal Emergency Team",
+   "type": "infrastructure",
+   "organization": "Ofakim Municipality",
+   "capabilities": [
+    "municipal",
+    "infrastructure_repair"
+   ],
+   "location_name": "Ofakim — municipality",
+   "lat": 31.3132,
+   "lng": 34.6195,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 12,
+   "capacity": 2
+  },
+  {
+   "id": "r_fire_and_rescue_netivot_statio",
+   "name": "Fire and Rescue Netivot Station",
+   "type": "emergency",
+   "organization": "Fire and Rescue — Negev",
+   "capabilities": [
+    "emergency",
+    "survey"
+   ],
+   "location_name": "Netivot — fire station",
+   "lat": 31.4225,
+   "lng": 34.588,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 3,
+   "capacity": 2
+  },
+  {
+   "id": "r_police_netivot_patrol",
+   "name": "Police Netivot Patrol",
+   "type": "security",
+   "organization": "Israel Police — Negev district",
+   "capabilities": [
+    "security",
+    "vehicles"
+   ],
+   "location_name": "Netivot — police station",
+   "lat": 31.424,
+   "lng": 34.59,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 5,
+   "capacity": 2
+  },
+  {
+   "id": "r_mda_rahat_response",
+   "name": "MDA Rahat Response",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Rahat — MDA station",
+   "lat": 31.3925,
+   "lng": 34.7545,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 4,
+   "capacity": 2
+  },
+  {
+   "id": "r_rahat_municipal_emergency_team",
+   "name": "Rahat Municipal Emergency Team",
+   "type": "infrastructure",
+   "organization": "Rahat Municipality",
+   "capabilities": [
+    "municipal",
+    "infrastructure_repair"
+   ],
+   "location_name": "Rahat — municipality",
+   "lat": 31.3935,
+   "lng": 34.7535,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 12,
+   "capacity": 2
+  },
+  {
+   "id": "r_iec_dimona_crew",
+   "name": "IEC Dimona Crew",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "location_name": "Dimona — IEC depot",
+   "lat": 31.0695,
+   "lng": 35.034,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 15,
+   "capacity": 2
+  },
+  {
+   "id": "r_fire_and_rescue_dimona_station",
+   "name": "Fire and Rescue Dimona Station",
+   "type": "emergency",
+   "organization": "Fire and Rescue — Negev",
+   "capabilities": [
+    "emergency",
+    "survey"
+   ],
+   "location_name": "Dimona — fire station",
+   "lat": 31.071,
+   "lng": 35.032,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 3,
+   "capacity": 2
+  },
+  {
+   "id": "r_mda_arad_response",
+   "name": "MDA Arad Response",
+   "type": "medical",
+   "organization": "Magen David Adom",
+   "capabilities": [
+    "medical",
+    "vehicles"
+   ],
+   "location_name": "Arad — MDA station",
+   "lat": 31.2595,
+   "lng": 35.2135,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 4,
+   "capacity": 2
+  },
+  {
+   "id": "r_arad_municipal_emergency_team",
+   "name": "Arad Municipal Emergency Team",
+   "type": "infrastructure",
+   "organization": "Arad Municipality",
+   "capabilities": [
+    "municipal",
+    "water"
+   ],
+   "location_name": "Arad — municipality",
+   "lat": 31.2585,
+   "lng": 35.212,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 12,
+   "capacity": 2
+  },
+  {
+   "id": "r_iec_kiryat_gat_crew",
+   "name": "IEC Kiryat Gat Crew",
+   "type": "power",
+   "organization": "IEC",
+   "capabilities": [
+    "power",
+    "infrastructure_repair"
+   ],
+   "location_name": "Kiryat Gat — IEC depot",
+   "lat": 31.6105,
+   "lng": 34.765,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 15,
+   "capacity": 2
+  },
+  {
+   "id": "r_police_kiryat_gat_patrol",
+   "name": "Police Kiryat Gat Patrol",
+   "type": "security",
+   "organization": "Israel Police — Negev district",
+   "capabilities": [
+    "security",
+    "survey"
+   ],
+   "location_name": "Kiryat Gat — police station",
+   "lat": 31.6095,
+   "lng": 34.7635,
+   "status": "available",
+   "assigned_incident_id": null,
+   "deployment_minutes": 5,
+   "capacity": 2
   }
  ],
  "scenario": {
   "name": "Operation NEXUS",
-  "description": "A fictional multi-domain emergency: a cyber intrusion on a national telecom operator, simultaneous infrastructure failures, a hospital under load and a physical security event — all reported within minutes of each other.",
+  "description": "A fictional multi-domain emergency in Beer Sheva: a cyber intrusion on the Negev cellular core, simultaneous infrastructure failures, Soroka under load and a physical security event — all reported within minutes of each other.",
   "status": "idle",
   "speed": 1,
   "tick": 0
@@ -1220,7 +1965,7 @@
    "is_simulated": false
   },
   {
-   "title": "Shift admissions to paper procedure",
+   "title": "Shift Soroka admissions to paper procedure",
    "description": "Activate downtime procedures for patient admissions and imaging.",
    "incident_code": "INC-2026-0144",
    "priority": "high",
@@ -1233,12 +1978,12 @@
    "is_simulated": false
   },
   {
-   "title": "Manual traffic direction — Ayalon intersections",
+   "title": "Manual traffic direction around Be'er Sheva Center station",
    "description": "Position municipal wardens at 6 failed intersections.",
    "incident_code": "INC-2026-0149",
    "priority": "medium",
-   "assigned_org": "Tel Aviv Municipality",
-   "assigned_team": "Municipal Emergency Team TLV",
+   "assigned_org": "Beer Sheva Municipality",
+   "assigned_team": "Municipal Emergency Team — Old City",
    "due_at": "2026-01-01T12:50:00.000Z",
    "dependencies": [],
    "status": "assigned",
@@ -1259,12 +2004,12 @@
    "is_simulated": false
   },
   {
-   "title": "Publish public advisory for Dan region",
+   "title": "Publish a public advisory for Beer Sheva",
    "description": "Coordinate a single public message on emergency numbers and service status.",
    "incident_code": "INC-2026-0142",
    "priority": "medium",
-   "assigned_org": "Tel Aviv Municipality",
-   "assigned_team": "Municipal Emergency Team TLV",
+   "assigned_org": "Beer Sheva Municipality",
+   "assigned_team": "Municipal Emergency Team — Old City",
    "due_at": "2026-01-01T13:30:00.000Z",
    "dependencies": [],
    "status": "completed",
@@ -1283,13 +2028,143 @@
    "status": "assigned",
    "completion": 20,
    "is_simulated": false
+  },
+  {
+   "title": "Search and rescue in the damaged building",
+   "description": "Locate people possibly trapped on floors 3-4; shore up the stairwell.",
+   "incident_code": "INC-2026-0151",
+   "priority": "critical",
+   "assigned_org": "Home Front Command",
+   "assigned_team": "Home Front Command — Negev SAR",
+   "due_at": "2026-01-01T13:00:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 40,
+   "is_simulated": false
+  },
+  {
+   "title": "Evacuate casualties to Soroka",
+   "description": "Triage on site; 3 serious, 11 light.",
+   "incident_code": "INC-2026-0151",
+   "priority": "critical",
+   "assigned_org": "Magen David Adom",
+   "assigned_team": "MDA Negev Response 1",
+   "due_at": "2026-01-01T12:15:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 80,
+   "is_simulated": false
+  },
+  {
+   "title": "Secure the perimeter and check for unexploded fragments",
+   "description": "Close Ha-Yarden St.; bomb-disposal sweep of the yard.",
+   "incident_code": "INC-2026-0151",
+   "priority": "high",
+   "assigned_org": "Israel Police — Negev district",
+   "assigned_team": "Police Negev — Rapid Response",
+   "due_at": "2026-01-01T12:30:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 60,
+   "is_simulated": false
+  },
+  {
+   "title": "Shut the gas and check the reported gas smell",
+   "description": "Gas smell reported 400 m north-east (RPT-2026-124).",
+   "incident_code": "INC-2026-0151",
+   "priority": "high",
+   "assigned_org": "Fire and Rescue — Negev",
+   "assigned_team": "Fire and Rescue Negev — Station 1",
+   "due_at": "2026-01-01T12:20:00.000Z",
+   "dependencies": [],
+   "status": "assigned",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Open a residents' assistance center",
+   "description": "Community center on Ha-Yarden; welfare, housing for evacuated families.",
+   "incident_code": "INC-2026-0151",
+   "priority": "high",
+   "assigned_org": "Beer Sheva Municipality",
+   "assigned_team": "",
+   "due_at": "2026-01-01T12:45:00.000Z",
+   "dependencies": [],
+   "status": "new",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Isolate the damaged transformer and back-feed Ramot",
+   "description": "Switch Ramot load to the North substation in stages.",
+   "incident_code": "INC-2026-0152",
+   "priority": "critical",
+   "assigned_org": "IEC",
+   "assigned_team": "IEC Negev Repair Crew",
+   "due_at": "2026-01-01T13:30:00.000Z",
+   "dependencies": [],
+   "status": "in_progress",
+   "completion": 30,
+   "is_simulated": false
+  },
+  {
+   "title": "Generators for registered life-support residents",
+   "description": "37 residents on home life-support in the outage area.",
+   "incident_code": "INC-2026-0152",
+   "priority": "critical",
+   "assigned_org": "IEC",
+   "assigned_team": "",
+   "due_at": "2026-01-01T12:20:00.000Z",
+   "dependencies": [],
+   "status": "new",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Manual traffic control on the Rager hospital route",
+   "description": "Officers at Rager/Ben-Gurion and Rager/Tuviyahu until signals return.",
+   "incident_code": "INC-2026-0153",
+   "priority": "high",
+   "assigned_org": "Israel Police — Negev district",
+   "assigned_team": "",
+   "due_at": "2026-01-01T12:10:00.000Z",
+   "dependencies": [],
+   "status": "new",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Priority power feed to Soroka",
+   "description": "Confirm generator fuel; restore the North feeder first.",
+   "incident_code": "INC-2026-0154",
+   "priority": "high",
+   "assigned_org": "IEC",
+   "assigned_team": "",
+   "due_at": "2026-01-01T13:00:00.000Z",
+   "dependencies": [],
+   "status": "new",
+   "completion": 0,
+   "is_simulated": false
+  },
+  {
+   "title": "Mobile pump or generator to Neve Ze'ev",
+   "description": "Prevent overflow to Nahal Beer Sheva.",
+   "incident_code": "INC-2026-0155",
+   "priority": "high",
+   "assigned_org": "Mei Sheva",
+   "assigned_team": "",
+   "due_at": "2026-01-01T12:45:00.000Z",
+   "dependencies": [],
+   "status": "new",
+   "completion": 0,
+   "is_simulated": false
   }
  ],
  "timeline": [
   {
    "occurred_at": "2026-01-01T11:22:00.000Z",
    "event_type": "incident_reported",
-   "title": "SOC reports cyber intrusion at telecom core",
+   "title": "Negev SOC reports a cyber intrusion at the cellular core",
    "description": "INC-2026-0141 opened by CERT-IL.",
    "severity": "critical",
    "actor": "CERT-IL"
@@ -1298,9 +2173,9 @@
    "occurred_at": "2026-01-01T11:29:00.000Z",
    "event_type": "incident_reported",
    "title": "Municipality reports wide-scale outages",
-   "description": "INC-2026-0142 opened by Tel Aviv Municipality.",
+   "description": "INC-2026-0142 opened by Beer Sheva Municipality.",
    "severity": "critical",
-   "actor": "Tel Aviv Municipality"
+   "actor": "Beer Sheva Municipality"
   },
   {
    "occurred_at": "2026-01-01T11:34:00.000Z",
@@ -1322,9 +2197,9 @@
    "occurred_at": "2026-01-01T11:38:00.000Z",
    "event_type": "incident_reported",
    "title": "Hospital network abnormal load",
-   "description": "INC-2026-0144 opened by Sheba Medical Center.",
+   "description": "INC-2026-0144 opened by Soroka Medical Center.",
    "severity": "high",
-   "actor": "Sheba Medical Center"
+   "actor": "Soroka Medical Center"
   },
   {
    "occurred_at": "2026-01-01T11:40:00.000Z",
@@ -1337,7 +2212,7 @@
   {
    "occurred_at": "2026-01-01T11:42:00.000Z",
    "event_type": "incident_reported",
-   "title": "Perimeter breach at Hashalom substation",
+   "title": "Perimeter breach at the Beer Sheva South substation",
    "description": "INC-2026-0145 opened by Home Front Command.",
    "severity": "high",
    "actor": "Home Front Command"
@@ -1353,7 +2228,7 @@
   {
    "occurred_at": "2026-01-01T11:49:00.000Z",
    "event_type": "incident_reported",
-   "title": "Water pressure loss in Sharon region",
+   "title": "Water pressure loss at the Mekorot Omer station",
    "description": "INC-2026-0147 opened by Mekorot.",
    "severity": "high",
    "actor": "Mekorot Water"
@@ -1361,10 +2236,73 @@
   {
    "occurred_at": "2026-01-01T11:54:00.000Z",
    "event_type": "incident_reported",
-   "title": "Signaling fault on Ayalon corridor",
-   "description": "INC-2026-0149 opened by Tel Aviv Municipality.",
+   "title": "Rail signaling fault at Be'er Sheva Center",
+   "description": "INC-2026-0149 opened by Beer Sheva Municipality.",
    "severity": "medium",
-   "actor": "Tel Aviv Municipality"
+   "actor": "Beer Sheva Municipality"
+  },
+  {
+   "occurred_at": "2026-01-01T11:21:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Siren in Beer Sheva — impact reported in Neve Noy",
+   "description": "INC-2026-0151 opened from resident calls.",
+   "severity": "critical",
+   "actor": "Hotline 106",
+   "incident_code": "INC-2026-0151"
+  },
+  {
+   "occurred_at": "2026-01-01T11:25:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Ramot without power after a fragment hit the substation",
+   "description": "INC-2026-0152 opened by IEC.",
+   "severity": "high",
+   "actor": "IEC — Negev district",
+   "incident_code": "INC-2026-0152"
+  },
+  {
+   "occurred_at": "2026-01-01T11:26:00.000Z",
+   "event_type": "status_change",
+   "title": "Soroka switched to backup generators",
+   "description": "Voltage dip on the North feeder.",
+   "severity": "high",
+   "actor": "Soroka",
+   "incident_code": "INC-2026-0154"
+  },
+  {
+   "occurred_at": "2026-01-01T11:31:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Traffic lights dark on the Rager hospital route",
+   "description": "INC-2026-0153 opened by the Negev police.",
+   "severity": "medium",
+   "actor": "Israel Police — Negev district",
+   "incident_code": "INC-2026-0153"
+  },
+  {
+   "occurred_at": "2026-01-01T11:34:00.000Z",
+   "event_type": "severity_change",
+   "title": "Neve Noy impact confirmed — partial collapse",
+   "description": "Home Front Command search and rescue on site.",
+   "severity": "critical",
+   "actor": "Home Front Command",
+   "incident_code": "INC-2026-0151"
+  },
+  {
+   "occurred_at": "2026-01-01T11:40:00.000Z",
+   "event_type": "incident_reported",
+   "title": "Neve Ze'ev sewage pumping station stopped",
+   "description": "INC-2026-0155 opened by Mei Sheva.",
+   "severity": "high",
+   "actor": "Mei Sheva",
+   "incident_code": "INC-2026-0155"
+  },
+  {
+   "occurred_at": "2026-01-01T11:42:00.000Z",
+   "event_type": "incident_resolved",
+   "title": "Grand Canyon mall fire was a false alarm",
+   "description": "Police patrol found no fire (INC-2026-0156).",
+   "severity": "low",
+   "actor": "Israel Police — Negev district",
+   "incident_code": "INC-2026-0156"
   }
  ],
  "geo": {
@@ -1477,6 +2415,54 @@
     "lat": 33.2074,
     "lng": 35.5702,
     "region": "North"
+   },
+   {
+    "code": "ofakim",
+    "en": "Ofakim",
+    "he": "אופקים",
+    "lat": 31.314,
+    "lng": 34.62,
+    "region": "South"
+   },
+   {
+    "code": "netivot",
+    "en": "Netivot",
+    "he": "נתיבות",
+    "lat": 31.423,
+    "lng": 34.589,
+    "region": "South"
+   },
+   {
+    "code": "rahat",
+    "en": "Rahat",
+    "he": "רהט",
+    "lat": 31.393,
+    "lng": 34.754,
+    "region": "South"
+   },
+   {
+    "code": "dimona",
+    "en": "Dimona",
+    "he": "דימונה",
+    "lat": 31.07,
+    "lng": 35.033,
+    "region": "South"
+   },
+   {
+    "code": "arad",
+    "en": "Arad",
+    "he": "ערד",
+    "lat": 31.2589,
+    "lng": 35.2128,
+    "region": "South"
+   },
+   {
+    "code": "kiryat_gat",
+    "en": "Kiryat Gat",
+    "he": "קריית גת",
+    "lat": 31.61,
+    "lng": 34.7642,
+    "region": "South"
    }
   ],
   "asset_categories": [
@@ -1487,7 +2473,13 @@
    "transportation",
    "cybersecurity",
    "municipal",
-   "emergency"
+   "emergency",
+   "solar",
+   "sewage",
+   "traffic",
+   "police",
+   "fire",
+   "ems"
   ],
   "category_label": {
    "electricity": {
@@ -1521,6 +2513,30 @@
    "emergency": {
     "en": "Emergency services",
     "he": "שירותי חירום"
+   },
+   "solar": {
+    "en": "Solar energy",
+    "he": "אנרגיה סולארית"
+   },
+   "sewage": {
+    "en": "Sewage",
+    "he": "ביוב"
+   },
+   "traffic": {
+    "en": "Traffic lights",
+    "he": "רמזורים"
+   },
+   "police": {
+    "en": "Police",
+    "he": "משטרה"
+   },
+   "fire": {
+    "en": "Fire and rescue",
+    "he": "כבאות והצלה"
+   },
+   "ems": {
+    "en": "MDA (ambulance)",
+    "he": "מד״א"
    }
   },
   "category_to_type": {
@@ -1531,7 +2547,13 @@
    "transportation": "transport",
    "cybersecurity": "government",
    "municipal": "government",
-   "emergency": "dispatch"
+   "emergency": "dispatch",
+   "solar": "power",
+   "sewage": "water",
+   "traffic": "transport",
+   "police": "government",
+   "fire": "dispatch",
+   "ems": "medical"
   },
   "asset_statuses": [
    "operational",
@@ -1649,26 +2671,6 @@
     "description": "Simulated bed-capacity and ambulance routing coordination."
    },
    {
-    "code": "ast_bsheva_comm",
-    "name": "Beer Sheva regional communications network",
-    "name_he": "רשת התקשורת האזורית באר שבע",
-    "city": "beer_sheva",
-    "category": "communications",
-    "service_code": "svc_internet",
-    "owner_org": "National carrier (simulated)",
-    "description": "Simulated southern backhaul and public-safety radio network."
-   },
-   {
-    "code": "ast_bsheva_power",
-    "name": "Beer Sheva southern grid control",
-    "name_he": "בקרת רשת דרום באר שבע",
-    "city": "beer_sheva",
-    "category": "electricity",
-    "service_code": "svc_electric",
-    "owner_org": "Israel Electric Corp. (simulated)",
-    "description": "Simulated grid control room for the Negev region."
-   },
-   {
     "code": "ast_netanya_municipal",
     "name": "Netanya municipal information systems",
     "name_he": "מערכות המידע העירוניות נתניה",
@@ -1747,6 +2749,331 @@
     "service_code": "svc_emergency_comm",
     "owner_org": "National carrier (simulated)",
     "description": "Simulated microwave and fibre relay for the northern sector."
+   },
+   {
+    "code": "bs_soroka",
+    "name": "Soroka University Medical Center",
+    "name_he": "המרכז הרפואי האוניברסיטאי סורוקה",
+    "city": "beer_sheva",
+    "category": "healthcare",
+    "lat": 31.2581,
+    "lng": 34.8007,
+    "service_code": "svc_hospital_is",
+    "owner_org": "Clalit Health Services",
+    "description": "Level-1 trauma center for the Negev; ~1,200 beds; backup generators for 72 h.",
+    "status": "at_risk"
+   },
+   {
+    "code": "bs_mda",
+    "name": "MDA Beer Sheva station",
+    "name_he": "תחנת מד״א באר שבע",
+    "city": "beer_sheva",
+    "category": "ems",
+    "lat": 31.2503,
+    "lng": 34.7907,
+    "service_code": "svc_dispatch",
+    "owner_org": "Magen David Adom",
+    "description": "Regional ambulance station and Negev 101 dispatch.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_fire",
+    "name": "Fire and Rescue — Beer Sheva central station",
+    "name_he": "תחנת כבאות והצלה באר שבע",
+    "city": "beer_sheva",
+    "category": "fire",
+    "lat": 31.2398,
+    "lng": 34.7899,
+    "service_code": "svc_dispatch",
+    "owner_org": "Fire and Rescue — Negev",
+    "description": "Central fire station; hazmat and urban search-and-rescue units.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_police",
+    "name": "Negev district police HQ",
+    "name_he": "מטה מחוז הנגב — משטרה",
+    "city": "beer_sheva",
+    "category": "police",
+    "lat": 31.2479,
+    "lng": 34.7959,
+    "service_code": "svc_dispatch",
+    "owner_org": "Israel Police — Negev district",
+    "description": "District headquarters and traffic division.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_cityhall",
+    "name": "Beer Sheva City Hall",
+    "name_he": "עיריית באר שבע",
+    "city": "beer_sheva",
+    "category": "municipal",
+    "lat": 31.2453,
+    "lng": 34.7919,
+    "service_code": "svc_municipal",
+    "owner_org": "Beer Sheva Municipality",
+    "description": "City hall; municipal 106 call center.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_hemel",
+    "name": "Municipal emergency operations center (Hemel)",
+    "name_he": "חמ״ל עירוני באר שבע",
+    "city": "beer_sheva",
+    "category": "municipal",
+    "lat": 31.2447,
+    "lng": 34.7928,
+    "service_code": "svc_municipal",
+    "owner_org": "Beer Sheva Municipality",
+    "description": "Protected municipal command room.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_iec_ramot",
+    "name": "IEC Ramot substation",
+    "name_he": "תחנת משנה רמות — חברת החשמל",
+    "city": "beer_sheva",
+    "category": "electricity",
+    "lat": 31.2701,
+    "lng": 34.8203,
+    "service_code": "svc_electric",
+    "owner_org": "IEC — Negev district",
+    "description": "161/22 kV substation feeding Ramot and the north-east.",
+    "status": "disrupted"
+   },
+   {
+    "code": "bs_iec_north",
+    "name": "IEC Beer Sheva North substation",
+    "name_he": "תחנת משנה באר שבע צפון",
+    "city": "beer_sheva",
+    "category": "electricity",
+    "lat": 31.2736,
+    "lng": 34.8041,
+    "service_code": "svc_electric",
+    "owner_org": "IEC — Negev district",
+    "description": "Feeds Soroka, the university and the hi-tech park.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_iec_west",
+    "name": "IEC Neve Noy substation",
+    "name_he": "תחנת משנה נווה נוי",
+    "city": "beer_sheva",
+    "category": "electricity",
+    "lat": 31.2556,
+    "lng": 34.7741,
+    "service_code": "svc_electric",
+    "owner_org": "IEC — Negev district",
+    "description": "Feeds the western neighbourhoods.",
+    "status": "degraded"
+   },
+   {
+    "code": "bs_solar_park",
+    "name": "Gav-Yam Negev rooftop solar array",
+    "name_he": "מערך סולארי גב-ים נגב",
+    "city": "beer_sheva",
+    "category": "solar",
+    "lat": 31.264,
+    "lng": 34.8124,
+    "service_code": "svc_electric",
+    "owner_org": "Gav-Yam Negev",
+    "description": "~2 MW rooftop photovoltaic array at the advanced technology park.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_solar_hovav",
+    "name": "Ramat Hovav solar farm",
+    "name_he": "חוות סולארית רמת חובב",
+    "city": "beer_sheva",
+    "category": "solar",
+    "lat": 31.138,
+    "lng": 34.792,
+    "service_code": "svc_electric",
+    "owner_org": "Private operator",
+    "description": "Ground-mounted solar farm south of the city.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_mekorot",
+    "name": "Mekorot Beer Sheva reservoir and pumping station",
+    "name_he": "מאגר ותחנת שאיבה מקורות באר שבע",
+    "city": "beer_sheva",
+    "category": "water",
+    "lat": 31.281,
+    "lng": 34.7721,
+    "service_code": "svc_water",
+    "owner_org": "Mekorot",
+    "description": "Main bulk water supply to the city.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_meisheva",
+    "name": "Mei Sheva water operations center",
+    "name_he": "מרכז תפעול מי שבע",
+    "city": "beer_sheva",
+    "category": "water",
+    "lat": 31.2381,
+    "lng": 34.8011,
+    "service_code": "svc_water",
+    "owner_org": "Mei Sheva",
+    "description": "Municipal water and sewage corporation control room.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_wwtp",
+    "name": "Beer Sheva wastewater treatment plant",
+    "name_he": "מכון טיהור שפכים באר שבע",
+    "city": "beer_sheva",
+    "category": "sewage",
+    "lat": 31.2226,
+    "lng": 34.7521,
+    "service_code": "svc_water",
+    "owner_org": "Mei Sheva",
+    "description": "Treats the city's sewage before release to Nahal Beer Sheva.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_sewage_nz",
+    "name": "Neve Ze'ev sewage pumping station",
+    "name_he": "תחנת שאיבת ביוב נווה זאב",
+    "city": "beer_sheva",
+    "category": "sewage",
+    "lat": 31.2301,
+    "lng": 34.7681,
+    "service_code": "svc_water",
+    "owner_org": "Mei Sheva",
+    "description": "Lifts sewage from the south-west to the treatment plant; no backup power.",
+    "status": "disrupted"
+   },
+   {
+    "code": "bs_tl_rager_bg",
+    "name": "Traffic lights — Rager / Ben-Gurion Blvd",
+    "name_he": "רמזור צומת רגר — בן גוריון",
+    "city": "beer_sheva",
+    "category": "traffic",
+    "lat": 31.2525,
+    "lng": 34.7985,
+    "service_code": "svc_transport",
+    "owner_org": "Beer Sheva Municipality",
+    "description": "Busiest junction on the hospital route.",
+    "status": "disrupted"
+   },
+   {
+    "code": "bs_tl_rager_tuv",
+    "name": "Traffic lights — Rager / Tuviyahu",
+    "name_he": "רמזור צומת רגר — טוביהו",
+    "city": "beer_sheva",
+    "category": "traffic",
+    "lat": 31.2444,
+    "lng": 34.7984,
+    "service_code": "svc_transport",
+    "owner_org": "Beer Sheva Municipality",
+    "description": "Junction by the central bus and train stations.",
+    "status": "disrupted"
+   },
+   {
+    "code": "bs_tl_hevron",
+    "name": "Traffic lights — Hevron Rd / Eilat Rd",
+    "name_he": "רמזור צומת דרך חברון — דרך אילת",
+    "city": "beer_sheva",
+    "category": "traffic",
+    "lat": 31.2398,
+    "lng": 34.787,
+    "service_code": "svc_transport",
+    "owner_org": "Beer Sheva Municipality",
+    "description": "Old City south entrance.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_tl_ramot",
+    "name": "Traffic lights — Ramot main junction",
+    "name_he": "רמזור צומת רמות",
+    "city": "beer_sheva",
+    "category": "traffic",
+    "lat": 31.269,
+    "lng": 34.815,
+    "service_code": "svc_transport",
+    "owner_org": "Beer Sheva Municipality",
+    "description": "Inside the Ramot outage area.",
+    "status": "disrupted"
+   },
+   {
+    "code": "bs_station_center",
+    "name": "Be'er Sheva Center railway station",
+    "name_he": "תחנת רכבת באר שבע מרכז",
+    "city": "beer_sheva",
+    "category": "transportation",
+    "lat": 31.2434,
+    "lng": 34.798,
+    "service_code": "svc_transport",
+    "owner_org": "Israel Railways",
+    "description": "Main rail station next to the central bus station.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_station_north",
+    "name": "Be'er Sheva North–University railway station",
+    "name_he": "תחנת רכבת באר שבע צפון — אוניברסיטה",
+    "city": "beer_sheva",
+    "category": "transportation",
+    "lat": 31.2623,
+    "lng": 34.8091,
+    "service_code": "svc_transport",
+    "owner_org": "Israel Railways",
+    "description": "Serves the university, Soroka and the hi-tech park.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_cbs",
+    "name": "Beer Sheva central bus station",
+    "name_he": "התחנה המרכזית באר שבע",
+    "city": "beer_sheva",
+    "category": "transportation",
+    "lat": 31.2425,
+    "lng": 34.7965,
+    "service_code": "svc_transport",
+    "owner_org": "Municipal transport",
+    "description": "Regional bus hub.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_bezeq",
+    "name": "Bezeq Beer Sheva exchange",
+    "name_he": "מרכזיית בזק באר שבע",
+    "city": "beer_sheva",
+    "category": "communications",
+    "lat": 31.2452,
+    "lng": 34.7956,
+    "service_code": "svc_internet",
+    "owner_org": "Bezeq",
+    "description": "Main telephone and fibre exchange for the Negev.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_cyber",
+    "name": "CyberSpark — Negev cyber center",
+    "name_he": "סייברספארק — מרכז הסייבר בנגב",
+    "city": "beer_sheva",
+    "category": "cybersecurity",
+    "lat": 31.2637,
+    "lng": 34.8115,
+    "service_code": "svc_internet",
+    "owner_org": "CERT-IL",
+    "description": "Regional SOC at the advanced technology park.",
+    "status": "operational"
+   },
+   {
+    "code": "bs_bgu",
+    "name": "Ben-Gurion University — Marcus Family Campus",
+    "name_he": "אוניברסיטת בן-גוריון — קמפוס מרקוס",
+    "city": "beer_sheva",
+    "category": "municipal",
+    "lat": 31.2622,
+    "lng": 34.8013,
+    "service_code": "svc_municipal",
+    "owner_org": "Ben-Gurion University",
+    "description": "Designated assembly and shelter site.",
+    "status": "operational"
    }
   ]
  },
@@ -1770,11 +3097,11 @@
   },
   {
    "report_code": "RPT-2026-102",
-   "title": "Packet loss above 60% on the Dan cellular core since 11:15.",
+   "title": "Packet loss above 60% on the Negev cellular core since 11:15.",
    "reporting_org": "Cellular operator NOC",
    "source_category": "communications",
    "source_type": "communications",
-   "claim": "Packet loss above 60% on the Dan cellular core since 11:15.",
+   "claim": "Packet loss above 60% on the Negev cellular core since 11:15.",
    "incident_code": "INC-2026-0141",
    "severity_reported": "high",
    "confidence": "corroborated",
@@ -1787,11 +3114,11 @@
   },
   {
    "report_code": "RPT-2026-103",
-   "title": "14 municipal facilities lost landline and cellular service.",
-   "reporting_org": "Tel Aviv Municipality",
+   "title": "14 municipal facilities in Beer Sheva lost landline and cellular servi",
+   "reporting_org": "Beer Sheva Municipality",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "14 municipal facilities lost landline and cellular service.",
+   "claim": "14 municipal facilities in Beer Sheva lost landline and cellular service.",
    "incident_code": "INC-2026-0142",
    "severity_reported": "critical",
    "confidence": "corroborated",
@@ -1804,11 +3131,11 @@
   },
   {
    "report_code": "RPT-2026-104",
-   "title": "Patrol radios fall back to simplex; dispatch relay unreliable.",
-   "reporting_org": "Israel Police — Dan district",
+   "title": "Patrol radios fall back to simplex; Negev dispatch relay unreliable.",
+   "reporting_org": "Israel Police — Negev district",
    "source_category": "security_field",
    "source_type": "security_field",
-   "claim": "Patrol radios fall back to simplex; dispatch relay unreliable.",
+   "claim": "Patrol radios fall back to simplex; Negev dispatch relay unreliable.",
    "incident_code": "INC-2026-0142",
    "severity_reported": "high",
    "confidence": "unverified",
@@ -1821,11 +3148,11 @@
   },
   {
    "report_code": "RPT-2026-105",
-   "title": "About 40% of 101 calls are not reaching dispatchers; partial failover ",
+   "title": "About 40% of 101 calls in the Negev are not reaching dispatchers; part",
    "reporting_org": "Magen David Adom",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "About 40% of 101 calls are not reaching dispatchers; partial failover active.",
+   "claim": "About 40% of 101 calls in the Negev are not reaching dispatchers; partial failover active.",
    "incident_code": "INC-2026-0143",
    "severity_reported": "critical",
    "confidence": "confirmed",
@@ -1839,7 +3166,7 @@
   {
    "report_code": "RPT-2026-106",
    "title": "Abnormal inbound load on the patient records system; admissions on pap",
-   "reporting_org": "Sheba Medical Center",
+   "reporting_org": "Soroka University Medical Center",
    "source_category": "soc",
    "source_type": "soc",
    "claim": "Abnormal inbound load on the patient records system; admissions on paper.",
@@ -1855,11 +3182,11 @@
   },
   {
    "report_code": "RPT-2026-107",
-   "title": "Two more hospitals report slow clinical systems — unconfirmed.",
+   "title": "Barzilai and Assuta Ashdod report slow clinical systems — unconfirmed.",
    "reporting_org": "Ministry of Health situation room",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "Two more hospitals report slow clinical systems — unconfirmed.",
+   "claim": "Barzilai and Assuta Ashdod report slow clinical systems — unconfirmed.",
    "incident_code": "INC-2026-0144",
    "severity_reported": "medium",
    "confidence": "unverified",
@@ -1872,11 +3199,11 @@
   },
   {
    "report_code": "RPT-2026-108",
-   "title": "Two unauthorized individuals at a substation perimeter fence.",
-   "reporting_org": "Home Front Command",
+   "title": "Two unauthorized individuals at the Beer Sheva South substation fence.",
+   "reporting_org": "Home Front Command — Southern district",
    "source_category": "security_field",
    "source_type": "security_field",
-   "claim": "Two unauthorized individuals at a substation perimeter fence.",
+   "claim": "Two unauthorized individuals at the Beer Sheva South substation fence.",
    "incident_code": "INC-2026-0145",
    "severity_reported": "high",
    "confidence": "unverified",
@@ -1890,7 +3217,7 @@
   {
    "report_code": "RPT-2026-109",
    "title": "Substation alarms normal; no load change detected at the site.",
-   "reporting_org": "Grid control center — Center",
+   "reporting_org": "IEC — Negev district",
    "source_category": "operations",
    "source_type": "operations",
    "claim": "Substation alarms normal; no load change detected at the site.",
@@ -1906,11 +3233,11 @@
   },
   {
    "report_code": "RPT-2026-110",
-   "title": "Abnormal load on the Haifa distribution grid, 18% above forecast.",
-   "reporting_org": "Grid control center — North",
+   "title": "Abnormal load on the Negev distribution grid, 18% above forecast.",
+   "reporting_org": "IEC — Negev district",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "Abnormal load on the Haifa distribution grid, 18% above forecast.",
+   "claim": "Abnormal load on the Negev distribution grid, 18% above forecast.",
    "incident_code": "INC-2026-0146",
    "severity_reported": "medium",
    "confidence": "corroborated",
@@ -1923,11 +3250,11 @@
   },
   {
    "report_code": "RPT-2026-111",
-   "title": "Pressure loss at the Sharon pumping station after power quality dips.",
-   "reporting_org": "Water utility — Sharon",
+   "title": "Pressure loss at the Omer pumping station after power quality dips.",
+   "reporting_org": "Mekorot Water",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "Pressure loss at the Sharon pumping station after power quality dips.",
+   "claim": "Pressure loss at the Omer pumping station after power quality dips.",
    "incident_code": "INC-2026-0147",
    "severity_reported": "high",
    "confidence": "corroborated",
@@ -1940,11 +3267,11 @@
   },
   {
    "report_code": "RPT-2026-112",
-   "title": "Fiber cut caused by construction work near the northern exchange.",
+   "title": "Fiber cut caused by construction work near the Ramot exchange.",
    "reporting_org": "Bezeq field operations",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "Fiber cut caused by construction work near the northern exchange.",
+   "claim": "Fiber cut caused by construction work near the Ramot exchange.",
    "incident_code": "INC-2026-0148",
    "severity_reported": "medium",
    "confidence": "unverified",
@@ -1957,11 +3284,11 @@
   },
   {
    "report_code": "RPT-2026-113",
-   "title": "Traffic patterns point to a targeted attack on the exchange, not a cut",
-   "reporting_org": "Northern regional SOC",
+   "title": "Traffic patterns point to a targeted attack on the Ramot exchange, not",
+   "reporting_org": "CERT-IL / National SOC",
    "source_category": "soc",
    "source_type": "soc",
-   "claim": "Traffic patterns point to a targeted attack on the exchange, not a cut.",
+   "claim": "Traffic patterns point to a targeted attack on the Ramot exchange, not a cut.",
    "incident_code": "INC-2026-0148",
    "severity_reported": "high",
    "confidence": "unverified",
@@ -1974,11 +3301,11 @@
   },
   {
    "report_code": "RPT-2026-114",
-   "title": "Signaling fault on the Ayalon corridor; manual traffic control request",
-   "reporting_org": "Ayalon Highways traffic control",
+   "title": "Signaling fault at Be'er Sheva Center; trains held; manual traffic con",
+   "reporting_org": "Israel Railways operations",
    "source_category": "operations",
    "source_type": "operations",
-   "claim": "Signaling fault on the Ayalon corridor; manual traffic control requested.",
+   "claim": "Signaling fault at Be'er Sheva Center; trains held; manual traffic control requested.",
    "incident_code": "INC-2026-0149",
    "severity_reported": "medium",
    "confidence": "corroborated",
@@ -1991,11 +3318,11 @@
   },
   {
    "report_code": "RPT-2026-115",
-   "title": "Smoke reported near a telecom cabinet in Ramat Gan — not yet verified.",
-   "reporting_org": "Fire and Rescue — Central",
+   "title": "Smoke reported near a telecom cabinet on Herzl St. in the Old City",
+   "reporting_org": "Fire and Rescue — Negev",
    "source_category": "security_field",
    "source_type": "security_field",
-   "claim": "Smoke reported near a telecom cabinet in Ramat Gan — not yet verified.",
+   "claim": "Smoke reported near a telecom cabinet on Herzl St. in the Old City — not yet verified.",
    "incident_code": "",
    "severity_reported": "unknown",
    "confidence": "unverified",
@@ -2006,17 +3333,17 @@
    "conflicts_with": "",
    "clarification_needed": true,
    "kind": "fire",
-   "lat": 32.0823,
-   "lng": 34.8148,
-   "location_name": "Ramat Gan — Bialik St. telecom cabinet"
+   "lat": 31.241,
+   "lng": 34.788,
+   "location_name": "Old City — Herzl St. telecom cabinet"
   },
   {
    "report_code": "RPT-2026-116",
-   "title": "Smoke from a street cabinet in Ramat Gan",
+   "title": "Smoke coming out of a grey street cabinet near Herzl St., Old City.",
    "reporting_org": "Resident (hotline 106)",
    "source_category": "other",
    "source_type": "other",
-   "claim": "Smoke coming out of a grey street cabinet near Bialik St., Ramat Gan.",
+   "claim": "Smoke coming out of a grey street cabinet near Herzl St., Old City.",
    "incident_code": "",
    "severity_reported": "unknown",
    "confidence": "unverified",
@@ -2027,17 +3354,17 @@
    "conflicts_with": "",
    "clarification_needed": false,
    "kind": "fire",
-   "lat": 32.0832,
-   "lng": 34.8158,
-   "location_name": "Ramat Gan — Bialik St."
+   "lat": 31.2419,
+   "lng": 34.789,
+   "location_name": "Old City — Herzl St."
   },
   {
    "report_code": "RPT-2026-117",
-   "title": "Smoke seen near Jabotinsky Rd., Ramat Gan",
-   "reporting_org": "Israel Police — Dan district",
+   "title": "Patrol reports light smoke behind a shop on Keren Kayemet St., about 6",
+   "reporting_org": "Israel Police — Negev district",
    "source_category": "security_field",
    "source_type": "security_field",
-   "claim": "Patrol reports light smoke behind a shop on Jabotinsky Rd., about 600 m from the first report.",
+   "claim": "Patrol reports light smoke behind a shop on Keren Kayemet St., about 600 m from the first report.",
    "incident_code": "",
    "severity_reported": "low",
    "confidence": "unverified",
@@ -2048,17 +3375,17 @@
    "conflicts_with": "",
    "clarification_needed": false,
    "kind": "fire",
-   "lat": 32.088,
-   "lng": 34.8135,
-   "location_name": "Ramat Gan — Jabotinsky Rd."
+   "lat": 31.2467,
+   "lng": 34.7867,
+   "location_name": "Old City — Keren Kayemet St."
   },
   {
    "report_code": "RPT-2026-118",
-   "title": "Missile impact reported in Holon",
+   "title": "A post claims a missile hit a residential building in Ramot. No offici",
    "reporting_org": "Social media monitoring",
    "source_category": "other",
    "source_type": "other",
-   "claim": "A post claims a missile hit a residential building in Holon. No official confirmation yet.",
+   "claim": "A post claims a missile hit a residential building in Ramot. No official confirmation yet.",
    "incident_code": "",
    "severity_reported": "critical",
    "confidence": "unverified",
@@ -2069,9 +3396,287 @@
    "conflicts_with": "",
    "clarification_needed": true,
    "kind": "missile",
-   "lat": 32.0158,
-   "lng": 34.7795,
-   "location_name": "Holon — Sokolov St."
+   "lat": 31.2735,
+   "lng": 34.815,
+   "location_name": "Ramot — Mivtza Moshe St."
+  },
+  {
+   "report_code": "RPT-2026-119",
+   "title": "Huge explosion, a building on Ha-Yarden St. in Neve Noy was hit, peopl",
+   "reporting_org": "Resident (hotline 106)",
+   "source_category": "phone",
+   "source_type": "phone",
+   "claim": "Huge explosion, a building on Ha-Yarden St. in Neve Noy was hit, people shouting from upstairs.",
+   "incident_code": "INC-2026-0151",
+   "severity_reported": "critical",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:22:00.000Z",
+   "reported_at": "2026-01-01T11:22:00.000Z",
+   "occurred_at": "2026-01-01T11:21:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2534,
+   "lng": 34.7752,
+   "location_name": "Neve Noy — Ha-Yarden St.",
+   "kind": "missile"
+  },
+  {
+   "report_code": "RPT-2026-120",
+   "title": "Mass-casualty site: 3 seriously and 11 lightly injured, evacuating to ",
+   "reporting_org": "MDA — Negev region",
+   "source_category": "field",
+   "source_type": "field",
+   "claim": "Mass-casualty site: 3 seriously and 11 lightly injured, evacuating to Soroka.",
+   "incident_code": "INC-2026-0151",
+   "severity_reported": "critical",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:31:00.000Z",
+   "reported_at": "2026-01-01T11:31:00.000Z",
+   "occurred_at": "2026-01-01T11:21:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2536,
+   "lng": 34.7755,
+   "location_name": "Neve Noy — Ha-Yarden St.",
+   "kind": "missile"
+  },
+  {
+   "report_code": "RPT-2026-121",
+   "title": "Direct impact confirmed; two upper floors partially collapsed; search ",
+   "reporting_org": "Home Front Command — Southern district",
+   "source_category": "field",
+   "source_type": "field",
+   "claim": "Direct impact confirmed; two upper floors partially collapsed; search and rescue under way.",
+   "incident_code": "INC-2026-0151",
+   "severity_reported": "critical",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:34:00.000Z",
+   "reported_at": "2026-01-01T11:34:00.000Z",
+   "occurred_at": "2026-01-01T11:21:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2533,
+   "lng": 34.775,
+   "location_name": "Neve Noy — Ha-Yarden St.",
+   "kind": "missile"
+  },
+  {
+   "report_code": "RPT-2026-122",
+   "title": "Rocket fell near the Neve Noy school, windows blown out on our street.",
+   "reporting_org": "Resident (hotline 106)",
+   "source_category": "phone",
+   "source_type": "phone",
+   "claim": "Rocket fell near the Neve Noy school, windows blown out on our street.",
+   "incident_code": "",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:24:00.000Z",
+   "reported_at": "2026-01-01T11:24:00.000Z",
+   "occurred_at": "2026-01-01T11:21:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2545,
+   "lng": 34.776,
+   "location_name": "Neve Noy — near the school",
+   "kind": "missile"
+  },
+  {
+   "report_code": "RPT-2026-123",
+   "title": "Video shows smoke over Neve Noy after the siren.",
+   "reporting_org": "Social media monitoring",
+   "source_category": "social",
+   "source_type": "social",
+   "claim": "Video shows smoke over Neve Noy after the siren.",
+   "incident_code": "",
+   "severity_reported": "medium",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:25:00.000Z",
+   "reported_at": "2026-01-01T11:25:00.000Z",
+   "occurred_at": "",
+   "occurred_at_unknown": true,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2528,
+   "lng": 34.7745,
+   "location_name": "Neve Noy",
+   "kind": "missile"
+  },
+  {
+   "report_code": "RPT-2026-124",
+   "title": "Strong smell of gas on the street behind the hit building.",
+   "reporting_org": "Resident (hotline 106)",
+   "source_category": "phone",
+   "source_type": "phone",
+   "claim": "Strong smell of gas on the street behind the hit building.",
+   "incident_code": "",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:43:00.000Z",
+   "reported_at": "2026-01-01T11:43:00.000Z",
+   "occurred_at": "2026-01-01T11:40:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.256,
+   "lng": 34.779,
+   "location_name": "Neve Noy — 400 m north-east of the impact",
+   "kind": "other"
+  },
+  {
+   "report_code": "RPT-2026-125",
+   "title": "Transformer fault at Ramot substation after fragment hit; ~12,400 cust",
+   "reporting_org": "IEC — Negev district",
+   "source_category": "sensor",
+   "source_type": "sensor",
+   "claim": "Transformer fault at Ramot substation after fragment hit; ~12,400 customers without power.",
+   "incident_code": "INC-2026-0152",
+   "severity_reported": "high",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:25:00.000Z",
+   "reported_at": "2026-01-01T11:25:00.000Z",
+   "occurred_at": "2026-01-01T11:24:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2701,
+   "lng": 34.8203,
+   "location_name": "Ramot — IEC substation",
+   "kind": "electricity"
+  },
+  {
+   "report_code": "RPT-2026-126",
+   "title": "No electricity in all of Ramot Gimel, my father is on an oxygen concen",
+   "reporting_org": "Resident (hotline 106)",
+   "source_category": "phone",
+   "source_type": "phone",
+   "claim": "No electricity in all of Ramot Gimel, my father is on an oxygen concentrator.",
+   "incident_code": "",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:29:00.000Z",
+   "reported_at": "2026-01-01T11:29:00.000Z",
+   "occurred_at": "2026-01-01T11:24:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2712,
+   "lng": 34.818,
+   "location_name": "Ramot Gimel",
+   "kind": "electricity"
+  },
+  {
+   "report_code": "RPT-2026-127",
+   "title": "Traffic lights dark at Rager/Ben-Gurion and Rager/Tuviyahu; two minor ",
+   "reporting_org": "Israel Police — Negev district",
+   "source_category": "field",
+   "source_type": "field",
+   "claim": "Traffic lights dark at Rager/Ben-Gurion and Rager/Tuviyahu; two minor collisions.",
+   "incident_code": "INC-2026-0153",
+   "severity_reported": "medium",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:31:00.000Z",
+   "reported_at": "2026-01-01T11:31:00.000Z",
+   "occurred_at": "2026-01-01T11:26:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2525,
+   "lng": 34.7985,
+   "location_name": "Rager Blvd / Ben-Gurion",
+   "kind": "transport"
+  },
+  {
+   "report_code": "RPT-2026-128",
+   "title": "Hospital switched to backup generators; ER receiving casualties from N",
+   "reporting_org": "Soroka University Medical Center",
+   "source_category": "manual",
+   "source_type": "manual",
+   "claim": "Hospital switched to backup generators; ER receiving casualties from Neve Noy.",
+   "incident_code": "INC-2026-0154",
+   "severity_reported": "high",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:33:00.000Z",
+   "reported_at": "2026-01-01T11:33:00.000Z",
+   "occurred_at": "2026-01-01T11:26:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2581,
+   "lng": 34.8007,
+   "location_name": "Soroka Medical Center",
+   "kind": "medical"
+  },
+  {
+   "report_code": "RPT-2026-129",
+   "title": "Neve Ze'ev sewage pumping station stopped — no power; overflow to Naha",
+   "reporting_org": "Mei Sheva",
+   "source_category": "sensor",
+   "source_type": "sensor",
+   "claim": "Neve Ze'ev sewage pumping station stopped — no power; overflow to Nahal Beer Sheva in ~2 h.",
+   "incident_code": "INC-2026-0155",
+   "severity_reported": "high",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:40:00.000Z",
+   "reported_at": "2026-01-01T11:40:00.000Z",
+   "occurred_at": "2026-01-01T11:26:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2301,
+   "lng": 34.7681,
+   "location_name": "Neve Ze'ev sewage pumping station",
+   "kind": "sewage"
+  },
+  {
+   "report_code": "RPT-2026-130",
+   "title": "Posts claim a big fire at the Grand Canyon mall, people running out.",
+   "reporting_org": "Social media monitoring",
+   "source_category": "social",
+   "source_type": "social",
+   "claim": "Posts claim a big fire at the Grand Canyon mall, people running out.",
+   "incident_code": "INC-2026-0156",
+   "severity_reported": "high",
+   "confidence": "unverified",
+   "received_at": "2026-01-01T11:36:00.000Z",
+   "reported_at": "2026-01-01T11:36:00.000Z",
+   "occurred_at": "",
+   "occurred_at_unknown": true,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2502,
+   "lng": 34.772,
+   "location_name": "Grand Canyon mall",
+   "kind": "fire",
+   "verdict": "false",
+   "verdict_reason": "Police patrol on site at 11:41: no fire.",
+   "verdict_by": "Police Negev — Rapid Response"
+  },
+  {
+   "report_code": "RPT-2026-131",
+   "title": "Patrol at Grand Canyon: no fire. Car alarm and smoke from a food stall",
+   "reporting_org": "Israel Police — Negev district",
+   "source_category": "field",
+   "source_type": "field",
+   "claim": "Patrol at Grand Canyon: no fire. Car alarm and smoke from a food stall.",
+   "incident_code": "INC-2026-0156",
+   "severity_reported": "low",
+   "confidence": "confirmed",
+   "received_at": "2026-01-01T11:41:00.000Z",
+   "reported_at": "2026-01-01T11:41:00.000Z",
+   "occurred_at": "2026-01-01T11:40:00.000Z",
+   "occurred_at_unknown": false,
+   "conflicts_with": "",
+   "clarification_needed": false,
+   "lat": 31.2503,
+   "lng": 34.7722,
+   "location_name": "Grand Canyon mall",
+   "kind": "fire",
+   "verdict": "real",
+   "verdict_by": "Police Negev — Rapid Response"
   }
  ],
  "simunits": [
@@ -2083,9 +3688,9 @@
     "cyber_response",
     "forensics"
    ],
-   "location_name": "Jerusalem",
-   "lat": 31.7583,
-   "lng": 35.2237,
+   "location_name": "Beer Sheva — CyberSpark, Gav-Yam park",
+   "lat": 31.2635,
+   "lng": 34.8118,
    "deployment_minutes": 25,
    "capacity": 2
   },
@@ -2097,9 +3702,9 @@
     "cyber_response",
     "network_engineering"
    ],
-   "location_name": "Rehovot",
-   "lat": 31.8928,
-   "lng": 34.8113,
+   "location_name": "Beer Sheva — Soroka",
+   "lat": 31.2583,
+   "lng": 34.8004,
    "deployment_minutes": 30,
    "capacity": 1
   },
@@ -2111,9 +3716,9 @@
     "network_engineering",
     "telecom_field"
    ],
-   "location_name": "Haifa",
-   "lat": 32.804,
-   "lng": 34.9796,
+   "location_name": "Beer Sheva — Bezeq exchange",
+   "lat": 31.245,
+   "lng": 34.7952,
    "deployment_minutes": 35,
    "capacity": 2
   },
@@ -2124,9 +3729,9 @@
    "capabilities": [
     "network_engineering"
    ],
-   "location_name": "Petah Tikva",
-   "lat": 32.074,
-   "lng": 34.8978,
+   "location_name": "Beer Sheva — Gav-Yam park",
+   "lat": 31.2642,
+   "lng": 34.811,
    "deployment_minutes": 20,
    "capacity": 1
   },
@@ -2138,23 +3743,23 @@
     "telecom_field",
     "infrastructure_repair"
    ],
-   "location_name": "Beer Sheva",
-   "lat": 31.253,
-   "lng": 34.7915,
+   "location_name": "Beer Sheva — Bezeq exchange",
+   "lat": 31.2456,
+   "lng": 34.7958,
    "deployment_minutes": 40,
    "capacity": 2
   },
   {
-   "name": "Cellular Restoration Crew — Jerusalem",
+   "name": "Cellular Restoration Crew — Rahat",
    "type": "communications",
    "organization": "Cellular operator NOC",
    "capabilities": [
     "telecom_field",
     "satcom"
    ],
-   "location_name": "Jerusalem",
-   "lat": 31.7783,
-   "lng": 35.2037,
+   "location_name": "Rahat — cellular site",
+   "lat": 31.394,
+   "lng": 34.755,
    "deployment_minutes": 30,
    "capacity": 2
   },
@@ -2166,27 +3771,27 @@
     "medical",
     "vehicles"
    ],
-   "location_name": "Haifa",
-   "lat": 32.784,
-   "lng": 34.9996,
+   "location_name": "Netivot — MDA station",
+   "lat": 31.4228,
+   "lng": 34.5895,
    "deployment_minutes": 15,
    "capacity": 1
   },
   {
-   "name": "Hospital Surge Team — Ichilov",
+   "name": "Hospital Surge Team — Soroka",
    "type": "medical",
    "organization": "Ichilov Medical Center",
    "capabilities": [
     "medical"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.0853,
-   "lng": 34.7818,
+   "location_name": "Beer Sheva — Soroka",
+   "lat": 31.258,
+   "lng": 34.801,
    "deployment_minutes": 20,
    "capacity": 2
   },
   {
-   "name": "Fire and Rescue Squad — Central",
+   "name": "Fire and Rescue Squad — Ofakim",
    "type": "emergency",
    "organization": "Fire and Rescue — Central",
    "capabilities": [
@@ -2194,23 +3799,23 @@
     "vehicles",
     "infrastructure_repair"
    ],
-   "location_name": "Rishon LeZion",
-   "lat": 31.983,
-   "lng": 34.7825,
+   "location_name": "Ofakim — fire station",
+   "lat": 31.315,
+   "lng": 34.621,
    "deployment_minutes": 15,
    "capacity": 1
   },
   {
-   "name": "Municipal Emergency Team Haifa",
+   "name": "Municipal Emergency Team Dimona",
    "type": "emergency",
    "organization": "Haifa Municipality",
    "capabilities": [
     "municipal",
     "infrastructure_repair"
    ],
-   "location_name": "Haifa",
-   "lat": 32.784,
-   "lng": 34.9996,
+   "location_name": "Dimona — municipality",
+   "lat": 31.069,
+   "lng": 35.0325,
    "deployment_minutes": 25,
    "capacity": 2
   },
@@ -2222,23 +3827,23 @@
     "infrastructure_repair",
     "power"
    ],
-   "location_name": "Ashkelon",
-   "lat": 31.6688,
-   "lng": 34.5742,
+   "location_name": "Kiryat Gat — industrial zone",
+   "lat": 31.6,
+   "lng": 34.77,
    "deployment_minutes": 45,
    "capacity": 2
   },
   {
-   "name": "Water Network Repair Crew — Sharon",
+   "name": "Water Network Repair Crew — Mei Sheva",
    "type": "infrastructure",
    "organization": "Water utility — Sharon",
    "capabilities": [
     "infrastructure_repair",
     "water"
    ],
-   "location_name": "Netanya",
-   "lat": 32.3315,
-   "lng": 34.8432,
+   "location_name": "Beer Sheva — Mei Sheva",
+   "lat": 31.2383,
+   "lng": 34.8015,
    "deployment_minutes": 35,
    "capacity": 2
   },
@@ -2250,22 +3855,22 @@
     "security",
     "vehicles"
    ],
-   "location_name": "Jerusalem",
-   "lat": 31.7583,
-   "lng": 35.2237,
+   "location_name": "Arad — Home Front Command post",
+   "lat": 31.26,
+   "lng": 35.21,
    "deployment_minutes": 20,
    "capacity": 1
   },
   {
-   "name": "Police Rapid Response — Dan",
+   "name": "Police Rapid Response — Negev 2",
    "type": "security",
    "organization": "Israel Police — Dan district",
    "capabilities": [
     "security"
    ],
-   "location_name": "Tel Aviv",
-   "lat": 32.0853,
-   "lng": 34.7818,
+   "location_name": "Beer Sheva — Negev district HQ",
+   "lat": 31.2481,
+   "lng": 34.7962,
    "deployment_minutes": 10,
    "capacity": 1
   },
@@ -2277,23 +3882,23 @@
     "vehicles",
     "satcom"
    ],
-   "location_name": "Beer Sheva",
-   "lat": 31.263,
-   "lng": 34.7815,
+   "location_name": "Beer Sheva — City Hall",
+   "lat": 31.2448,
+   "lng": 34.7912,
    "deployment_minutes": 50,
    "capacity": 1
   },
   {
-   "name": "Heavy Rescue Truck — North",
+   "name": "Heavy Rescue Truck — South",
    "type": "vehicle",
    "organization": "Fire and Rescue — Central",
    "capabilities": [
     "vehicles",
     "infrastructure_repair"
    ],
-   "location_name": "Tiberias",
-   "lat": 32.784,
-   "lng": 35.54,
+   "location_name": "Beer Sheva — central fire station",
+   "lat": 31.24,
+   "lng": 34.7902,
    "deployment_minutes": 40,
    "capacity": 1
   },
@@ -2305,23 +3910,23 @@
     "telecom_field",
     "satcom"
    ],
-   "location_name": "Rehovot",
-   "lat": 31.8928,
-   "lng": 34.8113,
+   "location_name": "Omer",
+   "lat": 31.2655,
+   "lng": 34.85,
    "deployment_minutes": 60,
    "capacity": 1
   },
   {
-   "name": "Drone Survey Kit — North",
+   "name": "Drone Survey Kit — South",
    "type": "equipment",
    "organization": "Home Front Command",
    "capabilities": [
     "survey",
     "security"
    ],
-   "location_name": "Kiryat Shmona",
-   "lat": 33.2174,
-   "lng": 35.5602,
+   "location_name": "Rahat",
+   "lat": 31.393,
+   "lng": 34.753,
    "deployment_minutes": 30,
    "capacity": 1
   },
@@ -2332,9 +3937,9 @@
    "capabilities": [
     "power"
    ],
-   "location_name": "Jerusalem",
-   "lat": 31.7583,
-   "lng": 35.2237,
+   "location_name": "Beer Sheva — IEC Negev depot",
+   "lat": 31.2286,
+   "lng": 34.8156,
    "deployment_minutes": 40,
    "capacity": 2
   },
@@ -2346,9 +3951,9 @@
     "power",
     "infrastructure_repair"
    ],
-   "location_name": "Haifa",
-   "lat": 32.794,
-   "lng": 34.9896,
+   "location_name": "Dimona — IEC depot",
+   "lat": 31.0698,
+   "lng": 35.0345,
    "deployment_minutes": 45,
    "capacity": 2
   }
@@ -2409,6 +4014,40 @@
     "logistics": 45
    },
    "contact": "104"
+  },
+  {
+   "name": "Fire and Rescue — Negev",
+   "readiness_minutes": 3,
+   "routine": {
+    "emergency": 75
+   },
+   "contact": "102"
+  },
+  {
+   "name": "Israel Police — Negev district",
+   "readiness_minutes": 5,
+   "routine": {
+    "security": 60,
+    "logistics": 40
+   },
+   "contact": "100"
+  },
+  {
+   "name": "Mei Sheva",
+   "readiness_minutes": 15,
+   "routine": {
+    "water": 140
+   },
+   "contact": "*2900"
+  },
+  {
+   "name": "Beer Sheva Municipality",
+   "readiness_minutes": 12,
+   "routine": {
+    "municipal": 80,
+    "infrastructure": 150
+   },
+   "contact": "106"
   }
  ],
  "history": [
@@ -2437,7 +4076,7 @@
    "category": "cyber"
   },
   {
-   "team": "Telecom Field Technicians — Center",
+   "team": "Telecom Field Technicians — Beer Sheva",
    "company": "Bezeq",
    "headers": [
     "communications"
@@ -2449,7 +4088,7 @@
    "category": "communications"
   },
   {
-   "team": "Telecom Field Technicians — North",
+   "team": "Telecom Field Technicians — Dimona",
    "company": "Bezeq",
    "headers": [
     "communications"

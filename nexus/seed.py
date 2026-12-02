@@ -76,17 +76,25 @@ def load(force=False):
     for s in d["services"]:
         db.Service.add(code=s["id"], name=s["name"], name_he=s.get("name_he", ""), status=s["status"],
                        criticality=s.get("criticality"), region=s.get("region", ""))
+    typecat = {"power": "electricity", "communications": "communications", "medical": "healthcare", "dispatch": "ems",
+               "water": "water", "transport": "transportation"}
     for a in d["assets"]:
         db.Asset.add(code=a["id"], name=a["name"], type=a["type"], region=a.get("region", ""), lat=a["lat"], lng=a["lng"],
-                     service_code=a.get("service_id", ""), status=a["status"])
+                     service_code=a.get("service_id", ""), status=a["status"], category=typecat.get(a["type"], ""),
+                     city="beer_sheva" if a.get("region") == "South" else "")
     cities = {c["code"]: c for c in d["geo"]["cities"]}
     kinds = d["geo"]["category_to_type"]
     for n, a in enumerate(d["geo"]["asset_seed"]):
+        a = dict(a)
         city = cities.get(a["city"], {})
+        named = "lat" in a  # named sites carry their real (approximate) position and current status
+        lat = a.pop("lat", None)
+        lng = a.pop("lng", None)
+        status = a.pop("status", "operational")
         db.Asset.add(**a, city_he=city.get("he", ""), type=kinds.get(a["category"], "government"), region=city.get("region", ""),
-                     lat=round(city.get("lat", 31.5) + ((n % 3) - 1) * 0.012, 5),
-                     lng=round(city.get("lng", 34.9) + ((n % 4) - 1.5) * 0.012, 5),
-                     status="operational", incident_codes=[], last_updated_at=db.now(), is_simulated=True)
+                     lat=lat if named else round(city.get("lat", 31.5) + ((n % 3) - 1) * 0.012, 5),
+                     lng=lng if named else round(city.get("lng", 34.9) + ((n % 4) - 1.5) * 0.012, 5),
+                     status=status, incident_codes=[], last_updated_at=db.now(), is_simulated=not named)
     for x in d["dependencies"]:
         db.Dependency.add(service_code=x["service_id"], depends_on_service_code=x["depends_on_service_id"],
                           dependency_type=x["dependency_type"], strength=x["strength"])
@@ -121,6 +129,11 @@ def load(force=False):
                         risk_model_version=score["model_version"], calculated_risk_score=score["score"])
     for r in d["relationships"]:
         db.Relationship.add(**r)
+    assets = {a.code: a for a in db.Asset.all()}
+    for i in db.Incident.all():  # infrastructure knows which events touch it
+        for code in i.affected_infrastructure or []:
+            if code in assets:
+                assets[code].incident_codes = sorted(set((assets[code].incident_codes or []) + [i.incident_code]))
     for n, t in enumerate(d["tasks"], start=1):
         row = shift(t)
         row.setdefault("task_code", f"TSK-{datetime.now(timezone.utc).year}-{n:03d}")
@@ -148,7 +161,8 @@ def load(force=False):
             row["lng"] = round(linked.lng + ((n % 2) - 0.5) * 0.008, 5)
             row.setdefault("location_name", linked.location_name)
         row.setdefault("kind", linked.category if linked is not None and linked.category in verify.KINDS else "other")
-        report = db.Report.add(**row, verdict="pending")
+        row.setdefault("verdict", "pending")
+        report = db.Report.add(**row)
         if not report.incident_code:
             loose.append(report)
     for report in loose:  # unlinked reports go through the same duplicate check as live intake

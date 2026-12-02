@@ -195,7 +195,7 @@ def home():
     live["cities"] = []  # the region labels name the cities
     live["regions"] = [{
         "code": r["code"], "name": regions.name(r, lang), "places": ", ".join(regions.places(r, lang)),
-        "polygon": r["polygon"], "lat": regions.centre(r)[0], "lng": regions.centre(r)[1], "href": url_for("views.command", region=r["code"]),
+        "polygon": r["polygon"], "lat": regions.centre(r)[0], "lng": regions.centre(r)[1], "href": url_for("views.city", code=r["code"]) if r["code"] in CITYMAPS else url_for("views.command", region=r["code"]),
         **stats[r["code"]],
     } for r in regions.all_()]
     live["text"].update(incidents=t("rg.incidents"), critical=t("top.critical"), tasks=t("rg.tasks"),
@@ -226,6 +226,59 @@ def command():
         region=region, rname=regions.name, rplaces=regions.places, empty=db.Incident.one() is None,
         hm=hemel.of(code) if region else None, hmdue=hemel.overdue(hemel.of(code), p) if region else False,
     )
+
+
+# ---------------------------------------------------------------- city map
+
+CITYMAPS = {"beer_sheva"}  # cities with a full city map (named infrastructure); clicking them on the national map opens it
+STATUS_TONE = {"operational": "ok", "restored": "ok", "at_risk": "medium", "degraded": "high", "disrupted": "critical", "under_repair": "info"}
+
+
+@bp.route("/city/<code>")
+def city(code):
+    """A city's own map: its named infrastructure, every report, the events and the teams around it."""
+    region = regions.get(code) or abort(404)
+    engine()
+    p = ops.picture(code)
+    lang = session.get("lang", "en")
+    geo = seed.geo()
+    near = lambda x: x.lat is not None and verify.km(region["lat"], region["lng"], x.lat, x.lng) <= 30
+    assets = [a for a in db.Asset.all() if a.city == code or (regions.of(a.lat, a.lng) == code and near(a))]
+    reps = [r for r in db.Report.all("-received_at") if r.lat is not None and regions.of(r.lat, r.lng) == code]
+    incs = [i for i in db.Incident.all() if i.lat is not None and regions.of(i.lat, i.lng) == code]
+    units = [u for u in db.Resource.all() if u.lat is not None and (near(u) or u.assigned_incident_code in {i.incident_code for i in incs})]
+    cat = lambda c: geo["category_label"].get(c, {}).get(lang, c)
+    stat = lambda s: geo["status_label"].get(s, {}).get(lang, s)
+    title = lambda i: i.title_he if lang == "he" and i.title_he else i.title
+    data = {
+        "lang": lang, "center": [region["lat"], region["lng"]], "polygon": region["polygon"],
+        "assets": [{"code": a.code, "name": a.name_he if lang == "he" and a.name_he else a.name, "category": a.category, "catlabel": cat(a.category),
+                    "status": a.status, "statuslabel": stat(a.status), "owner": a.owner_org or "", "about": a.description or "",
+                    "incidents": a.incident_codes or [], "lat": a.lat, "lng": a.lng} for a in assets],
+        "reports": [{"id": r.id, "code": r.report_code, "claim": r.claim, "org": r.reporting_org, "kind": r.kind, "verdict": r.verdict or "pending",
+                     "verdictlabel": t("rep." + (r.verdict or "pending")), "merged": len(r.merged or []), "incident": r.incident_code or "",
+                     "lat": r.lat, "lng": r.lng, "time": lang_clock(r.received_at)} for r in reps],
+        "incidents": [{"code": i.incident_code, "title": title(i), "severity": i.severity, "sevlabel": t("sev." + i.severity), "score": risk.score(i),
+                       "state": ops.state(i, p.tasks), "statelabel": t("hs." + ops.state(i, p.tasks)), "team": i.assigned_team or t("common.unassigned"),
+                       "place": i.location_name or "", "lat": i.lat, "lng": i.lng} for i in incs],
+        "units": _liveunits([{"r": u} for u in units]),
+        "text": {"infra": t("cm.infra"), "reports": t("cm.reports"), "incidents": t("cm.incidents"), "teams": t("map.teams"),
+                 "open": t("cm.open"), "events": t("cm.events"), "merged": t("cm.merged"), "owner": t("cm.owner")},
+    }
+    groups = {}
+    for a in sorted(assets, key=lambda a: (a.category, a.name)):
+        groups.setdefault(a.category, []).append(a)
+    h = hemel.of(code)
+    return render_template("city.html", region=region, rname=regions.name(region, lang), data=data, groups=groups, cat=cat, stat=stat,
+                           tone=STATUS_TONE, incs=sorted([i for i in incs if i.status != "resolved"], key=lambda i: -risk.score(i)),
+                           closed=[i for i in incs if i.status == "resolved"], reps=reps, h=h, hdue=hemel.overdue(h, p),
+                           state=lambda i: ops.state(i, p.tasks), title=title,
+                           down=[a for a in assets if a.status not in ("operational", "restored")])
+
+
+def lang_clock(stamp):
+    from .lang import clock
+    return clock(stamp) if stamp else ""
 
 
 # ---------------------------------------------------------------- city command teams (Hemel)

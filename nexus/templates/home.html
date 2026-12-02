@@ -17,6 +17,7 @@
   <div class="chips">
     {% if opened %}<span class="chip">◷ {{ t('dash.since') }} <b>{{ clock(opened) }}</b></span>{% endif %}
     <span class="chip">⌖ {{ k.services }}/{{ p.services|length }} {{ t('dash.kpi_services')|lower }}</span>
+    {% if region and region.code == 'beer_sheva' %}<a class="chip accent" href="/city/{{ region.code }}">🏙 {{ t('cm.title') }}</a>{% endif %}
     <a class="chip accent" href="/simulation">{{ t('nav.simulation') }}</a>
   </div>
 </div>
