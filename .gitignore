@@ -18,3 +18,8 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+# exe build output
+build/
+dist/
+nexus-data/

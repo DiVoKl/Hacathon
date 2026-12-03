@@ -22,7 +22,7 @@ app = create()
 
 if __name__ == "__main__":
     host = os.environ.get("NEXUS_HOST", "127.0.0.1")
-    port = int(os.environ.get("NEXUS_PORT", "5000"))
+    port = int(os.environ.get("NEXUS_PORT", "5001"))
     debug = os.environ.get("NEXUS_DEBUG") == "1"
     if taken(host, port) and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         print(f"\nPort {port} is already used by another server - probably an older NEXUS that is still running.")

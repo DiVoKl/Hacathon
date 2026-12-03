@@ -109,3 +109,9 @@ nexus/
   static/           style.css, app.js
 docs/scoring.md     the risk model
 ```
+
+## Run as NEXUS.exe (Windows, no Python needed)
+
+1. Build once: double-click `build_exe.bat`. It creates `dist\NEXUS.exe` (about 15 MB).
+2. Copy `NEXUS.exe` to any Windows computer and double-click it. The browser opens on NEXUS.
+3. The data is kept in a `nexus-data` folder next to the exe. Close the black window to stop NEXUS.
